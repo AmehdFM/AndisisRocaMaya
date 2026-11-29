@@ -2,14 +2,27 @@ using SistemaRocaMaya.Models;
 
 namespace SistemaRocaMaya.Services.Interfaces;
 
+/*
+Define sesiones administrativas y acceso mediante códigos seguros para empleados.
+Atributos:
+- UsuarioActual: Usuario autenticado en sesión vigente.
+- EsModoEmpleado: Indica acceso mediante código empleado.
+Métodos:
+- IniciarSesionAsync(string nombreUsuario, string contrasena): Valida credenciales y establece sesión.
+- IniciarSesionEmpleadoAsync(string codigo): Verifica código habilitando acceso empleado.
+- CerrarSesion(): Limpia usuario y modalidad empleada.
+- ValidarCodigoAutorizacionAsync(string codigo): Comprueba código autorizador de operaciones.
+*/
 public interface IAutenticacionService
 {
-    // Returns null when the credentials are invalid or the account is inactive.
-    // The implementation must verify the password against its stored hash.
-    Task<Usuario?> IniciarSesionAsync(
-        string nombre,
-        string contrasena,
-        CancellationToken cancellationToken = default);
-
-    Task CerrarSesionAsync(CancellationToken cancellationToken = default);
+    Usuario? UsuarioActual { get; }
+    bool EsModoEmpleado { get; }
+    /* Valida credenciales y establece sesión. */
+    Task<Usuario?> IniciarSesionAsync(string nombreUsuario, string contrasena);
+    /* Verifica código habilitando acceso empleado. */
+    Task<bool> IniciarSesionEmpleadoAsync(string codigo);
+    /* Limpia usuario y modalidad empleada. */
+    void CerrarSesion();
+    /* Comprueba código autorizador de operaciones. */
+    Task<bool> ValidarCodigoAutorizacionAsync(string codigo);
 }

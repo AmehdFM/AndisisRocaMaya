@@ -1,39 +1,110 @@
-using System.ComponentModel;
-using System.Windows.Data;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SistemaRocaMaya.Factories;
 using SistemaRocaMaya.Models;
-using SistemaRocaMaya.Services;
+using SistemaRocaMaya.Services.Interfaces;
 
 namespace SistemaRocaMaya.ViewModels;
 
-public sealed class CustomersViewModel : ObservableObject
+/*
+Gestiona consultas y edición de clientes desde la interfaz administrativa.
+
+Atributos:
+- _clienteService: Accede al servicio de clientes.
+- _searchText: Recibe criterio textual de búsqueda.
+- _selectedCustomer: Conserva el cliente actualmente seleccionado.
+- _editedCustomer: Conserva datos del cliente editable.
+- Customers: Agrupa clientes disponibles para selección.
+- CustomerTypes: Ofrece tipos válidos de cliente.
+
+Métodos:
+- CustomersViewModel(): Recibe servicios para gestionar clientes.
+- LoadAsync(): Carga clientes usando filtro actual.
+- SearchAsync(): Busca clientes usando filtro actual.
+- New(): Prepara formulario para nuevo cliente.
+- Edit(): Copia cliente seleccionado para edición.
+- SaveAsync(): Guarda cliente mediante servicio correspondiente.
+- RefreshAsync(): Actualiza clientes usando filtro actual.
+*/
+public partial class CustomersViewModel : ViewModelBase
 {
+    private readonly IClienteService _clienteService;
+
+    [ObservableProperty]
     private string _searchText = "";
 
-    public OperationalDemoStore Store { get; } = OperationalDemoStore.Instance;
-    public ICollectionView Customers { get; }
+    [ObservableProperty]
+    private Cliente? _selectedCustomer;
 
-    public string SearchText
+    [ObservableProperty]
+    private Cliente _editedCustomer = ModelFactory.CrearCliente();
+
+    public ObservableCollection<Cliente> Customers { get; } = [];
+    public IReadOnlyList<TipoCliente> CustomerTypes { get; } = Enum.GetValues<TipoCliente>();
+
+    /* Recibe servicios para gestionar clientes. */
+    public CustomersViewModel(IClienteService customerService, IAutenticacionService authentication)
+        : base(authentication)
     {
-        get => _searchText;
-        set
+        _clienteService = customerService;
+    }
+
+    /* Carga clientes usando filtro actual. */
+    [RelayCommand]
+    public override Task LoadAsync() => RunAsync(RefreshAsync);
+
+    /* Busca clientes usando filtro actual. */
+    [RelayCommand]
+    public Task SearchAsync() => RunAsync(RefreshAsync);
+
+    /* Prepara formulario para nuevo cliente. */
+    [RelayCommand]
+    public void New()
+    {
+        if (IsBusy) return;
+        SelectedCustomer = null;
+        EditedCustomer = ModelFactory.CrearCliente();
+        EditedCustomer.TipoCliente = TipoCliente.Persona;
+    }
+
+    /* Copia cliente seleccionado para edición. */
+    [RelayCommand]
+    public void Edit(Cliente? customer)
+    {
+        if (IsBusy) return;
+        customer ??= SelectedCustomer;
+        if (customer is null) return;
+        SelectedCustomer = customer;
+        EditedCustomer = new Cliente
         {
-            if (SetProperty(ref _searchText, value))
-            {
-                Customers.Refresh();
-            }
-        }
+            ClienteID = customer.ClienteID,
+            ClienteCodigo = customer.ClienteCodigo,
+            TipoCliente = customer.TipoCliente,
+            Nombre = customer.Nombre,
+            Identificacion = customer.Identificacion,
+            Telefono = customer.Telefono
+        };
     }
 
-    public CustomersViewModel()
+    /* Guarda cliente mediante servicio correspondiente. */
+    [RelayCommand]
+    public Task SaveAsync() => RunAsync(async () =>
     {
-        Customers = new ListCollectionView(Store.Customers);
-        Customers.Filter = FilterCustomer;
-    }
+        RequireManager();
+        if (EditedCustomer.ClienteID == 0)
+            await _clienteService.CrearAsync(EditedCustomer);
+        else
+            await _clienteService.ActualizarAsync(EditedCustomer);
+        EditedCustomer = ModelFactory.CrearCliente();
+        await RefreshAsync();
+        StatusMessage = "Cliente guardado.";
+    });
 
-    private bool FilterCustomer(object item) => item is CustomerRecord customer
-        && (string.IsNullOrWhiteSpace(SearchText)
-            || customer.Name.Contains(SearchText.Trim(), StringComparison.CurrentCultureIgnoreCase)
-            || customer.Phone.Contains(SearchText.Trim(), StringComparison.CurrentCultureIgnoreCase)
-            || customer.TaxOrIdentity.Contains(SearchText.Trim(), StringComparison.CurrentCultureIgnoreCase));
+    /* Actualiza clientes usando filtro actual. */
+    private async Task RefreshAsync()
+    {
+        ReplaceItems(Customers, await _clienteService.BuscarAsync(SearchText));
+        SelectedCustomer = null;
+    }
 }

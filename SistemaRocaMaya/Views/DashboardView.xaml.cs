@@ -1,13 +1,16 @@
 using System.Windows.Controls;
-using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
 
+/*
+Inicializa la vista del resumen general mostrado dentro del sistema.
+Atributos:
+Ninguno.
+Métodos:
+- DashboardView: Inicializa componentes visuales del resumen.
+*/
 public partial class DashboardView : UserControl
 {
-    public DashboardView()
-    {
-        InitializeComponent();
-        DataContext = new DashboardViewModel();
-    }
+    /* Inicializa componentes visuales del resumen. */
+    public DashboardView() => InitializeComponent();
 }

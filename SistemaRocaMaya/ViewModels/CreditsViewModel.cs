@@ -1,340 +1,237 @@
-using System.Collections.Specialized;
-using System.ComponentModel;
 using System.Collections.ObjectModel;
-using System.Windows;
-using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SistemaRocaMaya.Models;
-using SistemaRocaMaya.Services;
+using SistemaRocaMaya.Services.Interfaces;
 using SistemaRocaMaya.Services.Reports;
+using SistemaRocaMaya.Services.Resultados;
 
 namespace SistemaRocaMaya.ViewModels;
 
-public sealed class CreditsViewModel : ObservableObject
+/*
+Coordina consultas de créditos, cobros autorizados e informes de antigüedad.
+
+Atributos:
+- _clienteService: Accede al servicio de clientes.
+- _creditoService: Accede al servicio de créditos.
+- _reporteService: Accede al servicio de reportes.
+- _configuracionService: Accede al servicio de configuración.
+- _searchText: Recibe criterio textual de búsqueda.
+- _selectedCustomer: Conserva el cliente actualmente seleccionado.
+- _selectedCredit: Conserva el crédito actualmente seleccionado.
+- _selectedCustomerBalance: Conserva saldo del cliente seleccionado.
+- _paymentAmount: Recibe importe solicitado para abono.
+- _authorizationCode: Recibe código para autorizar operaciones.
+- _canReceivePaymentWithoutAuthorization: Indica permiso para abonar directamente.
+- _agingSearchText: Recibe criterio para filtrar clientes.
+- _agingAsOfDate: Determina fecha del informe crediticio.
+- CustomersWithCredit: Agrupa clientes con créditos registrados.
+- CustomerCredits: Agrupa créditos del cliente seleccionado.
+- SelectedCreditPayments: Agrupa abonos del crédito seleccionado.
+- AgingCustomers: Contiene saldos clasificados por antigüedad.
+- SelectedCustomerBalanceText: Presenta saldo seleccionado con formato.
+
+Métodos:
+- CreditsViewModel(): Recibe servicios para gestionar créditos.
+- LoadAsync(): Carga clientes con créditos pendientes.
+- SearchAsync(): Busca clientes con créditos pendientes.
+- OnSelectedCustomerChanged(): Limpia créditos al cambiar cliente.
+- OnSelectedCreditChanged(): Limpia abonos al cambiar crédito.
+- LoadCustomerCreditsAsync(): Carga créditos del cliente seleccionado.
+- LoadPaymentsAsync(): Carga abonos del crédito seleccionado.
+- RegisterPaymentAsync(): Registra abono verificando autorización necesaria.
+- LoadAgingAsync(): Carga saldos clasificados por antigüedad.
+- ExportAgingReportAsync(): Exporta antigüedad de saldos consultada.
+- PrintAgingReportAsync(): Imprime antigüedad de saldos consultada.
+- RefreshCustomersAsync(): Actualiza clientes con créditos pendientes.
+- RefreshCreditsAsync(): Actualiza créditos y saldo seleccionado.
+- RefreshPaymentsAsync(): Actualiza abonos del crédito seleccionado.
+- GetAgingRowsAsync(): Consulta antigüedad filtrada por cliente.
+- CreateAgingReportAsync(): Construye documento de antigüedad crediticia.
+*/
+public partial class CreditsViewModel : ViewModelBase
 {
+    private readonly IClienteService _clienteService;
+    private readonly ICreditoService _creditoService;
+    private readonly IReporteService _reporteService;
+    private readonly IConfiguracionService _configuracionService;
+
+    [ObservableProperty]
     private string _searchText = "";
-    private string _historySearchText = "";
-    private string _statusMessage = "";
-    private CustomerRecord? _selectedCustomer;
+
+    [ObservableProperty]
+    private Cliente? _selectedCustomer;
+
+    [ObservableProperty]
+    private Credito? _selectedCredit;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedCustomerBalanceText))]
+    private decimal _selectedCustomerBalance;
+
+    [ObservableProperty]
+    private decimal _paymentAmount;
+
+    [ObservableProperty]
+    private string _authorizationCode = "";
+
+    [ObservableProperty]
+    private bool _canReceivePaymentWithoutAuthorization;
+
+    [ObservableProperty]
     private string _agingSearchText = "";
+
+    [ObservableProperty]
     private DateTime _agingAsOfDate = DateTime.Today;
-    private string _agingActionMessage = "Datos de demostración · plazo ilustrativo de 30 días";
-    private const int DemoCreditTermDays = 30;
-    private readonly ObservableCollection<CreditAgingCustomerViewModel> _allAgingCustomers = [];
 
-    public OperationalDemoStore Store { get; } = OperationalDemoStore.Instance;
-    public ListCollectionView CustomersWithCredit { get; }
-    public ListCollectionView AgingCustomers { get; }
-    public IReadOnlyList<CreditAgingBar> AgingBars { get; private set; } = [];
-    public IReadOnlyList<CreditAgingRanking> AgingRankings { get; private set; } = [];
-    public string AgingActionMessage
+    public ObservableCollection<Cliente> CustomersWithCredit { get; } = [];
+    public ObservableCollection<Credito> CustomerCredits { get; } = [];
+    public ObservableCollection<AbonoCredito> SelectedCreditPayments { get; } = [];
+    public ObservableCollection<AntiguedadSaldo> AgingCustomers { get; } = [];
+    public string SelectedCustomerBalanceText => Money(SelectedCustomerBalance);
+
+    /* Recibe servicios para gestionar créditos. */
+    public CreditsViewModel(IClienteService clienteService, ICreditoService creditoService,
+        IReporteService reporteService, IConfiguracionService configuracionService,
+        IAutenticacionService authentication) : base(authentication)
     {
-        get => _agingActionMessage;
-        private set => SetProperty(ref _agingActionMessage, value);
+        _clienteService = clienteService;
+        _creditoService = creditoService;
+        _reporteService = reporteService;
+        _configuracionService = configuracionService;
     }
-    public string AgingSearchText
+
+    /* Carga clientes con créditos pendientes. */
+    [RelayCommand]
+    public override Task LoadAsync() => RunAsync(RefreshCustomersAsync);
+
+    /* Busca clientes con créditos pendientes. */
+    [RelayCommand]
+    public Task SearchAsync() => RunAsync(RefreshCustomersAsync);
+
+    /* Limpia créditos al cambiar cliente. */
+    partial void OnSelectedCustomerChanged(Cliente? value)
     {
-        get => _agingSearchText;
-        set
+        CustomerCredits.Clear();
+        SelectedCustomerBalance = 0m;
+        SelectedCredit = null;
+    }
+
+    /* Limpia abonos al cambiar crédito. */
+    partial void OnSelectedCreditChanged(Credito? value) => SelectedCreditPayments.Clear();
+
+    /* Carga créditos del cliente seleccionado. */
+    [RelayCommand]
+    public Task LoadCustomerCreditsAsync() => RunAsync(async () =>
+    {
+        var customer = SelectedCustomer ?? throw new InvalidOperationException("Selecciona un cliente.");
+        await RefreshCreditsAsync(customer.ClienteID);
+    });
+
+    /* Carga abonos del crédito seleccionado. */
+    [RelayCommand]
+    public Task LoadPaymentsAsync() => RunAsync(async () =>
+    {
+        var credit = SelectedCredit ?? throw new InvalidOperationException("Selecciona un crédito.");
+        await RefreshPaymentsAsync(credit.CreditoID);
+    });
+
+    /* Registra abono verificando autorización necesaria. */
+    [RelayCommand]
+    public Task RegisterPaymentAsync() => RunAsync(async () =>
+    {
+        var credit = SelectedCredit ?? throw new InvalidOperationException("Selecciona el crédito que recibirá el abono.");
+        if (credit.ClienteID != SelectedCustomer?.ClienteID)
+            throw new InvalidOperationException("El crédito no pertenece al cliente seleccionado.");
+        var code = AuthorizationCode;
+        AuthorizationCode = "";
+        if (!IsManager)
         {
-            if (SetProperty(ref _agingSearchText, value))
-            {
-                AgingCustomers.Refresh();
-                RefreshAgingSummary();
-            }
+            if (!Authentication.EsModoEmpleado) throw new InvalidOperationException("Inicia sesión para registrar abonos.");
+            var configuration = await _configuracionService.ObtenerAsync();
+            if (configuration?.PermitirEmpleadoCobrarCredito != true
+                && !await Authentication.ValidarCodigoAutorizacionAsync(code))
+                throw new InvalidOperationException("El abono requiere autorización de gerencia.");
         }
-    }
-    public DateTime AgingAsOfDate
-    {
-        get => _agingAsOfDate;
-        set
+        await _creditoService.RegistrarAbonoAsync(credit.CreditoID, PaymentAmount);
+        PaymentAmount = 0m;
+        await RefreshCreditsAsync(credit.ClienteID!.Value);
+        if (SelectedCustomer?.ClienteID == credit.ClienteID)
         {
-            if (SetProperty(ref _agingAsOfDate, value)) RefreshAgingCustomers();
+            SelectedCredit = CustomerCredits.Single(item => item.CreditoID == credit.CreditoID);
+            await RefreshPaymentsAsync(credit.CreditoID);
         }
-    }
-    public IRelayCommand ExportAgingReportCommand { get; }
-    public IRelayCommand PrintAgingReportCommand { get; }
-    public string StatusMessage
+        StatusMessage = "Abono registrado.";
+    });
+
+    /* Carga saldos clasificados por antigüedad. */
+    [RelayCommand]
+    public Task LoadAgingAsync() => RunAsync(async () =>
+        ReplaceItems(AgingCustomers, await GetAgingRowsAsync()));
+
+    /* Exporta antigüedad de saldos consultada. */
+    [RelayCommand]
+    public Task ExportAgingReportAsync() => RunAsync(async () =>
+        ExportReport(await CreateAgingReportAsync(), "Antiguedad_saldos.pdf"));
+
+    /* Imprime antigüedad de saldos consultada. */
+    [RelayCommand]
+    public Task PrintAgingReportAsync() => RunAsync(async () =>
+        PrintReport(await CreateAgingReportAsync()));
+
+    /* Actualiza clientes con créditos pendientes. */
+    private async Task RefreshCustomersAsync()
     {
-        get => _statusMessage;
-        private set => SetProperty(ref _statusMessage, value);
+        var configuration = await _configuracionService.ObtenerAsync();
+        CanReceivePaymentWithoutAuthorization = IsManager
+            || Authentication.EsModoEmpleado && configuration?.PermitirEmpleadoCobrarCredito == true;
+        var customers = await _clienteService.BuscarAsync(SearchText);
+        var credits = await _creditoService.ObtenerPendientesAsync();
+        var customerIds = credits.Select(credit => credit.ClienteID).ToHashSet();
+        ReplaceItems(CustomersWithCredit, customers.Where(customer => customerIds.Contains(customer.ClienteID)));
+        SelectedCustomer = null;
     }
-    public CustomerRecord? SelectedCustomer
+
+    /* Actualiza créditos y saldo seleccionado. */
+    private async Task RefreshCreditsAsync(int customerId)
     {
-        get => _selectedCustomer;
-        set
-        {
-            if (SetProperty(ref _selectedCustomer, value))
-            {
-                SelectedCustomerHistory = new ListCollectionView(value?.CreditHistory ?? new System.Collections.ObjectModel.ObservableCollection<CreditMovementRecord>());
-                SelectedCustomerHistory.Filter = FilterMovement;
-                OnPropertyChanged(nameof(SelectedCustomerBalanceText));
-                OnPropertyChanged(nameof(SelectedCustomerHistory));
-                OnPropertyChanged(nameof(HasSelectedCustomer));
-                OnPropertyChanged(nameof(IsCustomerSelected));
-            }
-        }
+        var credits = await _creditoService.ObtenerPorClienteAsync(customerId);
+        var balance = await _creditoService.ObtenerSaldoClienteAsync(customerId);
+        if (SelectedCustomer?.ClienteID != customerId) return;
+        ReplaceItems(CustomerCredits, credits);
+        SelectedCustomerBalance = balance;
+        SelectedCredit = null;
     }
-    public string SelectedCustomerBalanceText => OperationalDemoStore.FormatMoney(SelectedCustomer?.Balance ?? 0m);
-    public ListCollectionView SelectedCustomerHistory { get; private set; } = new(Array.Empty<CreditMovementRecord>());
-    public string HistorySearchText
+
+    /* Actualiza abonos del crédito seleccionado. */
+    private async Task RefreshPaymentsAsync(int creditId)
     {
-        get => _historySearchText;
-        set
-        {
-            if (SetProperty(ref _historySearchText, value)) SelectedCustomerHistory.Refresh();
-        }
+        var payments = await _creditoService.ObtenerAbonosAsync(creditId);
+        if (SelectedCredit?.CreditoID != creditId) return;
+        ReplaceItems(SelectedCreditPayments, payments);
     }
-    public bool HasSelectedCustomer => SelectedCustomer is not null && SelectedCustomer.Balance > 0;
-    public IRelayCommand ShowCustomerListCommand { get; }
-    public bool IsCustomerSelected => SelectedCustomer is not null;
 
-    public string SearchText
+    /* Consulta antigüedad filtrada por cliente. */
+    private async Task<IReadOnlyList<AntiguedadSaldo>> GetAgingRowsAsync()
     {
-        get => _searchText;
-        set
-        {
-            if (SetProperty(ref _searchText, value))
-            {
-                CustomersWithCredit.Refresh();
-            }
-        }
+        RequireManager();
+        var rows = await _reporteService.ObtenerAntiguedadSaldosAsync(DateOnly.FromDateTime(AgingAsOfDate));
+        var search = AgingSearchText.Trim();
+        return rows.Where(row => row.ClienteNombre.Contains(search, StringComparison.OrdinalIgnoreCase)).ToArray();
     }
 
-    public CreditsViewModel()
+    /* Construye documento de antigüedad crediticia. */
+    private async Task<TableReportDocument> CreateAgingReportAsync()
     {
-        CustomersWithCredit = new ListCollectionView(Store.Customers);
-        CustomersWithCredit.Filter = FilterCustomer;
-        AgingCustomers = new ListCollectionView(_allAgingCustomers);
-        AgingCustomers.Filter = FilterAgingCustomer;
-        ExportAgingReportCommand = new RelayCommand(() => PdfExportService.Export(CreateAgingReport, "Antiguedad_saldos.pdf", message => AgingActionMessage = message));
-        PrintAgingReportCommand = new RelayCommand(() => ReportPrintService.Print(CreateAgingReport, message => AgingActionMessage = message));
-        ShowCustomerListCommand = new RelayCommand(() => SelectedCustomer = null);
-        Store.Customers.CollectionChanged += Customers_CollectionChanged;
-        foreach (var customer in Store.Customers)
-        {
-            SubscribeCustomer(customer);
-        }
-        RefreshAgingCustomers();
+        var rows = await GetAgingRowsAsync();
+        return new TableReportDocument(await GetCompanyNameAsync(_configuracionService),
+            "Antigüedad de cuentas por cobrar", $"Saldos al {AgingAsOfDate:dd/MM/yyyy}",
+            [new("Cliente", 2), new("Vencimiento"), new("Saldo", Numeric: true), new("Días mora", Numeric: true),
+                new("Vigente", Numeric: true), new("1–30 días", Numeric: true), new("31–60 días", Numeric: true),
+                new("61–90 días", Numeric: true), new("Más de 90", Numeric: true)],
+            rows.Select(row => new ReportRow([row.ClienteNombre, row.FechaVencimiento.ToString("dd/MM/yyyy"),
+                Money(row.Saldo), row.DiasMora.ToString(), Money(row.Vigente), Money(row.Mora1A30),
+                Money(row.Mora31A60), Money(row.Mora61A90), Money(row.MoraMayor90)])).ToArray(),
+            landscape: true, notes: [$"Saldo total: {Money(rows.Sum(row => row.Saldo))}"]);
     }
-
-    public TableReportDocument CreateAgingReport()
-    {
-        var customers = AgingCustomers.Cast<CreditAgingCustomerViewModel>().ToArray();
-        var chart = new ReportChart("Saldos por tramo de antigüedad",
-            ["0–30 días", "31–60 días", "61–90 días", "Más de 90 días"],
-            [new("Saldo pendiente", [customers.Sum(row => row.Days0To30), customers.Sum(row => row.Days31To60),
-                customers.Sum(row => row.Days61To90), customers.Sum(row => row.Over90)])]);
-        var rankings = AgingRankings.Select(ranking => $"{ranking.Title}: " +
-            (ranking.Rows.Count == 0 ? ranking.EmptyMessage
-                : string.Join(" · ", ranking.Rows.Select(row => $"{row.CustomerName} ({row.Value})")))).ToArray();
-        return new("Antigüedad de cuentas por cobrar", $"Saldos al {AgingAsOfDate:dd/MM/yyyy} · Búsqueda: {AgingSearchText}",
-            [new("Cliente", 1.4f), new("Contacto"), new("Saldo", 1, true), new("0–30 días", 1, true),
-                new("31–60 días", 1, true), new("61–90 días", 1, true), new("Más de 90", 1, true),
-                new("Vencimiento"), new("Días de mora"), new("Estado", 1.3f)],
-            customers.Select(row => new ReportRow([row.CustomerName, row.Phone, row.BalanceText,
-                row.Days0To30Text, row.Days31To60Text, row.Days61To90Text, row.Over90Text,
-                row.OldestDueDateText, row.DaysOverdueText, row.Status])).ToArray(),
-            landscape: true, notes: rankings, chart: chart);
-    }
-
-    private bool FilterCustomer(object item) => item is CustomerRecord customer
-        && customer.Balance > 0
-        && (string.IsNullOrWhiteSpace(SearchText)
-            || customer.Name.Contains(SearchText.Trim(), StringComparison.CurrentCultureIgnoreCase)
-            || customer.Phone.Contains(SearchText.Trim(), StringComparison.CurrentCultureIgnoreCase)
-            || customer.TaxOrIdentity.Contains(SearchText.Trim(), StringComparison.CurrentCultureIgnoreCase));
-
-    private bool FilterMovement(object item) => item is CreditMovementRecord movement
-        && (string.IsNullOrWhiteSpace(HistorySearchText)
-            || movement.Description.Contains(HistorySearchText.Trim(), StringComparison.CurrentCultureIgnoreCase)
-            || movement.TypeLabel.Contains(HistorySearchText.Trim(), StringComparison.CurrentCultureIgnoreCase)
-            || movement.Date.ToString("dd/MM/yyyy").Contains(HistorySearchText.Trim(), StringComparison.CurrentCultureIgnoreCase));
-
-    private bool FilterAgingCustomer(object item) => item is CreditAgingCustomerViewModel customer
-        && (string.IsNullOrWhiteSpace(AgingSearchText)
-            || customer.CustomerName.Contains(AgingSearchText.Trim(), StringComparison.CurrentCultureIgnoreCase)
-            || customer.Phone.Contains(AgingSearchText.Trim(), StringComparison.CurrentCultureIgnoreCase));
-
-    private void SubscribeCustomer(CustomerRecord customer)
-    {
-        customer.PropertyChanged += Customer_PropertyChanged;
-        customer.CreditHistory.CollectionChanged += CreditHistory_CollectionChanged;
-    }
-
-    private void RefreshAgingCustomers()
-    {
-        _allAgingCustomers.Clear();
-        foreach (var customer in Store.Customers)
-        {
-            var row = BuildAgingCustomer(customer, AgingAsOfDate);
-            if (row.Balance > 0m) _allAgingCustomers.Add(row);
-        }
-        AgingCustomers.Refresh();
-        RefreshAgingSummary();
-    }
-
-    private void RefreshAgingSummary()
-    {
-        var rows = AgingCustomers.Cast<CreditAgingCustomerViewModel>().ToArray();
-        var amounts = new (string Label, decimal Amount)[]
-        {
-            ("0–30 días", rows.Sum(row => row.Days0To30)),
-            ("31–60 días", rows.Sum(row => row.Days31To60)),
-            ("61–90 días", rows.Sum(row => row.Days61To90)),
-            ("Más de 90 días", rows.Sum(row => row.Over90))
-        };
-        var maximum = amounts.Max(bar => bar.Amount);
-        AgingBars = amounts.Select(bar =>
-        {
-            var share = maximum == 0m ? 0d : (double)(bar.Amount / maximum);
-            return new CreditAgingBar(bar.Label, OperationalDemoStore.FormatMoney(bar.Amount),
-                new GridLength(share, GridUnitType.Star), new GridLength(1d - share, GridUnitType.Star));
-        }).ToArray();
-        AgingRankings =
-        [
-            new("Mayores saldos pendientes", "Sin cuentas con saldo pendiente.",
-                rows.OrderByDescending(row => row.Balance)
-                    .ThenBy(row => row.CustomerName)
-                    .Take(2)
-                    .Select(row => new CreditAgingRankEntry(row.CustomerName, row.BalanceText))
-                    .ToArray()),
-            new("Más días de mora", "Sin cuentas vencidas.",
-                rows.Where(row => row.DaysOverdue > 0)
-                    .OrderByDescending(row => row.DaysOverdue)
-                    .ThenByDescending(row => row.Balance)
-                    .ThenBy(row => row.CustomerName)
-                    .Take(2)
-                    .Select(row => new CreditAgingRankEntry(row.CustomerName, row.DaysOverdueText))
-                    .ToArray())
-        ];
-        OnPropertyChanged(nameof(AgingBars));
-        OnPropertyChanged(nameof(AgingRankings));
-    }
-
-
-    private static CreditAgingCustomerViewModel BuildAgingCustomer(CustomerRecord customer, DateTime asOfDate)
-    {
-        var openCharges = new List<(DateTime Date, decimal Remaining)>();
-        foreach (var movement in customer.CreditHistory.Where(movement => movement.Date.Date <= asOfDate.Date).OrderBy(movement => movement.Date))
-        {
-            if (movement.Type == CreditMovementType.Charge)
-            {
-                openCharges.Add((movement.Date.Date, movement.Amount));
-                continue;
-            }
-
-            var paymentRemaining = movement.Amount;
-            for (var index = 0; index < openCharges.Count && paymentRemaining > 0; index++)
-            {
-                var charge = openCharges[index];
-                var applied = Math.Min(charge.Remaining, paymentRemaining);
-                openCharges[index] = (charge.Date, charge.Remaining - applied);
-                paymentRemaining -= applied;
-            }
-        }
-
-        var outstanding = openCharges.Where(charge => charge.Remaining > 0).ToArray();
-        decimal days0To30 = 0m, days31To60 = 0m, days61To90 = 0m, over90 = 0m;
-        foreach (var charge in outstanding)
-        {
-            var ageDays = Math.Max(0, (asOfDate.Date - charge.Date).Days);
-            if (ageDays <= 30) days0To30 += charge.Remaining;
-            else if (ageDays <= 60) days31To60 += charge.Remaining;
-            else if (ageDays <= 90) days61To90 += charge.Remaining;
-            else over90 += charge.Remaining;
-        }
-
-        var oldest = outstanding.OrderBy(charge => charge.Date).FirstOrDefault();
-        var dueDate = oldest.Remaining > 0 ? oldest.Date.AddDays(DemoCreditTermDays) : (DateTime?)null;
-        var overdueDays = dueDate is DateTime due ? Math.Max(0, (asOfDate.Date - due.Date).Days) : 0;
-        var status = overdueDays == 0 ? "Vigente" : overdueDays <= 30 ? "Mora de 1–30 días" : "Mora mayor a 30 días";
-
-        return new CreditAgingCustomerViewModel(
-            customer.Name,
-            customer.Phone,
-            days0To30 + days31To60 + days61To90 + over90,
-            days0To30,
-            days31To60,
-            days61To90,
-            over90,
-            dueDate,
-            overdueDays,
-            status);
-    }
-
-    public void RecordPayment(decimal amount)
-    {
-        if (SelectedCustomer is null)
-        {
-            return;
-        }
-
-        try
-        {
-            Store.RecordCreditPayment(SelectedCustomer, amount);
-            StatusMessage = "Abono registrado.";
-            OnPropertyChanged(nameof(SelectedCustomerBalanceText));
-            OnPropertyChanged(nameof(HasSelectedCustomer));
-            CustomersWithCredit.Refresh();
-        }
-        catch (InvalidOperationException exception)
-        {
-            StatusMessage = exception.Message;
-        }
-    }
-
-    private void Customers_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (e.NewItems is not null)
-        {
-            foreach (CustomerRecord customer in e.NewItems)
-            {
-                customer.PropertyChanged += Customer_PropertyChanged;
-                customer.CreditHistory.CollectionChanged += CreditHistory_CollectionChanged;
-            }
-        }
-        CustomersWithCredit.Refresh();
-        RefreshAgingCustomers();
-    }
-
-    private void Customer_PropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(CustomerRecord.Balance))
-        {
-            CustomersWithCredit.Refresh();
-            RefreshAgingCustomers();
-            OnPropertyChanged(nameof(SelectedCustomerBalanceText));
-            OnPropertyChanged(nameof(HasSelectedCustomer));
-        }
-    }
-
-    private void CreditHistory_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => RefreshAgingCustomers();
 }
-
-public sealed record CreditAgingCustomerViewModel(
-    string CustomerName,
-    string Phone,
-    decimal Balance,
-    decimal Days0To30,
-    decimal Days31To60,
-    decimal Days61To90,
-    decimal Over90,
-    DateTime? OldestDueDate,
-    int DaysOverdue,
-    string Status)
-{
-    public string BalanceText => OperationalDemoStore.FormatMoney(Balance);
-    public string Days0To30Text => OperationalDemoStore.FormatMoney(Days0To30);
-    public string Days31To60Text => OperationalDemoStore.FormatMoney(Days31To60);
-    public string Days61To90Text => OperationalDemoStore.FormatMoney(Days61To90);
-    public string Over90Text => OperationalDemoStore.FormatMoney(Over90);
-    public string OldestDueDateText => OldestDueDate?.ToString("dd/MM/yyyy") ?? "—";
-    public string DaysOverdueText => DaysOverdue == 0 ? "0 · vigente" : $"{DaysOverdue} días";
-}
-
-public sealed record CreditAgingBar(string Label, string Amount, GridLength FilledWidth, GridLength RemainingWidth);
-
-public sealed record CreditAgingRanking(string Title, string EmptyMessage, IReadOnlyList<CreditAgingRankEntry> Rows);
-public sealed record CreditAgingRankEntry(string CustomerName, string Value);

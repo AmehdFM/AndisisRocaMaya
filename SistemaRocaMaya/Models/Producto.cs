@@ -1,0 +1,23 @@
+namespace SistemaRocaMaya.Models;
+
+/*
+Representa productos comerciales mediante identificación, nombre, precio, costo y existencias.
+Atributos:
+- ProductoID: Identifica producto mediante clave numérica.
+- ProductoCodigo: Almacena código identificador del registro.
+- Nombre: Almacena nombre descriptivo del registro.
+- PrecioVenta: Almacena precio comercial del producto.
+- Costo: Almacena costo registrado del producto.
+- Cantidad: Almacena cantidad de unidades registradas.
+Métodos:
+Ninguno.
+*/
+public class Producto
+{
+    public int ProductoID { get; set; }
+    public string? ProductoCodigo { get; set; }
+    public string? Nombre { get; set; }
+    public decimal? PrecioVenta { get; set; }
+    public decimal? Costo { get; set; }
+    public int? Cantidad { get; set; }
+}

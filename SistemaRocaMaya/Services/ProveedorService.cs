@@ -1,0 +1,90 @@
+using Microsoft.EntityFrameworkCore;
+using SistemaRocaMaya.Data;
+using SistemaRocaMaya.Models;
+using SistemaRocaMaya.Services.Interfaces;
+
+namespace SistemaRocaMaya.Services;
+
+/*
+Gestiona proveedores registrados y valida sus códigos comerciales únicos obligatorios.
+Atributos:
+- _context: Contexto persistente para operaciones empresariales.
+Métodos:
+- ProveedorService(AppDbContext context): Inicializa contexto para administrar proveedores.
+- ObtenerTodosAsync(): Lista proveedores ordenados por nombre.
+- ObtenerPorIdAsync(int proveedorId): Consulta proveedores mediante identificador único.
+- BuscarAsync(string texto): Busca proveedores por texto coincidente.
+- CrearAsync(Proveedor proveedor): Registra proveedores nuevos previamente validados.
+- ActualizarAsync(Proveedor proveedor): Actualiza datos registrados de proveedores.
+- ValidarAsync(Proveedor proveedor): Valida datos obligatorios de proveedores.
+*/
+public class ProveedorService : IProveedorService
+{
+    private readonly AppDbContext _context;
+
+    /* Inicializa contexto para administrar proveedores. */
+    public ProveedorService(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    /* Lista proveedores ordenados por nombre. */
+    public async Task<IReadOnlyList<Proveedor>> ObtenerTodosAsync() =>
+        await _context.Proveedor.AsNoTracking().OrderBy(e => e.Nombre).ToListAsync();
+
+    /* Consulta proveedores mediante identificador único. */
+    public Task<Proveedor?> ObtenerPorIdAsync(int proveedorId) =>
+        _context.Proveedor.AsNoTracking().SingleOrDefaultAsync(e => e.ProveedorID == proveedorId);
+
+    /* Busca proveedores por texto coincidente. */
+    public async Task<IReadOnlyList<Proveedor>> BuscarAsync(string texto)
+    {
+        var busqueda = (texto ?? "").Trim().ToLowerInvariant();
+        return await _context.Proveedor.AsNoTracking()
+            .Where(e => (e.Nombre ?? "").ToLower().Contains(busqueda)
+                || (e.ProveedorCodigo ?? "").ToLower().Contains(busqueda)
+                || (e.RTN ?? "").ToLower().Contains(busqueda))
+            .OrderBy(e => e.Nombre).ToListAsync();
+    }
+
+    /* Registra proveedores nuevos previamente validados. */
+    public async Task<Proveedor> CrearAsync(Proveedor proveedor)
+    {
+        if (proveedor.ProveedorID != 0) throw new ArgumentException("El registro ya tiene un identificador.");
+        proveedor.Nombre = proveedor.Nombre?.Trim();
+        proveedor.ProveedorCodigo = string.IsNullOrWhiteSpace(proveedor.ProveedorCodigo)
+            ? $"PROV-{Guid.NewGuid():N}" : proveedor.ProveedorCodigo.Trim();
+        await ValidarAsync(proveedor);
+        _context.Proveedor.Add(proveedor);
+        await _context.SaveChangesAsync();
+        return proveedor;
+    }
+
+    /* Actualiza datos registrados de proveedores. */
+    public async Task<Proveedor> ActualizarAsync(Proveedor proveedor)
+    {
+        proveedor.Nombre = proveedor.Nombre?.Trim();
+        proveedor.ProveedorCodigo = proveedor.ProveedorCodigo?.Trim();
+        await ValidarAsync(proveedor);
+        var actual = await _context.Proveedor.FindAsync(proveedor.ProveedorID)
+            ?? throw new InvalidOperationException("Proveedor no encontrado.");
+        actual.ProveedorCodigo = proveedor.ProveedorCodigo;
+        actual.Nombre = proveedor.Nombre;
+        actual.RTN = proveedor.RTN;
+        actual.Telefono = proveedor.Telefono;
+        actual.Correo = proveedor.Correo;
+        await _context.SaveChangesAsync();
+        return actual;
+    }
+
+    /* Valida datos obligatorios de proveedores. */
+    private async Task ValidarAsync(Proveedor proveedor)
+    {
+        if (string.IsNullOrWhiteSpace(proveedor.Nombre))
+            throw new ArgumentException("El nombre del proveedor es obligatorio.");
+        if (string.IsNullOrWhiteSpace(proveedor.ProveedorCodigo))
+            throw new ArgumentException("El código es obligatorio.");
+        if (await _context.Proveedor.AnyAsync(e => e.ProveedorID != proveedor.ProveedorID && e.ProveedorCodigo == proveedor.ProveedorCodigo))
+            throw new InvalidOperationException("Ya existe un registro con ese código.");
+    }
+}

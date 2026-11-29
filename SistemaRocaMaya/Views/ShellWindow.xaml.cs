@@ -1,122 +1,135 @@
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
-using System.ComponentModel;
-using SistemaRocaMaya.Models;
-using SistemaRocaMaya.Services;
+using SistemaRocaMaya.Factories;
 using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
 
+/*
+Coordina navegación sesiones y presentación visual de la ventana principal.
+Atributos:
+- _factory: Conserva fábrica de servicios compartidos.
+- _viewModel: Conserva estado de navegación principal.
+- _allowClose: Permite cierre tras finalizar sesión.
+- _endingSession: Indica finalización de sesión activa.
+Métodos:
+- ShellWindow: Inicializa servicios y modelo principal.
+- ShellWindow_Loaded: Carga datos iniciales del sistema.
+- Navigation_SelectionChanged: Navega y sincroniza sección seleccionada.
+- SignOut_Click: Cierra sesión y muestra acceso.
+- ShellWindow_Closing: Controla salida verificando cierre operativo.
+- TryEndSessionAsync: Cierra caja y finaliza sesión.
+- ShellWindow_Closed: Libera recursos compartidos del sistema.
+- ToggleSidebar_Click: Alterna anchura lateral mediante animación.
+- Window_PreviewKeyDown: Gestiona atajos del modo enfocado.
+*/
 public partial class ShellWindow : Window
 {
-    public ShellWindow(Usuario user)
+    private readonly ApplicationFactory _factory;
+    private readonly ShellViewModel _viewModel;
+    private bool _allowClose;
+    private bool _endingSession;
+
+    /* Inicializa servicios y modelo principal. */
+    public ShellWindow(ApplicationFactory factory)
     {
         InitializeComponent();
-        DataContext = new ShellViewModel(user);
+        _factory = factory;
+        _viewModel = factory.CreateShellViewModel();
+        DataContext = _viewModel;
     }
 
-    private void SignOut_Click(object sender, RoutedEventArgs e)
-    {
-        if (!TryCloseOpenCashSession())
-        {
-            return;
-        }
+    /* Carga datos iniciales del sistema. */
+    private async void ShellWindow_Loaded(object sender, RoutedEventArgs e) => await _viewModel.LoadAsync();
 
+    /* Navega y sincroniza sección seleccionada. */
+    private async void Navigation_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.OriginalSource != NavigationList || NavigationList.SelectedItem is not string section
+            || section == _viewModel.CurrentSectionTitle) return;
+        await _viewModel.NavigateAsync(section);
+        NavigationList.SetCurrentValue(ListBox.SelectedItemProperty, _viewModel.CurrentSectionTitle);
+    }
+
+    /* Cierra sesión y muestra acceso. */
+    private async void SignOut_Click(object sender, RoutedEventArgs e)
+    {
+        if (!await TryEndSessionAsync()) return;
         new MainWindow().Show();
+        _allowClose = true;
         Close();
     }
 
-    private void ShellWindow_Closing(object? sender, CancelEventArgs e)
+    /* Controla salida verificando cierre operativo. */
+    private async void ShellWindow_Closing(object? sender, CancelEventArgs e)
     {
-        if (!TryCloseOpenCashSession())
-        {
-            e.Cancel = true;
-        }
+        if (_allowClose) return;
+        e.Cancel = true;
+        if (!await TryEndSessionAsync()) return;
+        _allowClose = true;
+        Close();
     }
 
-    private bool TryCloseOpenCashSession()
+    /* Cierra caja y finaliza sesión. */
+    private async Task<bool> TryEndSessionAsync()
     {
-        var store = OperationalDemoStore.Instance;
-        if (!store.IsCashOpen)
-        {
-            return true;
-        }
-
-        var answer = MessageBox.Show(this,
-            "Hay una caja abierta. ¿Deseas contar y cerrar la caja antes de salir? Si eliges No, la aplicación seguirá abierta.",
-            "Caja abierta", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-        if (answer != MessageBoxResult.Yes)
-        {
-            return false;
-        }
-
-        var dialog = new CashSessionWindow(true, store.ActiveCashSession!.ExpectedAmount)
-        {
-            Owner = this
-        };
-        if (dialog.ShowDialog() != true)
-        {
-            return false;
-        }
-
+        if (_endingSession || _viewModel.IsBusy || _viewModel.CurrentViewModel?.IsBusy == true) return false;
+        _endingSession = true;
+        IsEnabled = false;
         try
         {
-            store.CloseCashSession(dialog.CashCounts);
-            return true;
+            await _viewModel.Pos.LoadAsync();
+            if (!_viewModel.Pos.LastOperationSucceeded)
+            {
+                _viewModel.StatusMessage = _viewModel.Pos.StatusMessage;
+                return false;
+            }
+            if (_viewModel.Pos.ActiveCashSession is { } session)
+            {
+                var answer = MessageBox.Show(this, "Hay una caja abierta. ¿Deseas contarla y cerrarla antes de salir?",
+                    "Caja abierta", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (answer != MessageBoxResult.Yes) return false;
+                var dialog = new CashSessionWindow(true, session.MontoEsperado ?? 0m) { Owner = this };
+                if (dialog.ShowDialog() != true) return false;
+                _viewModel.Pos.ClosingAmount = dialog.TotalAmount;
+                await _viewModel.Pos.CloseCashAsync();
+                if (!_viewModel.Pos.LastOperationSucceeded)
+                {
+                    _viewModel.StatusMessage = _viewModel.Pos.StatusMessage;
+                    return false;
+                }
+            }
+            await _viewModel.SignOutAsync();
+            return _viewModel.IsSignedOut;
         }
-        catch (InvalidOperationException exception)
+        finally
         {
-            MessageBox.Show(this, exception.Message, "No se pudo cerrar la caja",
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            return false;
+            IsEnabled = true;
+            _endingSession = false;
         }
     }
 
+    /* Libera recursos compartidos del sistema. */
+    private void ShellWindow_Closed(object? sender, EventArgs e) => _factory.Dispose();
+
+    /* Alterna anchura lateral mediante animación. */
     private void ToggleSidebar_Click(object sender, RoutedEventArgs e)
     {
-        if (DataContext is not ShellViewModel viewModel)
-        {
-            return;
-        }
-
-        var startWidth = SidebarSurface.ActualWidth;
-        viewModel.ToggleSidebarCommand.Execute(null);
-        var targetWidth = viewModel.SidebarColumnWidth.Value;
-
-        var animation = new DoubleAnimation(startWidth, targetWidth, TimeSpan.FromMilliseconds(240))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-            FillBehavior = FillBehavior.Stop
-        };
-        animation.Completed += (_, _) =>
-        {
-            SidebarSurface.Width = targetWidth;
-            SidebarSurface.BeginAnimation(FrameworkElement.WidthProperty, null);
-        };
-
-        SidebarSurface.BeginAnimation(
-            FrameworkElement.WidthProperty,
-            animation,
-            HandoffBehavior.SnapshotAndReplace);
+        var width = SidebarSurface.ActualWidth;
+        _viewModel.ToggleSidebar();
+        SidebarSurface.BeginAnimation(WidthProperty, new DoubleAnimation(width, _viewModel.SidebarWidth,
+            TimeSpan.FromMilliseconds(240)) { FillBehavior = FillBehavior.Stop });
     }
 
+    /* Gestiona atajos del modo enfocado. */
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (DataContext is not ShellViewModel viewModel)
-        {
-            return;
-        }
-
-        if (e.Key == Key.Escape && viewModel.IsFocusMode)
-        {
-            viewModel.ExitFocusCommand.Execute(null);
-            e.Handled = true;
-        }
-        else if (e.Key == Key.F11 && viewModel.CurrentSectionTitle == "Caja")
-        {
-            viewModel.ToggleFocusCommand.Execute(null);
-            e.Handled = true;
-        }
+        if (e.Key == Key.Escape) _viewModel.ExitFocus();
+        else if (e.Key == Key.F11 && _viewModel.CurrentViewModel == _viewModel.Pos) _viewModel.ToggleFocus();
+        else return;
+        e.Handled = true;
     }
 }

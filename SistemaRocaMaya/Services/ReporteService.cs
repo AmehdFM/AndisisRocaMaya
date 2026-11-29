@@ -1,0 +1,275 @@
+using Microsoft.EntityFrameworkCore;
+using SistemaRocaMaya.Data;
+using SistemaRocaMaya.Models;
+using SistemaRocaMaya.Services.Interfaces;
+using SistemaRocaMaya.Services.Resultados;
+
+namespace SistemaRocaMaya.Services;
+
+/*
+Construye reportes contables, financieros, crediticios y comerciales consultando operaciones registradas.
+Atributos:
+- _context: Contexto persistente para operaciones empresariales.
+Métodos:
+- ReporteService(AppDbContext context): Inicializa contexto para consultar reportes.
+- ObtenerLibroDiarioAsync(DateOnly desde, DateOnly hasta): Construye diario contable del período.
+- ObtenerLibroMayorAsync(int cuentaId, DateOnly desde, DateOnly hasta): Construye mayor con saldos acumulados.
+- ObtenerVentasContadoAsync(int sesionCajaId): Lista ventas cobradas por sesión.
+- ObtenerKardexAsync(int productoId, DateOnly desde, DateOnly hasta): Construye movimientos valorizados del producto.
+- ObtenerEstadoResultadosAsync(DateOnly desde, DateOnly hasta): Calcula ingresos, costos y utilidad.
+- ObtenerSituacionFinancieraAsync(DateOnly fechaCorte): Calcula equilibrio patrimonial al corte.
+- ObtenerAntiguedadSaldosAsync(DateOnly fechaCorte): Clasifica saldos históricos según mora.
+- ObtenerIndicadoresAsync(DateOnly desde, DateOnly hasta): Calcula razones financieras del período.
+- ObtenerHistorialComprasProveedorAsync(int proveedorId, DateOnly desde, DateOnly hasta): Compara costos históricos del proveedor.
+- ObtenerDiarioHastaAsync(DateOnly fechaCorte): Consulta movimientos contables hasta corte.
+- AgruparSaldos(IEnumerable<FilaDiario> diario): Agrupa importes calculando saldos naturales.
+- ValidarPeriodo(DateOnly desde, DateOnly hasta): Valida orden cronológico del período.
+- Dividir(decimal numerador, decimal denominador, decimal factor = 1m): Divide redondeando con base positiva.
+- Movimiento(FilaDiario fila): Calcula importe según naturaleza contable.
+- Inventario(SituacionFinancieraReporte? estado): Obtiene saldo contable del inventario.
+*/
+public class ReporteService : IReporteService
+{
+    private readonly AppDbContext _context;
+
+    /* Inicializa contexto para consultar reportes. */
+    public ReporteService(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    /* Construye diario contable del período. */
+    public async Task<IReadOnlyList<FilaDiario>> ObtenerLibroDiarioAsync(DateOnly desde, DateOnly hasta)
+    {
+        ValidarPeriodo(desde, hasta);
+        var diario = await ObtenerDiarioHastaAsync(hasta);
+        var inicio = desde.ToDateTime(TimeOnly.MinValue);
+        return diario.Where(f => f.Fecha >= inicio).ToArray();
+    }
+
+    /* Construye mayor con saldos acumulados. */
+    public async Task<IReadOnlyList<FilaMayor>> ObtenerLibroMayorAsync(int cuentaId, DateOnly desde, DateOnly hasta)
+    {
+        ValidarPeriodo(desde, hasta);
+        var cuenta = await _context.CuentaContable.AsNoTracking().SingleOrDefaultAsync(c => c.CuentaContableID == cuentaId)
+            ?? throw new InvalidOperationException("Cuenta contable no encontrada.");
+        var diario = (await ObtenerDiarioHastaAsync(hasta)).Where(f => f.CuentaContableID == cuentaId).ToArray();
+        var inicio = desde.ToDateTime(TimeOnly.MinValue);
+        /* Calcula importe según naturaleza contable. */
+        decimal Movimiento(FilaDiario fila) => cuenta.Naturaleza == NaturalezaCuenta.Deudora
+            ? fila.Debe - fila.Haber : fila.Haber - fila.Debe;
+        var saldo = diario.Where(f => f.Fecha < inicio).Sum(Movimiento);
+        var filas = new List<FilaMayor> { new(null, "", "Saldo inicial", 0m, 0m, saldo) };
+        foreach (var fila in diario.Where(f => f.Fecha >= inicio))
+        {
+            saldo += Movimiento(fila);
+            filas.Add(new(fila.Fecha, fila.Codigo, fila.Descripcion, fila.Debe, fila.Haber, saldo));
+        }
+        return filas;
+    }
+
+    /* Lista ventas cobradas por sesión. */
+    public async Task<IReadOnlyList<FacturaVenta>> ObtenerVentasContadoAsync(int sesionCajaId)
+    {
+        if (!await _context.SesionCaja.AnyAsync(s => s.SesionCajaID == sesionCajaId))
+            throw new InvalidOperationException("Sesión de caja no encontrada.");
+        return await _context.FacturaVenta.AsNoTracking()
+            .Where(f => f.TipoPago == TipoPago.Contado && _context.MovimientoCaja.Any(m =>
+                m.SesionCajaID == sesionCajaId && m.FacturaVentaID == f.FacturaVentaID && m.TipoMovimiento == TipoMovimientoCaja.Ingreso))
+            .OrderBy(f => f.Fecha).ThenBy(f => f.FacturaVentaID).ToListAsync();
+    }
+
+    /* Construye movimientos valorizados del producto. */
+    public async Task<IReadOnlyList<FilaKardex>> ObtenerKardexAsync(int productoId, DateOnly desde, DateOnly hasta)
+    {
+        ValidarPeriodo(desde, hasta);
+        if (!await _context.Producto.AnyAsync(p => p.ProductoID == productoId))
+            throw new InvalidOperationException("Producto no encontrado.");
+        var inicio = desde.ToDateTime(TimeOnly.MinValue);
+        var fin = hasta.ToDateTime(TimeOnly.MaxValue);
+        var compras = await (from d in _context.FacturaCompraDetalle.AsNoTracking()
+                             join f in _context.FacturaCompra on d.FacturaCompraID equals f.FacturaCompraID
+                             where d.ProductoID == productoId && f.Fecha <= fin
+                             select new { f.Fecha, Codigo = f.FacturaCompraCodigo, Id = d.FacturaCompraDetalleID, d.Cantidad, Costo = d.CostoUnitario }).ToListAsync();
+        var ventas = await (from d in _context.FacturaVentaDetalle.AsNoTracking()
+                            join f in _context.FacturaVenta on d.FacturaVentaID equals f.FacturaVentaID
+                            where d.ProductoID == productoId && f.Fecha <= fin
+                            select new { f.Fecha, Codigo = f.FacturaVentaCodigo, Id = d.FacturaVentaDetalleID, d.Cantidad, Costo = d.CostoUnitario }).ToListAsync();
+        var movimientos = compras.Select(c => new MovimientoInventario(c.Fecha!.Value, c.Codigo ?? "", c.Id, c.Cantidad ?? 0, 0, c.Costo ?? 0m))
+            .Concat(ventas.Select(v => new MovimientoInventario(v.Fecha!.Value, v.Codigo ?? "", v.Id, 0, v.Cantidad ?? 0, v.Costo ?? 0m)))
+            .OrderBy(m => m.Fecha).ThenBy(m => m.Entrada > 0 ? 0 : 1).ThenBy(m => m.Id);
+        var filas = new List<FilaKardex>();
+        var existencia = 0;
+        var valor = 0m;
+        foreach (var movimiento in movimientos)
+        {
+            existencia += movimiento.Entrada - movimiento.Salida;
+            valor += (movimiento.Entrada - movimiento.Salida) * movimiento.Costo;
+            if (movimiento.Fecha >= inicio)
+                filas.Add(new(movimiento.Fecha, movimiento.Codigo, movimiento.Entrada, movimiento.Salida,
+                    movimiento.Costo, existencia, valor));
+        }
+        return filas;
+    }
+
+    /* Calcula ingresos, costos y utilidad. */
+    public async Task<EstadoResultadosReporte> ObtenerEstadoResultadosAsync(DateOnly desde, DateOnly hasta)
+    {
+        var diario = await ObtenerLibroDiarioAsync(desde, hasta);
+        var cuentas = AgruparSaldos(diario).Where(c => c.TipoCuenta is TipoCuenta.Ingreso or TipoCuenta.Costo or TipoCuenta.Gasto).ToArray();
+        var ingresos = cuentas.Where(c => c.TipoCuenta == TipoCuenta.Ingreso).Sum(c => c.Haber - c.Debe);
+        var costos = cuentas.Where(c => c.TipoCuenta == TipoCuenta.Costo).Sum(c => c.Debe - c.Haber);
+        var gastos = cuentas.Where(c => c.TipoCuenta == TipoCuenta.Gasto).Sum(c => c.Debe - c.Haber);
+        return new(cuentas, ingresos, costos, gastos, ingresos - costos - gastos);
+    }
+
+    /* Calcula equilibrio patrimonial al corte. */
+    public async Task<SituacionFinancieraReporte> ObtenerSituacionFinancieraAsync(DateOnly fechaCorte)
+    {
+        var cuentas = AgruparSaldos(await ObtenerDiarioHastaAsync(fechaCorte));
+        var activos = cuentas.Where(c => c.TipoCuenta == TipoCuenta.Activo).Sum(c => c.Debe - c.Haber);
+        var pasivos = cuentas.Where(c => c.TipoCuenta == TipoCuenta.Pasivo).Sum(c => c.Haber - c.Debe);
+        var capital = cuentas.Where(c => c.TipoCuenta == TipoCuenta.Patrimonio).Sum(c => c.Haber - c.Debe);
+        var resultado = cuentas.Where(c => c.TipoCuenta == TipoCuenta.Ingreso).Sum(c => c.Haber - c.Debe)
+            - cuentas.Where(c => c.TipoCuenta is TipoCuenta.Costo or TipoCuenta.Gasto).Sum(c => c.Debe - c.Haber);
+        var patrimonio = capital + resultado;
+        return new(cuentas, activos, pasivos, patrimonio, resultado, activos - pasivos - patrimonio);
+    }
+
+    /* Clasifica saldos históricos según mora. */
+    public async Task<IReadOnlyList<AntiguedadSaldo>> ObtenerAntiguedadSaldosAsync(DateOnly fechaCorte)
+    {
+        var creditos = await _context.Credito.AsNoTracking().Where(c => c.FechaInicio <= fechaCorte).ToListAsync();
+        var clientes = await _context.Cliente.AsNoTracking().ToDictionaryAsync(c => c.ClienteID);
+        var abonos = await _context.AbonoCredito.AsNoTracking().ToListAsync();
+        var fin = fechaCorte.ToDateTime(TimeOnly.MaxValue);
+        var filas = new List<AntiguedadSaldo>();
+        foreach (var credito in creditos)
+        {
+            if (credito.ClienteID is not int clienteId || !clientes.TryGetValue(clienteId, out var cliente)
+                || credito.FechaVencimiento is not DateOnly vencimiento || credito.MontoCapital is null)
+                throw new InvalidOperationException("Un crédito no tiene cliente, capital o vencimiento válido.");
+            var pagos = abonos.Where(a => a.CreditoID == credito.CreditoID).ToArray();
+            var pagosAlCorte = pagos.Where(a => a.Fecha <= fin).ToArray();
+            var capital = credito.MontoCapital.Value - pagosAlCorte.Sum(a => a.AbonoCapital ?? 0m);
+            var interes = (credito.SaldoInteres ?? 0m) + pagos.Sum(a => a.AbonoInteres ?? 0m)
+                - pagosAlCorte.Sum(a => a.AbonoInteres ?? 0m);
+            var saldo = capital + interes;
+            if (saldo <= 0) continue;
+            var dias = Math.Max(0, fechaCorte.DayNumber - vencimiento.DayNumber);
+            filas.Add(new(clienteId, cliente.Nombre ?? "", credito.CreditoID, vencimiento, saldo, dias,
+                dias == 0 ? saldo : 0m, dias is >= 1 and <= 30 ? saldo : 0m,
+                dias is >= 31 and <= 60 ? saldo : 0m, dias is >= 61 and <= 90 ? saldo : 0m, dias > 90 ? saldo : 0m));
+        }
+        return filas.OrderByDescending(f => f.DiasMora).ThenBy(f => f.ClienteNombre).ToArray();
+    }
+
+    /* Calcula razones financieras del período. */
+    public async Task<IReadOnlyList<IndicadorFinanciero>> ObtenerIndicadoresAsync(DateOnly desde, DateOnly hasta)
+    {
+        ValidarPeriodo(desde, hasta);
+        var resultados = await ObtenerEstadoResultadosAsync(desde, hasta);
+        var cierre = await ObtenerSituacionFinancieraAsync(hasta);
+        var apertura = desde == DateOnly.MinValue ? null : await ObtenerSituacionFinancieraAsync(desde.AddDays(-1));
+        var activoCorriente = cierre.Cuentas.Where(c => c.TipoCuenta == TipoCuenta.Activo && c.Codigo.StartsWith("11"))
+            .Sum(c => c.Debe - c.Haber);
+        var pasivoCorriente = cierre.Cuentas.Where(c => c.TipoCuenta == TipoCuenta.Pasivo && c.Codigo.StartsWith("21"))
+            .Sum(c => c.Haber - c.Debe);
+        /* Obtiene saldo contable del inventario. */
+        decimal Inventario(SituacionFinancieraReporte? estado) => estado?.Cuentas
+            .Where(c => c.Codigo == ContabilidadService.CuentaInventario).Sum(c => c.Debe - c.Haber) ?? 0m;
+        var inventario = Inventario(cierre);
+        var promedioInventario = (Inventario(apertura) + inventario) / 2m;
+        return new IndicadorFinanciero[]
+        {
+            new("Margen bruto", Dividir(resultados.Ingresos - resultados.Costos, resultados.Ingresos, 100m), "%"),
+            new("Margen neto", Dividir(resultados.UtilidadNeta, resultados.Ingresos, 100m), "%"),
+            new("Liquidez corriente", Dividir(activoCorriente, pasivoCorriente), "veces"),
+            new("Prueba ácida", Dividir(activoCorriente - inventario, pasivoCorriente), "veces"),
+            new("Endeudamiento", Dividir(cierre.Pasivos, cierre.Activos, 100m), "%"),
+            new("Rentabilidad del patrimonio", Dividir(resultados.UtilidadNeta, cierre.Patrimonio, 100m), "%"),
+            new("Rotación de inventario", Dividir(resultados.Costos, promedioInventario), "veces")
+        };
+    }
+
+    /* Compara costos históricos del proveedor. */
+    public async Task<IReadOnlyList<HistorialCompraProveedor>> ObtenerHistorialComprasProveedorAsync(int proveedorId, DateOnly desde, DateOnly hasta)
+    {
+        ValidarPeriodo(desde, hasta);
+        if (!await _context.Proveedor.AnyAsync(p => p.ProveedorID == proveedorId))
+            throw new InvalidOperationException("Proveedor no encontrado.");
+        var inicio = desde.ToDateTime(TimeOnly.MinValue);
+        var fin = hasta.ToDateTime(TimeOnly.MaxValue);
+        var compras = await (from d in _context.FacturaCompraDetalle.AsNoTracking()
+                             join f in _context.FacturaCompra on d.FacturaCompraID equals f.FacturaCompraID
+                             join p in _context.Producto on d.ProductoID equals p.ProductoID
+                             where f.ProveedorID == proveedorId && f.Fecha <= fin
+                             orderby f.Fecha, f.FacturaCompraID, d.FacturaCompraDetalleID
+                             select new { Factura = f, Detalle = d, ProductoNombre = p.Nombre }).ToListAsync();
+        var anteriores = new Dictionary<int, decimal>();
+        var filas = new List<HistorialCompraProveedor>();
+        foreach (var compra in compras)
+        {
+            var productoId = compra.Detalle.ProductoID!.Value;
+            var costo = compra.Detalle.CostoUnitario ?? 0m;
+            var tieneAnterior = anteriores.TryGetValue(productoId, out var anterior);
+            if (compra.Factura.Fecha >= inicio)
+                filas.Add(new(compra.Factura.FacturaCompraID, compra.Factura.FacturaCompraCodigo ?? "",
+                    compra.Factura.Fecha!.Value, productoId, compra.ProductoNombre ?? "", compra.Detalle.Cantidad ?? 0,
+                    costo, tieneAnterior ? anterior : null, tieneAnterior ? Dividir(costo - anterior, anterior, 100m) : null,
+                    (compra.Detalle.Subtotal ?? 0m) + (compra.Detalle.Impuesto ?? 0m)));
+            anteriores[productoId] = costo;
+        }
+        return filas;
+    }
+
+    /* Consulta movimientos contables hasta corte. */
+    private async Task<IReadOnlyList<FilaDiario>> ObtenerDiarioHastaAsync(DateOnly fechaCorte)
+    {
+        var fin = fechaCorte.ToDateTime(TimeOnly.MaxValue);
+        var registros = await (from d in _context.AsientoContableDetalle.AsNoTracking()
+                               join a in _context.AsientoContable on d.AsientoContableID equals a.AsientoContableID
+                               join c in _context.CuentaContable on d.CuentaContableID equals c.CuentaContableID
+                               where a.Fecha <= fin
+                               orderby a.Fecha, a.AsientoContableID, d.AsientoContableDetalleID
+                               select new { Asiento = a, Detalle = d, Cuenta = c }).ToListAsync();
+        return registros.Select(r => new FilaDiario(r.Asiento.AsientoContableID, r.Asiento.Fecha!.Value,
+            r.Asiento.AsientoContableCodigo ?? "", r.Asiento.Descripcion ?? "", r.Cuenta.CuentaContableID,
+            r.Cuenta.CuentaContableCodigo ?? "", r.Cuenta.Nombre ?? "",
+            r.Cuenta.TipoCuenta ?? throw new InvalidOperationException("Una cuenta no tiene clasificación."),
+            r.Cuenta.Naturaleza ?? throw new InvalidOperationException("Una cuenta no tiene naturaleza."),
+            r.Detalle.Debe ?? 0m, r.Detalle.Haber ?? 0m)).ToArray();
+    }
+
+    /* Agrupa importes calculando saldos naturales. */
+    private static IReadOnlyList<SaldoCuentaReporte> AgruparSaldos(IEnumerable<FilaDiario> diario) =>
+        diario.GroupBy(f => new { f.CuentaContableID, f.CuentaCodigo, f.CuentaNombre, f.TipoCuenta, f.Naturaleza })
+            .Select(g => new SaldoCuentaReporte(g.Key.CuentaContableID, g.Key.CuentaCodigo, g.Key.CuentaNombre,
+                g.Key.TipoCuenta, g.Key.Naturaleza, g.Sum(f => f.Debe), g.Sum(f => f.Haber),
+                g.Key.Naturaleza == NaturalezaCuenta.Deudora ? g.Sum(f => f.Debe - f.Haber) : g.Sum(f => f.Haber - f.Debe)))
+            .OrderBy(c => c.Codigo).ToArray();
+
+    /* Valida orden cronológico del período. */
+    private static void ValidarPeriodo(DateOnly desde, DateOnly hasta)
+    {
+        if (desde > hasta) throw new ArgumentException("La fecha inicial debe ser anterior o igual a la final.");
+    }
+
+    /* Divide redondeando con base positiva. */
+    private static decimal? Dividir(decimal numerador, decimal denominador, decimal factor = 1m) =>
+        denominador > 0m ? decimal.Round(numerador / denominador * factor, 4) : null;
+
+    /*
+    Representa entradas y salidas cronológicas utilizadas para calcular existencias valorizadas.
+    Atributos:
+    - Fecha: Fecha correspondiente al movimiento registrado.
+    - Codigo: Código identificador del registro asociado.
+    - Id: Identificador secuencial del movimiento registrado.
+    - Entrada: Cantidad incorporada al inventario disponible.
+    - Salida: Cantidad retirada del inventario disponible.
+    - Costo: Costo unitario del movimiento registrado.
+    Métodos:
+    Ninguno.
+    */
+    private sealed record MovimientoInventario(DateTime Fecha, string Codigo, int Id, int Entrada, int Salida, decimal Costo);
+}

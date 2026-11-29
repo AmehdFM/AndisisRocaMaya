@@ -1,53 +1,49 @@
-using System.Globalization;
+using System.ComponentModel;
 using System.Windows;
-using SistemaRocaMaya.Models;
-using SistemaRocaMaya.Services;
+using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
 
+/*
+Presenta formularios para guardar productos y controlar cierres durante operaciones.
+Atributos:
+- _viewModel: Conserva estado del producto editado.
+Métodos:
+- ProductEditWindow: Inicializa formulario con inventario recibido.
+- Create_Click: Valida formulario y guarda cambios.
+- Cancel_Click: Cancela diálogo según disponibilidad operativa.
+- OnClosing: Bloquea cierre durante operaciones pendientes.
+*/
 public partial class ProductEditWindow : Window
 {
-    private readonly OperationalDemoStore _store;
+    private readonly InventoryViewModel _viewModel;
 
-    public ProductRecord? CreatedProduct { get; private set; }
-
-    public ProductEditWindow(OperationalDemoStore store)
+    /* Inicializa formulario con inventario recibido. */
+    public ProductEditWindow(InventoryViewModel viewModel)
     {
         InitializeComponent();
-        _store = store;
-        PurchaseDatePicker.SelectedDate = DateTime.Today;
-        IdPreviewText.Text = $"Código automático: {_store.NextProductId}";
+        _viewModel = viewModel;
+        DataContext = viewModel;
     }
 
-    private void Create_Click(object sender, RoutedEventArgs e)
+    /* Valida formulario y guarda cambios. */
+    private async void Create_Click(object sender, RoutedEventArgs e)
     {
-        var name = NameBox.Text.Trim();
-        if (name.Length == 0
-            || !decimal.TryParse(PriceBox.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out var price)
-            || price <= 0
-            || !int.TryParse(QuantityBox.Text, out var quantity)
-            || quantity < 0)
-        {
-            ValidationText.Visibility = Visibility.Visible;
-            return;
-        }
-
-        try
-        {
-            CreatedProduct = _store.CreateProduct(
-                name,
-                price,
-                quantity,
-                PurchaseDatePicker.SelectedDate ?? DateTime.Today,
-                ExpirationDatePicker.SelectedDate);
-            DialogResult = true;
-        }
-        catch (InvalidOperationException exception)
-        {
-            ValidationText.Text = exception.Message;
-            ValidationText.Visibility = Visibility.Visible;
-        }
+        if (_viewModel.IsBusy || !FormRoot.BindingGroup.CommitEdit()) return;
+        await _viewModel.SaveAsync();
+        if (_viewModel.LastOperationSucceeded) DialogResult = true;
     }
 
-    private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
+    /* Cancela diálogo según disponibilidad operativa. */
+    private void Cancel_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_viewModel.IsBusy) DialogResult = false;
+    }
+
+    /* Bloquea cierre durante operaciones pendientes. */
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (_viewModel.IsBusy) e.Cancel = true;
+        base.OnClosing(e);
+    }
 }

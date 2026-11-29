@@ -1,27 +1,44 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace SistemaRocaMaya.Services.Reports;
 
-public sealed class ReportPaginator : DocumentPaginator
+/*
+Adapta imágenes documentales al área imprimible respetando rangos seleccionados previamente.
+Atributos:
+- _pages: Imágenes correspondientes a páginas generadas.
+- _printableArea: Región disponible para imprimir imágenes.
+- _firstPage: Índice inicial del rango seleccionado.
+- IsPageCountValid: Indica cantidad de páginas definitiva.
+- PageCount: Cantidad de páginas del rango.
+- PageSize: Dimensiones configuradas del papel seleccionado.
+- Source: Origen documental ausente para imágenes.
+Métodos:
+- ReportPaginator(IReadOnlyList<byte[]> pages, Size pageSize, Rect printableArea, PageRange range): Inicializa paginación validando dimensiones imprimibles.
+- GetPage(int pageNumber): Escala imagen centrando página imprimible.
+*/
+public class ReportPaginator : DocumentPaginator
 {
     private readonly IReadOnlyList<byte[]> _pages;
     private readonly Rect _printableArea;
     private readonly int _firstPage;
 
-    public ReportPaginator(IReadOnlyList<byte[]> pages, Size pageSize, Rect printableArea, int from, int to)
+    /* Inicializa paginación validando dimensiones imprimibles. */
+    public ReportPaginator(IReadOnlyList<byte[]> pages, Size pageSize, Rect printableArea, PageRange range)
     {
-        if (from < 1 || to < from || from > pages.Count)
+        if (range.PageFrom < 1 || range.PageTo < range.PageFrom || range.PageFrom > pages.Count)
             throw new ArgumentException("El rango de páginas no es válido.");
         if (pageSize.Width <= 0 || pageSize.Height <= 0 || printableArea.Width <= 0 || printableArea.Height <= 0)
-            throw new ArgumentException("La impresora no proporcionó un tamaño de página válido.");
+            throw new InvalidOperationException("La impresora no proporcionó un tamaño de página válido.");
+
         _pages = pages;
         _printableArea = printableArea;
-        _firstPage = from - 1;
-        PageCount = Math.Min(to, pages.Count) - from + 1;
+        _firstPage = range.PageFrom - 1;
+        PageCount = Math.Min(range.PageTo, pages.Count) - _firstPage;
         PageSize = pageSize;
     }
 
@@ -30,10 +47,12 @@ public sealed class ReportPaginator : DocumentPaginator
     public override Size PageSize { get; set; }
     public override IDocumentPaginatorSource? Source => null;
 
+    /* Escala imagen centrando página imprimible. */
     public override DocumentPage GetPage(int pageNumber)
     {
         if (pageNumber < 0 || pageNumber >= PageCount) return DocumentPage.Missing;
-        using var stream = new MemoryStream(_pages[_firstPage + pageNumber], writable: false);
+
+        using var stream = new MemoryStream(_pages[_firstPage + pageNumber]);
         var image = new BitmapImage();
         image.BeginInit();
         image.CacheOption = BitmapCacheOption.OnLoad;

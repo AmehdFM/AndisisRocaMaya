@@ -1,84 +1,198 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SistemaRocaMaya.Factories;
 using SistemaRocaMaya.Models;
+using SistemaRocaMaya.Services.Interfaces;
 
 namespace SistemaRocaMaya.ViewModels;
 
-public sealed class SettingsViewModel : ObservableObject
+/*
+Gestiona configuración empresarial, usuarios y credenciales desde la interfaz administrativa.
+
+Atributos:
+- _configuracionService: Accede al servicio de configuración.
+- _usuarioService: Accede al servicio de usuarios.
+- _configuration: Conserva configuración empresarial para edición.
+- _editedUser: Conserva datos del usuario editable.
+- _password: Recibe contraseña temporal del formulario.
+- _employeeAccessCode: Recibe nuevo código del empleado.
+- _authorizationCode: Recibe código para autorizar operaciones.
+- Users: Agrupa usuarios registrados del sistema.
+- PeriodTypes: Ofrece períodos contables de configuración.
+
+Métodos:
+- SettingsViewModel(): Recibe servicios para gestionar configuración.
+- LoadAsync(): Carga configuración y usuarios registrados.
+- SaveConfigurationAsync(): Guarda configuración empresarial del formulario.
+- NewUser(): Prepara formulario para nuevo usuario.
+- EditUser(): Copia usuario seleccionado para edición.
+- SaveUserAsync(): Guarda usuario mediante servicio correspondiente.
+- ChangePasswordAsync(): Actualiza contraseña del usuario editado.
+- ToggleUserStateAsync(): Alterna estado permitido del usuario.
+- ChangeEmployeeCodeAsync(): Actualiza código compartido del empleado.
+- ChangeAuthorizationCodeAsync(): Actualiza código para autorizar operaciones.
+*/
+public partial class SettingsViewModel : ViewModelBase
 {
-    private static SettingsViewModel? _instance;
-    private string _authorizationCode = "1234";
-    private string _authorizationCodeStatus = "Código inicial de demostración: 1234";
-    private Usuario? _currentUser;
+    private readonly IConfiguracionService _configuracionService;
+    private readonly IUsuarioService _usuarioService;
 
-    public static SettingsViewModel Instance => _instance ??= new SettingsViewModel();
+    [ObservableProperty]
+    private Configuracion _configuration = ModelFactory.CrearConfiguracion();
 
-    public ObservableCollection<Rol> Roles { get; } = [];
+    [ObservableProperty]
+    private Usuario _editedUser = ModelFactory.CrearUsuario();
+
+    [ObservableProperty]
+    private string _password = "";
+
+    [ObservableProperty]
+    private string _employeeAccessCode = "";
+
+    [ObservableProperty]
+    private string _authorizationCode = "";
+
     public ObservableCollection<Usuario> Users { get; } = [];
-    public Usuario? CurrentUser
+    public IReadOnlyList<TipoPeriodoContable> PeriodTypes { get; } = Enum.GetValues<TipoPeriodoContable>();
+
+    /* Recibe servicios para gestionar configuración. */
+    public SettingsViewModel(IConfiguracionService configuracionService, IUsuarioService usuarioService,
+        IAutenticacionService authentication) : base(authentication)
     {
-        get => _currentUser;
-        private set => SetProperty(ref _currentUser, value);
+        _configuracionService = configuracionService;
+        _usuarioService = usuarioService;
     }
-    public string AuthorizationCodeStatus
+
+    /* Carga configuración y usuarios registrados. */
+    [RelayCommand]
+    public override Task LoadAsync() => RunAsync(async () =>
     {
-        get => _authorizationCodeStatus;
-        private set => SetProperty(ref _authorizationCodeStatus, value);
-    }
-
-    public void SetCurrentUser(Usuario user) => CurrentUser = user;
-
-    public bool IsAuthorizationCodeValid(string code) => string.Equals(_authorizationCode, code, StringComparison.Ordinal);
-
-    public bool VerifyDemoPassword(Usuario user, string password) => user.Nombre switch
-    {
-        "admin" => string.Equals(password, "admin", StringComparison.Ordinal),
-        "Empleado" => string.Equals(password, "Empleado1234", StringComparison.Ordinal),
-        _ => false
-    };
-
-    public bool UpdateAuthorizationCode(string code)
-    {
-        if (code.Length != 4 || code.Any(character => !char.IsDigit(character)))
+        RequireManager();
+        Configuration = await _configuracionService.ObtenerAsync() ?? new Configuracion
         {
-            AuthorizationCodeStatus = "El código debe tener exactamente 4 dígitos.";
-            return false;
+            PorcentajeISV = 0m,
+            TipoPeriodoContable = TipoPeriodoContable.Mensual,
+            PermitirEmpleadoAbrirCaja = false,
+            PermitirEmpleadoCobrarCredito = false
+        };
+        ReplaceItems(Users, await _usuarioService.ObtenerTodosAsync());
+    });
+
+    /* Guarda configuración empresarial del formulario. */
+    [RelayCommand]
+    public Task SaveConfigurationAsync() => RunAsync(async () =>
+    {
+        RequireManager();
+        await _configuracionService.ActualizarAsync(Configuration);
+        Configuration = (await _configuracionService.ObtenerAsync())!;
+        StatusMessage = "Configuración guardada.";
+    });
+
+    /* Prepara formulario para nuevo usuario. */
+    [RelayCommand]
+    public void NewUser()
+    {
+        if (IsBusy) return;
+        EditedUser = new Usuario { Activo = true };
+        Password = "";
+    }
+
+    /* Copia usuario seleccionado para edición. */
+    [RelayCommand]
+    public void EditUser(Usuario? user)
+    {
+        if (IsBusy || user is null) return;
+        EditedUser = new Usuario
+        {
+            UsuarioID = user.UsuarioID,
+            UsuarioCodigo = user.UsuarioCodigo,
+            Nombre = user.Nombre,
+            NombreUsuario = user.NombreUsuario,
+            Activo = user.Activo
+        };
+        Password = "";
+    }
+
+    /* Guarda usuario mediante servicio correspondiente. */
+    [RelayCommand]
+    public Task SaveUserAsync() => RunAsync(async () =>
+    {
+        RequireManager();
+        try
+        {
+            if (EditedUser.UsuarioID == 0)
+                await _usuarioService.CrearAsync(EditedUser, Password);
+            else
+                await _usuarioService.ActualizarAsync(EditedUser);
+            EditedUser = new Usuario { Activo = true };
+            ReplaceItems(Users, await _usuarioService.ObtenerTodosAsync());
+            StatusMessage = "Usuario guardado.";
         }
+        finally
+        {
+            Password = "";
+        }
+    });
 
-        _authorizationCode = code;
-        AuthorizationCodeStatus = "Código de autorización actualizado.";
-        return true;
-    }
-
-    public Usuario? FindActiveUser(string name) => Users.FirstOrDefault(user => user.Activo
-        && string.Equals(user.Nombre.Trim(), name.Trim(), StringComparison.CurrentCultureIgnoreCase));
-
-    public SettingsViewModel()
+    /* Actualiza contraseña del usuario editado. */
+    [RelayCommand]
+    public Task ChangePasswordAsync() => RunAsync(async () =>
     {
-        var managerRole = new Rol
+        RequireManager();
+        try
         {
-            Id = 1,
-            Nombre = "Gerencia",
-            Permisos = ["Resumen", "Caja", "Clientes", "Compras", "Crédito", "Proveedores", "Inventario", "Contabilidad", "Ventas", "Configuración"],
-            PuedeVenderCredito = true,
-            PuedeAbrirCaja = true,
-            PuedeCrearProductos = true,
-            PuedeCrearClientes = true
-        };
-        var employeeRole = new Rol
+            await _usuarioService.CambiarContrasenaAsync(EditedUser.UsuarioID, Password);
+            StatusMessage = "Contraseña actualizada.";
+        }
+        finally
         {
-            Id = 2,
-            Nombre = "Empleado",
-            Permisos = ["Caja", "Clientes", "Crédito", "Inventario"],
-            PuedeVenderCredito = false,
-            PuedeAbrirCaja = false,
-            PuedeCrearProductos = false,
-            PuedeCrearClientes = false
-        };
+            Password = "";
+        }
+    });
 
-        Roles.Add(managerRole);
-        Roles.Add(employeeRole);
-        Users.Add(new Usuario { Id = 1, Nombre = "admin", RolId = managerRole.Id, Rol = managerRole, Activo = true });
-        Users.Add(new Usuario { Id = 2, Nombre = "Empleado", RolId = employeeRole.Id, Rol = employeeRole, Activo = true });
-    }
+    /* Alterna estado permitido del usuario. */
+    [RelayCommand]
+    public Task ToggleUserStateAsync(Usuario? user) => RunAsync(async () =>
+    {
+        RequireManager();
+        if (user is null) throw new InvalidOperationException("Selecciona un usuario.");
+        if (user.UsuarioID == Authentication.UsuarioActual?.UsuarioID)
+            throw new InvalidOperationException("No puedes cambiar el estado del usuario con sesión abierta.");
+        await _usuarioService.CambiarEstadoAsync(user.UsuarioID, user.Activo != true);
+        ReplaceItems(Users, await _usuarioService.ObtenerTodosAsync());
+        StatusMessage = "Estado del usuario actualizado.";
+    });
+
+    /* Actualiza código compartido del empleado. */
+    [RelayCommand]
+    public Task ChangeEmployeeCodeAsync() => RunAsync(async () =>
+    {
+        RequireManager();
+        try
+        {
+            await _configuracionService.CambiarCodigoAccesoEmpleadoAsync(EmployeeAccessCode);
+            StatusMessage = "Código de acceso de empleado actualizado.";
+        }
+        finally
+        {
+            EmployeeAccessCode = "";
+        }
+    });
+
+    /* Actualiza código para autorizar operaciones. */
+    [RelayCommand]
+    public Task ChangeAuthorizationCodeAsync() => RunAsync(async () =>
+    {
+        RequireManager();
+        try
+        {
+            await _configuracionService.CambiarCodigoAutorizacionAsync(AuthorizationCode);
+            StatusMessage = "Código de autorización actualizado.";
+        }
+        finally
+        {
+            AuthorizationCode = "";
+        }
+    });
 }

@@ -1,106 +1,147 @@
-using System.Collections.Specialized;
-using System.Windows.Data;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SistemaRocaMaya.Models;
-using SistemaRocaMaya.Services;
+using SistemaRocaMaya.Services.Interfaces;
 using SistemaRocaMaya.Services.Reports;
 
 namespace SistemaRocaMaya.ViewModels;
 
-public sealed class SalesViewModel : ObservableObject
+/*
+Presenta sesiones de caja, ventas asociadas y sus detalles registrados.
+
+Atributos:
+- _cajaService: Accede al servicio de caja.
+- _ventaService: Accede al servicio de ventas.
+- _reporteService: Accede al servicio de reportes.
+- _configuracionService: Accede al servicio de configuración.
+- _sessionStartDate: Delimita inicio de sesiones consultadas.
+- _sessionEndDate: Delimita final de sesiones consultadas.
+- _selectedSession: Conserva sesión de caja seleccionada.
+- _selectedSale: Conserva la venta actualmente seleccionada.
+- CashSessions: Agrupa sesiones del período consultado.
+- SelectedCashSales: Agrupa ventas de sesión seleccionada.
+- SelectedSaleDetails: Agrupa detalles de venta seleccionada.
+
+Métodos:
+- SalesViewModel(): Recibe servicios para consultar ventas.
+- LoadAsync(): Carga sesiones del período seleccionado.
+- OnSelectedSessionChanged(): Limpia ventas al cambiar sesión.
+- OnSelectedSaleChanged(): Limpia detalles al cambiar venta.
+- LoadSessionSalesAsync(): Carga ventas de sesión seleccionada.
+- LoadSaleDetailsAsync(): Carga detalles de venta seleccionada.
+- ExportCashReportAsync(): Exporta ventas de sesión seleccionada.
+- PrintCashReportAsync(): Imprime ventas de sesión seleccionada.
+- CreateCashReportAsync(): Construye documento de sesión seleccionada.
+*/
+public partial class SalesViewModel : ViewModelBase
 {
-    private DateTime? _sessionStartDate = DateTime.Today.AddDays(-30);
-    private DateTime? _sessionEndDate = DateTime.Today;
-    private string _cashReportActionMessage = "Datos de demostración · Los cierres se conservan en memoria durante esta sesión.";
-    private CashSessionRecord? _selectedSession;
+    private readonly ICajaService _cajaService;
+    private readonly IVentaService _ventaService;
+    private readonly IReporteService _reporteService;
+    private readonly IConfiguracionService _configuracionService;
 
-    public OperationalDemoStore Store { get; } = OperationalDemoStore.Instance;
-    public ListCollectionView CashSessions { get; }
-    public DateTime? SessionStartDate
+    [ObservableProperty]
+    private DateTime _sessionStartDate = DateTime.Today.AddMonths(-1);
+
+    [ObservableProperty]
+    private DateTime _sessionEndDate = DateTime.Today;
+
+    [ObservableProperty]
+    private SesionCaja? _selectedSession;
+
+    [ObservableProperty]
+    private FacturaVenta? _selectedSale;
+
+    public ObservableCollection<SesionCaja> CashSessions { get; } = [];
+    public ObservableCollection<FacturaVenta> SelectedCashSales { get; } = [];
+    public ObservableCollection<FacturaVentaDetalle> SelectedSaleDetails { get; } = [];
+
+    /* Recibe servicios para consultar ventas. */
+    public SalesViewModel(ICajaService cajaService, IVentaService ventaService,
+        IReporteService reporteService, IConfiguracionService configuracionService,
+        IAutenticacionService authentication) : base(authentication)
     {
-        get => _sessionStartDate;
-        set
-        {
-            if (SetProperty(ref _sessionStartDate, value)) CashSessions.Refresh();
-        }
+        _cajaService = cajaService;
+        _ventaService = ventaService;
+        _reporteService = reporteService;
+        _configuracionService = configuracionService;
     }
 
-    public DateTime? SessionEndDate
+    /* Carga sesiones del período seleccionado. */
+    [RelayCommand]
+    public override Task LoadAsync() => RunAsync(async () =>
     {
-        get => _sessionEndDate;
-        set
-        {
-            if (SetProperty(ref _sessionEndDate, value)) CashSessions.Refresh();
-        }
+        RequireManager();
+        var sessions = await _cajaService.ObtenerSesionesAsync(
+            DateOnly.FromDateTime(SessionStartDate), DateOnly.FromDateTime(SessionEndDate));
+        ReplaceItems(CashSessions, sessions);
+        SelectedSession = null;
+    });
+
+    /* Limpia ventas al cambiar sesión. */
+    partial void OnSelectedSessionChanged(SesionCaja? value)
+    {
+        SelectedCashSales.Clear();
+        SelectedSale = null;
     }
 
-    public string CashReportActionMessage
-    {
-        get => _cashReportActionMessage;
-        private set => SetProperty(ref _cashReportActionMessage, value);
-    }
+    /* Limpia detalles al cambiar venta. */
+    partial void OnSelectedSaleChanged(FacturaVenta? value) => SelectedSaleDetails.Clear();
 
-    public IRelayCommand ExportCashReportCommand { get; }
-    public IRelayCommand PrintCashReportCommand { get; }
-    public CashSessionRecord? SelectedSession
+    /* Carga ventas de sesión seleccionada. */
+    [RelayCommand]
+    public Task LoadSessionSalesAsync() => RunAsync(async () =>
     {
-        get => _selectedSession;
-        set
-        {
-            if (SetProperty(ref _selectedSession, value))
-            {
-                OnPropertyChanged(nameof(SelectedOpeningCount));
-                OnPropertyChanged(nameof(SelectedClosingCount));
-                OnPropertyChanged(nameof(SelectedCashSales));
-            }
-        }
-    }
-    public IEnumerable<CashDenominationCount> SelectedOpeningCount => SelectedSession?.OpeningCount ?? Array.Empty<CashDenominationCount>();
-    public IEnumerable<CashDenominationCount> SelectedClosingCount => SelectedSession?.ClosingCount ?? Array.Empty<CashDenominationCount>();
-    public IEnumerable<SaleRecord> SelectedCashSales => SelectedSession is null
-        ? Enumerable.Empty<SaleRecord>()
-        : SelectedSession.CashSalesDetail;
+        RequireManager();
+        var session = SelectedSession ?? throw new InvalidOperationException("Selecciona una sesión de caja.");
+        var sales = await _reporteService.ObtenerVentasContadoAsync(session.SesionCajaID);
+        if (SelectedSession?.SesionCajaID != session.SesionCajaID) return;
+        ReplaceItems(SelectedCashSales, sales);
+        SelectedSale = null;
+    });
 
-    public SalesViewModel()
+    /* Carga detalles de venta seleccionada. */
+    [RelayCommand]
+    public Task LoadSaleDetailsAsync() => RunAsync(async () =>
     {
-        CashSessions = new ListCollectionView(Store.CashSessions);
-        CashSessions.Filter = FilterSession;
-        Store.CashSessions.CollectionChanged += CashSessions_CollectionChanged;
-        SelectedSession = Store.CashSessions.FirstOrDefault();
-        ExportCashReportCommand = new RelayCommand(() => PdfExportService.Export(CreateCashReport, "Ventas_por_turno.pdf", message => CashReportActionMessage = message));
-        PrintCashReportCommand = new RelayCommand(() => ReportPrintService.Print(CreateCashReport, message => CashReportActionMessage = message));
-    }
+        RequireManager();
+        var sale = SelectedSale ?? throw new InvalidOperationException("Selecciona una venta.");
+        var details = await _ventaService.ObtenerDetalleAsync(sale.FacturaVentaID);
+        if (SelectedSale?.FacturaVentaID != sale.FacturaVentaID) return;
+        ReplaceItems(SelectedSaleDetails, details);
+    });
 
-    public TableReportDocument CreateCashReport()
-    {
-        if (SelectedSession is not { } session || !CashSessions.Contains(session))
-            throw new InvalidOperationException("Selecciona una caja dentro del período consultado.");
-        return new("Ventas en efectivo por turno", $"Caja {session.Id} · Apertura: {session.OpenedText} · Cierre: {session.ClosedText}",
-            [new("Ticket"), new("Fecha y hora", 1.5f), new("Cliente", 1.5f), new("Artículos", 0.7f, true), new("Total efectivo", 1, true)],
-            SelectedCashSales.Select(sale => new ReportRow(
-                [sale.Ticket, sale.DateText, sale.CustomerName, sale.Lines.Count.ToString(), sale.TotalText])).ToArray(),
-            landscape: true, notes: [
-                $"Fondo inicial: {session.OpeningAmountText} · Ventas en efectivo: {OperationalDemoStore.FormatMoney(session.CashSales)}",
-                $"Esperado: {session.ExpectedAmountText} · Contado: {session.ClosingAmountText} · Diferencia: {session.DifferenceText}"]);
-    }
+    /* Exporta ventas de sesión seleccionada. */
+    [RelayCommand]
+    public Task ExportCashReportAsync() => RunAsync(async () =>
+        ExportReport(await CreateCashReportAsync(), "Ventas_por_turno.pdf"));
 
-    private bool FilterSession(object item)
-    {
-        if (item is not CashSessionRecord session) return false;
-        var sessionDate = (session.ClosedAt ?? session.OpenedAt).Date;
-        if (SessionStartDate is DateTime start && sessionDate < start.Date) return false;
-        if (SessionEndDate is DateTime end && sessionDate > end.Date) return false;
-        return true;
-    }
+    /* Imprime ventas de sesión seleccionada. */
+    [RelayCommand]
+    public Task PrintCashReportAsync() => RunAsync(async () =>
+        PrintReport(await CreateCashReportAsync()));
 
-    private void CashSessions_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    /* Construye documento de sesión seleccionada. */
+    private async Task<TableReportDocument> CreateCashReportAsync()
     {
-        OnPropertyChanged(nameof(CashSessions));
-        CashSessions.Refresh();
-        if (e.NewItems is not null && e.NewItems.Count > 0)
-        {
-            SelectedSession = (CashSessionRecord)e.NewItems[0]!;
-        }
+        RequireManager();
+        var selected = SelectedSession ?? throw new InvalidOperationException("Selecciona una sesión de caja.");
+        var sessions = await _cajaService.ObtenerSesionesAsync(
+            DateOnly.FromDateTime(SessionStartDate), DateOnly.FromDateTime(SessionEndDate));
+        var session = sessions.SingleOrDefault(item => item.SesionCajaID == selected.SesionCajaID)
+            ?? throw new InvalidOperationException("La sesión seleccionada no pertenece al período consultado.");
+        var sales = await _reporteService.ObtenerVentasContadoAsync(session.SesionCajaID);
+        return new TableReportDocument(await GetCompanyNameAsync(_configuracionService),
+            "Ventas en efectivo por turno",
+            $"{session.SesionCajaCodigo} · {session.Fecha:dd/MM/yyyy} · {session.HoraApertura} – {session.HoraCierre}",
+            [new("Factura"), new("Fecha y hora", 2), new("Subtotal", Numeric: true),
+                new("Impuesto", Numeric: true), new("Total", Numeric: true)],
+            sales.Select(sale => new ReportRow([sale.FacturaVentaCodigo ?? "",
+                sale.Fecha?.ToString("dd/MM/yyyy HH:mm") ?? "", Money(sale.Subtotal ?? 0m),
+                Money(sale.Impuesto ?? 0m), Money(sale.Total ?? 0m)])).ToArray(),
+            notes: [$"Fondo inicial: {Money(session.MontoInicial ?? 0m)}",
+                $"Ventas: {Money(session.TotalVentasContado ?? 0m)} · Otros ingresos: {Money(session.TotalOtrosIngresos ?? 0m)} · Egresos: {Money(session.TotalEgresos ?? 0m)}",
+                $"Esperado: {Money(session.MontoEsperado ?? 0m)} · Contado: {(session.MontoRealContado.HasValue ? Money(session.MontoRealContado.Value) : "Pendiente")} · Diferencia: {(session.Diferencia.HasValue ? Money(session.Diferencia.Value) : "Pendiente")}"]);
     }
 }

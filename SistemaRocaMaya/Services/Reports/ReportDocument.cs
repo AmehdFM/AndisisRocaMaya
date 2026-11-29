@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using QuestPDF.Fluent;
@@ -6,47 +7,81 @@ using QuestPDF.Infrastructure;
 
 namespace SistemaRocaMaya.Services.Reports;
 
+/*
+Define estructura documental compartida con encabezados empresariales, contenido y paginación.
+Atributos:
+- Blue: Color azul del diseño documental.
+- PaleBlue: Color claro para destacados documentales.
+- Divider: Color utilizado para separadores documentales.
+- Logo: Contenido vectorial del logotipo empresarial.
+- Culture: Cultura utilizada para formatear importes.
+- _companyName: Nombre empresarial mostrado en documento.
+- _period: Período representado dentro del documento.
+- Title: Título visible del elemento documental.
+- IsLandscape: Indica orientación horizontal del documento.
+Métodos:
+- ReportDocument(): Configura licencia documental comunitaria requerida.
+- ReportDocument(string companyName, string title, string period, bool landscape = false): Inicializa identificación y orientación documental.
+- GetMetadata(): Obtiene título y autor documental.
+- Compose(IDocumentContainer container): Compone páginas con estructura empresarial.
+- ComposeContent(IContainer container): Compone contenido específico del documento.
+- FormatMoney(decimal amount): Formatea importe monetario según cultura.
+- LoadLogo(): Carga logotipo desde recurso incrustado.
+*/
 public abstract class ReportDocument : IDocument
 {
-    protected const string Ink = "#080818";
     protected const string Blue = "#3888C0";
     protected const string PaleBlue = "#EAF5FB";
     protected const string Divider = "#C8DCE8";
-    private readonly string _title;
+    private static readonly string Logo = LoadLogo();
+    private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("es-HN");
+    private readonly string _companyName;
     private readonly string _period;
-    private readonly bool _landscape;
-    public bool IsLandscape => _landscape;
 
-    protected ReportDocument(string title, string period, bool landscape = false)
+    public string Title { get; }
+    public bool IsLandscape { get; }
+
+    /* Configura licencia documental comunitaria requerida. */
+    static ReportDocument()
     {
-        _title = title;
-        _period = period;
-        _landscape = landscape;
+        QuestPDF.Settings.License = LicenseType.Community;
     }
 
-    public DocumentMetadata GetMetadata() => new() { Title = _title, Author = "Consul Farma Roca Maya" };
+    /* Inicializa identificación y orientación documental. */
+    protected ReportDocument(string companyName, string title, string period, bool landscape = false)
+    {
+        _companyName = companyName;
+        _period = period;
+        Title = title;
+        IsLandscape = landscape;
+    }
 
+    /* Obtiene título y autor documental. */
+    public DocumentMetadata GetMetadata() => new() { Title = Title, Author = _companyName };
+
+    /* Compone páginas con estructura empresarial. */
     public void Compose(IDocumentContainer container)
     {
         container.Page(page =>
         {
-            page.Size(_landscape ? PageSizes.Letter.Landscape() : PageSizes.Letter);
+            page.Size(IsLandscape ? PageSizes.Letter.Landscape() : PageSizes.Letter);
             page.Margin(36);
-            page.DefaultTextStyle(style => style.FontFamily("Lato").FontSize(10).FontColor(Ink));
-            page.Header().PaddingBottom(18).Column(column =>
+            page.DefaultTextStyle(style => style.FontSize(10).FontColor("#080818"));
+            page.Header().PaddingBottom(16).Column(column =>
             {
                 column.Item().Row(row =>
                 {
-                    row.RelativeItem().AlignMiddle().Text(_title).FontSize(19).SemiBold();
-                    row.ConstantItem(105).Svg(LoadLogo()).FitWidth();
+                    row.RelativeItem().Text(Title).FontSize(19).SemiBold();
+                    row.ConstantItem(105).Svg(Logo).FitWidth();
                 });
-                column.Item().PaddingTop(6).Text(_period).FontSize(10).FontColor(Blue);
+                column.Item().PaddingTop(6).Text(_companyName);
+                column.Item().PaddingTop(4).Text(_period).FontColor(Blue);
                 column.Item().PaddingTop(10).LineHorizontal(1).LineColor(Divider);
             });
             page.Content().Element(ComposeContent);
-            page.Footer().PaddingTop(12).BorderTop(1).BorderColor(Divider).PaddingTop(6).Row(row =>
+            page.Footer().PaddingTop(10).BorderTop(1).BorderColor(Divider).PaddingTop(6).Row(row =>
             {
-                row.RelativeItem().Text("Consul Farma Roca Maya").FontSize(8).FontColor(Blue);
+                row.RelativeItem().Text(_companyName).FontSize(8).FontColor(Blue);
                 row.AutoItem().Text(text =>
                 {
                     text.DefaultTextStyle(style => style.FontSize(8));
@@ -59,11 +94,17 @@ public abstract class ReportDocument : IDocument
         });
     }
 
+    /* Compone contenido específico del documento. */
     protected abstract void ComposeContent(IContainer container);
 
+    /* Formatea importe monetario según cultura. */
+    internal static string FormatMoney(decimal amount) => $"L {amount.ToString("N2", Culture)}";
+
+    /* Carga logotipo desde recurso incrustado. */
     private static string LoadLogo()
     {
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("SistemaRocaMaya.Assets.ReportWordmark.svg")
+        using var stream = Assembly.GetExecutingAssembly()
+            .GetManifestResourceStream("SistemaRocaMaya.Assets.ReportWordmark.svg")
             ?? throw new InvalidOperationException("No se encontró el logotipo del reporte.");
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();

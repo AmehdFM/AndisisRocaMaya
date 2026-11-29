@@ -1,324 +1,190 @@
 using System.Collections.ObjectModel;
-using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using SistemaRocaMaya.Models;
-using SistemaRocaMaya.Services;
+using SistemaRocaMaya.Services.Interfaces;
 
 namespace SistemaRocaMaya.ViewModels;
 
-public sealed partial class ShellViewModel : ObservableObject
+/*
+Coordina navegación, pantallas y sesión según los permisos del acceso.
+
+Atributos:
+- _cajaService: Accede al servicio de caja.
+- _currentSectionTitle: Conserva título de sección activa.
+- _currentViewModel: Conserva presentación visual actualmente activa.
+- _isSidebarExpanded: Indica expansión del menú lateral.
+- _isFocusMode: Indica modo visual de caja.
+- _isSignedOut: Indica finalización de sesión actual.
+- Sections: Enumera secciones disponibles para navegación.
+- Dashboard: Proporciona presentación del resumen operativo.
+- Pos: Proporciona presentación para registrar ventas.
+- Customers: Proporciona presentación de clientes registrados.
+- Credits: Proporciona presentación de créditos pendientes.
+- Inventory: Proporciona presentación del inventario disponible.
+- Purchases: Proporciona presentación de compras registradas.
+- Suppliers: Proporciona presentación de proveedores registrados.
+- Sales: Proporciona presentación de ventas registradas.
+- Accounting: Proporciona presentación de consultas contables.
+- Settings: Proporciona presentación de configuración administrativa.
+- SidebarWidth: Calcula ancho del menú lateral.
+- SessionLabel: Presenta identificación de sesión actual.
+
+Métodos:
+- ShellViewModel(): Recibe servicios y pantallas disponibles.
+- LoadAsync(): Prepara navegación según sesión autenticada.
+- NavigateAsync(): Cambia sección cuando está disponible.
+- ToggleSidebar(): Alterna expansión del menú lateral.
+- ToggleFocus(): Alterna enfoque exclusivo de caja.
+- ExitFocus(): Desactiva enfoque exclusivo de caja.
+- SignOutAsync(): Finaliza sesión verificando caja cerrada.
+- ActivateSectionAsync(): Selecciona pantalla y carga datos.
+*/
+public partial class ShellViewModel : ViewModelBase
 {
+    private readonly ICajaService _cajaService;
+
+    [ObservableProperty]
+    private string _currentSectionTitle = "";
+
+    [ObservableProperty]
+    private ViewModelBase? _currentViewModel;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SidebarWidth))]
     private bool _isSidebarExpanded = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SidebarWidth))]
     private bool _isFocusMode;
-    private string _currentSectionTitle = "Resumen";
-    private readonly Rol _currentRole;
 
-    public ObservableCollection<NavigationItemViewModel> MenuItems { get; } = [];
+    [ObservableProperty]
+    private bool _isSignedOut;
 
-    public PosViewModel PosViewModel { get; }
+    public ObservableCollection<string> Sections { get; } = [];
+    public DashboardViewModel Dashboard { get; }
+    public PosViewModel Pos { get; }
+    public CustomersViewModel Customers { get; }
+    public CreditsViewModel Credits { get; }
+    public InventoryViewModel Inventory { get; }
+    public PurchasesViewModel Purchases { get; }
+    public SuppliersViewModel Suppliers { get; }
+    public SalesViewModel Sales { get; }
+    public AccountingViewModel Accounting { get; }
+    public SettingsViewModel Settings { get; }
+    public double SidebarWidth => IsFocusMode ? 0 : IsSidebarExpanded ? 232 : 64;
+    public string SessionLabel => Authentication.EsModoEmpleado ? "Empleado" : Authentication.UsuarioActual?.Nombre ?? "";
 
-    public FiadoViewModel FiadoViewModel { get; } = new();
-
-    public ClientesAbonosViewModel ClientesAbonosViewModel { get; } = new();
-
-    public OperationalDemoStore OperationalStore { get; } = OperationalDemoStore.Instance;
-
-    public AccountingViewModel AccountingViewModel { get; } = new();
-
-    public NavigationItemViewModel? PosMenuItem => MenuItems.FirstOrDefault(item => item.Title == "Caja");
-
-    public NavigationItemViewModel? InventoryMenuItem => MenuItems.FirstOrDefault(item => item.Title == "Inventario");
-
-    public string CurrentSectionTitle
+    /* Recibe servicios y pantallas disponibles. */
+    public ShellViewModel(IAutenticacionService authentication, ICajaService cajaService,
+        DashboardViewModel dashboard, PosViewModel pos, CustomersViewModel customers,
+        CreditsViewModel credits, InventoryViewModel inventory, PurchasesViewModel purchases,
+        SuppliersViewModel suppliers, SalesViewModel sales, AccountingViewModel accounting,
+        SettingsViewModel settings) : base(authentication)
     {
-        get => _currentSectionTitle;
-        private set
+        _cajaService = cajaService;
+        Dashboard = dashboard;
+        Pos = pos;
+        Customers = customers;
+        Credits = credits;
+        Inventory = inventory;
+        Purchases = purchases;
+        Suppliers = suppliers;
+        Sales = sales;
+        Accounting = accounting;
+        Settings = settings;
+    }
+
+    /* Prepara navegación según sesión autenticada. */
+    [RelayCommand]
+    public override Task LoadAsync() => RunAsync(async () =>
+    {
+        if (!IsManager && !Authentication.EsModoEmpleado)
+            throw new InvalidOperationException("Inicia sesión antes de abrir el sistema.");
+        IsSignedOut = false;
+        OnPropertyChanged(nameof(SessionLabel));
+        var sections = IsManager
+            ? new[] { "Resumen", "Caja", "Ventas", "Clientes", "Crédito", "Inventario", "Compras", "Proveedores" }
+                .Concat(AccountingViewModel.Sections).Append("Kardex PEPS").Append("Configuración")
+            : new[] { "Caja", "Clientes", "Crédito", "Inventario" };
+        ReplaceItems(Sections, sections);
+        await ActivateSectionAsync(IsManager ? "Resumen" : "Caja");
+    });
+
+    /* Cambia sección cuando está disponible. */
+    [RelayCommand]
+    public Task NavigateAsync(string? section) => RunAsync(async () =>
+    {
+        if (CurrentViewModel?.IsBusy == true)
+            throw new InvalidOperationException("Espera a que termine la operación actual.");
+        await ActivateSectionAsync(section ?? "");
+    });
+
+    /* Alterna expansión del menú lateral. */
+    [RelayCommand]
+    public void ToggleSidebar()
+    {
+        IsSidebarExpanded = !IsSidebarExpanded;
+    }
+
+    /* Alterna enfoque exclusivo de caja. */
+    [RelayCommand]
+    public void ToggleFocus()
+    {
+        if (CurrentViewModel == Pos) IsFocusMode = !IsFocusMode;
+    }
+
+    /* Desactiva enfoque exclusivo de caja. */
+    [RelayCommand]
+    public void ExitFocus()
+    {
+        IsFocusMode = false;
+    }
+
+    /* Finaliza sesión verificando caja cerrada. */
+    [RelayCommand]
+    public Task SignOutAsync() => RunAsync(async () =>
+    {
+        if (CurrentViewModel?.IsBusy == true)
+            throw new InvalidOperationException("Espera a que termine la operación actual.");
+        if (await _cajaService.ObtenerSesionAbiertaAsync() is not null)
+            throw new InvalidOperationException("Cierra la caja antes de cerrar sesión.");
+        Pos.ClearCart();
+        Authentication.CerrarSesion();
+        Sections.Clear();
+        CurrentViewModel = null;
+        CurrentSectionTitle = "";
+        IsFocusMode = false;
+        IsSignedOut = true;
+        OnPropertyChanged(nameof(IsManager));
+    });
+
+    /* Selecciona pantalla y carga datos. */
+    private async Task ActivateSectionAsync(string section)
+    {
+        if (!Sections.Contains(section)) throw new InvalidOperationException("No tienes acceso a esta sección.");
+        if (AccountingViewModel.Sections.Contains(section))
         {
-            if (SetProperty(ref _currentSectionTitle, value))
+            Accounting.SelectSection(section);
+            CurrentViewModel = Accounting;
+        }
+        else
+        {
+            CurrentViewModel = section switch
             {
-                OnPropertyChanged(nameof(DashboardVisibility));
-                OnPropertyChanged(nameof(PlaceholderVisibility));
-                OnPropertyChanged(nameof(FiadoVisibility));
-                OnPropertyChanged(nameof(CustomersVisibility));
-                OnPropertyChanged(nameof(CreditsVisibility));
-                OnPropertyChanged(nameof(InventoryVisibility));
-                OnPropertyChanged(nameof(PurchasesVisibility));
-                OnPropertyChanged(nameof(SalesVisibility));
-                OnPropertyChanged(nameof(SettingsVisibility));
-                OnPropertyChanged(nameof(AccountingVisibility));
-            }
+                "Resumen" => Dashboard,
+                "Caja" => Pos,
+                "Ventas" => Sales,
+                "Clientes" => Customers,
+                "Crédito" => Credits,
+                "Inventario" or "Kardex PEPS" => Inventory,
+                "Compras" => Purchases,
+                "Proveedores" => Suppliers,
+                "Configuración" => Settings,
+                _ => throw new InvalidOperationException("Sección no encontrada.")
+            };
         }
-    }
-
-    public string RoleLabel => _currentRole.Nombre;
-
-    public string ReturnFromFiadoLabel => "Volver al resumen";
-
-    public GridLength SidebarColumnWidth => _isFocusMode ? new GridLength(0) : _isSidebarExpanded ? new GridLength(232) : new GridLength(64);
-
-    public HorizontalAlignment SidebarToggleAlignment => _isSidebarExpanded ? HorizontalAlignment.Right : HorizontalAlignment.Center;
-
-    public Visibility SidebarTextVisibility => _isSidebarExpanded && !_isFocusMode ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility ShellChromeVisibility => _isFocusMode ? Visibility.Collapsed : Visibility.Visible;
-
-    public Visibility FocusInstructionsVisibility => _isFocusMode ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility DashboardVisibility => CurrentSectionTitle == "Resumen" && !_isFocusMode ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility PlaceholderVisibility => CurrentSectionTitle != "Resumen" && CurrentSectionTitle != "Caja" && CurrentSectionTitle != "P04 · Fiado" && CurrentSectionTitle != "Clientes" && CurrentSectionTitle != "Crédito" && CurrentSectionTitle != "Compras" && CurrentSectionTitle != "Inventario" && CurrentSectionTitle != "Ventas" && CurrentSectionTitle != "Configuración" && !AccountingViewModel.IsAccountingSection(CurrentSectionTitle) && !_isFocusMode
-        ? Visibility.Visible
-        : Visibility.Collapsed;
-
-    public Visibility PosVisibility => CurrentSectionTitle == "Caja" ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility FiadoVisibility => CurrentSectionTitle == "P04 · Fiado" ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility CustomersVisibility => CurrentSectionTitle == "Clientes" ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility CreditsVisibility => CurrentSectionTitle == "Crédito" ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility PurchasesVisibility => CurrentSectionTitle == "Compras" ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility SupplierTabVisibility => _currentRole.PuedeAcceder("Proveedores") ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility InventoryVisibility => CurrentSectionTitle == "Inventario" ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility SalesVisibility => CurrentSectionTitle == "Ventas" ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility SettingsVisibility => CurrentSectionTitle == "Configuración" ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility AccountingVisibility => _currentRole.PuedeAcceder("Contabilidad")
-        && AccountingViewModel.IsAccountingSection(CurrentSectionTitle)
-        && !_isFocusMode
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-
-    public bool IsFocusMode => _isFocusMode;
-
-    public WindowStyle ShellWindowStyle => _isFocusMode ? WindowStyle.None : WindowStyle.SingleBorderWindow;
-
-    public string FocusButtonLabel => _isFocusMode ? "Salir del enfoque" : "Modo enfoque  ⛶";
-
-    public IRelayCommand ToggleSidebarCommand { get; }
-
-    public IRelayCommand ToggleFocusCommand { get; }
-
-    public IRelayCommand ExitFocusCommand { get; }
-
-    public IRelayCommand OpenFiadoCommand { get; }
-
-    public IRelayCommand ReturnFromFiadoCommand { get; }
-
-    public IRelayCommand OpenAbonoCommand { get; }
-
-    public IRelayCommand<NavigationItemViewModel?> NavigateCommand { get; }
-
-    public ShellViewModel(Usuario currentUser)
-    {
-        _currentRole = currentUser.Rol ?? throw new InvalidOperationException("El usuario no tiene un rol asignado.");
-        PosViewModel = new PosViewModel(_currentRole);
-        ToggleSidebarCommand = new RelayCommand(ToggleSidebar);
-        ToggleFocusCommand = new RelayCommand(ToggleFocus, CanToggleFocus);
-        ExitFocusCommand = new RelayCommand(ExitFocus);
-        OpenFiadoCommand = new RelayCommand(OpenFiado);
-        ReturnFromFiadoCommand = new RelayCommand(() => SelectSection(_currentRole.PuedeAcceder("Resumen") ? "Resumen" : "Caja"));
-        OpenAbonoCommand = new RelayCommand(() => SelectSection("P08 · Registrar abono"));
-        NavigateCommand = new RelayCommand<NavigationItemViewModel?>(Navigate);
-        LoadMenuItems();
-        SelectSection(_currentRole.PuedeAcceder("Resumen") ? "Resumen" : "Caja");
-    }
-
-    private void ToggleSidebar()
-    {
-        _isSidebarExpanded = !_isSidebarExpanded;
-        OnPropertyChanged(nameof(SidebarColumnWidth));
-        OnPropertyChanged(nameof(SidebarToggleAlignment));
-        OnPropertyChanged(nameof(SidebarTextVisibility));
-    }
-
-    private bool CanToggleFocus() => CurrentSectionTitle == "Caja";
-
-    private void ToggleFocus()
-    {
-        if (!CanToggleFocus())
-        {
-            return;
-        }
-
-        _isFocusMode = !_isFocusMode;
-        OnPropertyChanged(nameof(IsFocusMode));
-        OnPropertyChanged(nameof(ShellWindowStyle));
-        OnPropertyChanged(nameof(FocusButtonLabel));
-        OnPropertyChanged(nameof(SidebarColumnWidth));
-        OnPropertyChanged(nameof(SidebarTextVisibility));
-        OnPropertyChanged(nameof(ShellChromeVisibility));
-        OnPropertyChanged(nameof(FocusInstructionsVisibility));
-        OnPropertyChanged(nameof(DashboardVisibility));
-        OnPropertyChanged(nameof(PlaceholderVisibility));
-        ToggleFocusCommand.NotifyCanExecuteChanged();
-    }
-
-    private void ExitFocus()
-    {
-        if (_isFocusMode)
-        {
-            ToggleFocus();
-        }
-    }
-
-    private void Navigate(NavigationItemViewModel? item)
-    {
-        if (item is null)
-        {
-            return;
-        }
-
-        if (item.Children.Count > 0)
-        {
-            item.IsExpanded = !item.IsExpanded;
-            return;
-        }
-
-        SelectSection(item.Destination);
-    }
-
-    private void OpenFiado()
-    {
-        if (!_currentRole.PuedeVenderCredito || !_currentRole.PuedeAcceder("Caja"))
-        {
-            return;
-        }
-
-        FiadoViewModel.PrepararVenta(PosViewModel.TotalAmount);
-        SelectSection("P04 · Fiado");
-    }
-
-    private void SelectSection(string title)
-    {
-        if (title == "P04 · Fiado")
-        {
-            if (!_currentRole.PuedeVenderCredito || !_currentRole.PuedeAcceder("Caja")) return;
-        }
-        else if (AccountingViewModel.IsAccountingSection(title))
-        {
-            if (!_currentRole.PuedeAcceder("Contabilidad")) return;
-            AccountingViewModel.SelectSection(title);
-        }
-        else if (!_currentRole.PuedeAcceder(title))
-        {
-            return;
-        }
-
-        if (_isFocusMode && title != "Caja")
-        {
-            ExitFocus();
-        }
-
-        CurrentSectionTitle = title;
-        OnPropertyChanged(nameof(PosVisibility));
-        OnPropertyChanged(nameof(FiadoVisibility));
-        OnPropertyChanged(nameof(CustomersVisibility));
-        OnPropertyChanged(nameof(CreditsVisibility));
-        OnPropertyChanged(nameof(AccountingVisibility));
-        ToggleFocusCommand.NotifyCanExecuteChanged();
-
-        foreach (var item in MenuItems)
-        {
-            item.IsSelected = item.Destination == title || item.Children.Any(child => child.Destination == title);
-            foreach (var child in item.Children)
-            {
-                child.IsSelected = child.Destination == title;
-            }
-        }
-    }
-
-    private void LoadMenuItems()
-    {
-        MenuItems.Clear();
-
-        AddMenuItem("Resumen", "▦");
-        AddMenuItem("Caja", "▣");
-        AddMenuItem("Ventas", "▣");
-        AddMenuItem("Clientes", "♙");
-        AddMenuItem("Crédito", "◷");
-        AddMenuItem("Inventario", "▤");
-        AddMenuItem("Compras", "＋");
-        AddAccountingMenu();
-        AddMenuItem("Configuración", "⚙");
-        OnPropertyChanged(nameof(PosMenuItem));
-        OnPropertyChanged(nameof(InventoryMenuItem));
-    }
-
-    private void AddMenuItem(string title, string icon)
-    {
-        if (_currentRole.PuedeAcceder(title))
-        {
-            MenuItems.Add(new NavigationItemViewModel(title, icon, title));
-        }
-    }
-
-    private void AddAccountingMenu()
-    {
-        if (!_currentRole.PuedeAcceder("Contabilidad"))
-        {
-            return;
-        }
-
-        var accountingMenu = new NavigationItemViewModel("Contabilidad", "≡", "Contabilidad");
-        accountingMenu.Children.Add(new NavigationItemViewModel("Resumen contable", "▦"));
-        accountingMenu.Children.Add(new NavigationItemViewModel("Libro diario", "≡"));
-        accountingMenu.Children.Add(new NavigationItemViewModel("Libro mayor", "▤"));
-        accountingMenu.Children.Add(new NavigationItemViewModel("Estado de resultados", "▧"));
-        accountingMenu.Children.Add(new NavigationItemViewModel("Estado de situación financiera", "▥"));
-        accountingMenu.Children.Add(new NavigationItemViewModel("Kardex PEPS", "↔"));
-        MenuItems.Add(accountingMenu);
-    }
-}
-
-public sealed class NavigationItemViewModel : ObservableObject
-{
-    private bool _isSelected;
-    private bool _isExpanded;
-
-    public ObservableCollection<NavigationItemViewModel> Children { get; } = [];
-
-    public string Title { get; }
-
-    public string Destination { get; }
-
-    public string Icon { get; }
-
-    public bool IsExpanded
-    {
-        get => _isExpanded;
-        set
-        {
-            if (SetProperty(ref _isExpanded, value))
-            {
-                OnPropertyChanged(nameof(ChildrenVisibility));
-                OnPropertyChanged(nameof(ExpandGlyph));
-            }
-        }
-    }
-
-    public Visibility ChildrenVisibility => IsExpanded && Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-
-    public Visibility ExpandGlyphVisibility => Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-
-    public string ExpandGlyph => IsExpanded ? "⌄" : "›";
-
-    public bool IsSelected
-    {
-        get => _isSelected;
-        set => SetProperty(ref _isSelected, value);
-    }
-
-    public NavigationItemViewModel(string title, string icon, string? destination = null)
-    {
-        Title = title;
-        Icon = icon;
-        Destination = destination ?? title;
+        CurrentSectionTitle = section;
+        IsFocusMode = false;
+        await CurrentViewModel.LoadAsync();
     }
 }

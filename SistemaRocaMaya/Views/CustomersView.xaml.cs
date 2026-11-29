@@ -1,43 +1,38 @@
 using System.Windows;
 using System.Windows.Controls;
 using SistemaRocaMaya.Models;
-using SistemaRocaMaya.Services;
 using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
 
+/*
+Abre formularios de clientes según permisos y disponibilidad del modelo.
+Atributos:
+Ninguno.
+Métodos:
+- CustomersView: Inicializa componentes visuales de clientes.
+- CreateCustomer_Click: Abre formulario para crear clientes.
+- ViewCustomer_Click: Abre cliente según permisos disponibles.
+*/
 public partial class CustomersView : UserControl
 {
-    public CustomersView()
-    {
-        InitializeComponent();
-        DataContext = new CustomersViewModel();
-        CreateCustomerButton.Visibility = SettingsViewModel.Instance.CurrentUser?.Rol?.PuedeCrearClientes == true
-            ? Visibility.Visible : Visibility.Collapsed;
-    }
+    /* Inicializa componentes visuales de clientes. */
+    public CustomersView() => InitializeComponent();
 
+    /* Abre formulario para crear clientes. */
     private void CreateCustomer_Click(object sender, RoutedEventArgs e)
     {
-        if (SettingsViewModel.Instance.CurrentUser?.Rol?.PuedeCrearClientes != true) return;
-
-        var dialog = new CustomerEditWindow(OperationalDemoStore.Instance)
-        {
-            Owner = Window.GetWindow(this)
-        };
-        dialog.ShowDialog();
+        if (DataContext is not CustomersViewModel { IsManager: true, IsBusy: false } viewModel) return;
+        viewModel.New();
+        new CustomerEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
 
+    /* Abre cliente según permisos disponibles. */
     private void ViewCustomer_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not Button { Tag: CustomerRecord customer })
-        {
-            return;
-        }
-
-        var dialog = new CustomerEditWindow(OperationalDemoStore.Instance, customer)
-        {
-            Owner = Window.GetWindow(this)
-        };
-        dialog.ShowDialog();
+        if (DataContext is not CustomersViewModel { IsBusy: false } viewModel ||
+            sender is not Button { Tag: Cliente customer }) return;
+        viewModel.Edit(customer);
+        new CustomerEditWindow(viewModel, !viewModel.IsManager) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
 }

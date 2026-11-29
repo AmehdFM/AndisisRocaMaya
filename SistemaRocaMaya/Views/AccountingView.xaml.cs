@@ -1,11 +1,74 @@
+using System.Windows;
 using System.Windows.Controls;
+using ScottPlot.WPF;
+using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
 
+/*
+Presenta indicadores contables mensuales mediante gráficos para analizar resultados financieros.
+Atributos:
+Ninguno.
+Métodos:
+- AccountingView: Inicializa componentes visuales de contabilidad.
+- IndicatorPlot_Loaded: Dibuja indicadores cuando cargan gráficos.
+- IndicatorPlot_DataContextChanged: Redibuja gráficos ante cambios contextuales.
+- DrawIndicator: Traza valores mensuales y umbrales.
+*/
 public partial class AccountingView : UserControl
 {
+    /* Inicializa componentes visuales de contabilidad. */
     public AccountingView()
     {
         InitializeComponent();
+    }
+
+    /* Dibuja indicadores cuando cargan gráficos. */
+    private void IndicatorPlot_Loaded(object sender, RoutedEventArgs e) => DrawIndicator((WpfPlot)sender);
+
+    /* Redibuja gráficos ante cambios contextuales. */
+    private void IndicatorPlot_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (sender is WpfPlot plot && plot.IsLoaded) DrawIndicator(plot);
+    }
+
+    /* Traza valores mensuales y umbrales. */
+    private static void DrawIndicator(WpfPlot control)
+    {
+        var plot = control.Plot;
+        plot.Clear();
+        if (control.DataContext is not AccountingIndicatorViewModel indicator)
+        {
+            control.Refresh();
+            return;
+        }
+
+        var positions = Enumerable.Range(0, indicator.Months.Count).Select(index => (double)index).ToArray();
+        var values = indicator.Months.Select(month => month.Valor is decimal value ? (double)value : double.NaN).ToArray();
+        var available = values.Where(double.IsFinite).ToList();
+        if (available.Count > 0)
+        {
+            var line = plot.Add.Scatter(positions, values);
+            line.Color = ScottPlot.Color.FromHex("#3888C0");
+            line.LineWidth = 2;
+            line.MarkerSize = 5;
+            if (indicator.Threshold is decimal threshold)
+            {
+                var reference = plot.Add.HorizontalLine((double)threshold);
+                reference.Color = ScottPlot.Color.FromHex("#9A5B23");
+                reference.LinePattern = ScottPlot.LinePattern.Dashed;
+                available.Add((double)threshold);
+            }
+        }
+
+        var minimum = available.Count == 0 ? 0 : Math.Min(0, available.Min());
+        var maximum = available.Count == 0 ? 1 : Math.Max(0, available.Max());
+        var padding = Math.Max((maximum - minimum) * 0.1, 0.1);
+        plot.Axes.SetLimits(-0.3, Math.Max(0.7, positions.Length - 0.7), minimum - padding, maximum + padding);
+        plot.Axes.Bottom.SetTicks(positions, indicator.Months.Select(month => month.Label).ToArray());
+        plot.YLabel(indicator.Unidad);
+        plot.Grid.MajorLineColor = ScottPlot.Color.FromHex("#D8E5ED");
+        control.UserInputProcessor.Disable();
+        control.Refresh();
     }
 }

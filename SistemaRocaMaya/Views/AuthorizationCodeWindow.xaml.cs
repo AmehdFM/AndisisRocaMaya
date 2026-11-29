@@ -1,11 +1,21 @@
 using System.Windows;
-using System.Windows.Input;
-using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
 
+/*
+Solicita códigos supervisores para autorizar operaciones restringidas dentro del sistema.
+Atributos:
+- AuthorizationCode: Conserva código ingresado para autorización.
+Métodos:
+- AuthorizationCodeWindow: Inicializa solicitud del código supervisor.
+- Authorize_Click: Captura código requerido para autorización.
+- Cancel_Click: Cancela diálogo sin confirmar datos.
+*/
 public partial class AuthorizationCodeWindow : Window
 {
+    public string AuthorizationCode { get; private set; } = "";
+
+    /* Inicializa solicitud del código supervisor. */
     public AuthorizationCodeWindow(string operation)
     {
         InitializeComponent();
@@ -13,24 +23,20 @@ public partial class AuthorizationCodeWindow : Window
         Loaded += (_, _) => CodeBox.Focus();
     }
 
+    /* Captura código requerido para autorización. */
     private void Authorize_Click(object sender, RoutedEventArgs e)
     {
-        if (SettingsViewModel.Instance.IsAuthorizationCodeValid(CodeBox.Password))
+        if (string.IsNullOrWhiteSpace(CodeBox.Password))
         {
-            DialogResult = true;
+            ErrorText.Text = "Ingresa el código de autorización.";
+            ErrorText.Visibility = Visibility.Visible;
             return;
         }
-
-        ErrorText.Text = "Código incorrecto. La operación no se realizó.";
-        ErrorText.Visibility = Visibility.Visible;
+        AuthorizationCode = CodeBox.Password;
         CodeBox.Clear();
-        CodeBox.Focus();
+        DialogResult = true;
     }
 
-    private void CodeBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
-    {
-        e.Handled = e.Text.Any(character => !char.IsDigit(character));
-    }
-
+    /* Cancela diálogo sin confirmar datos. */
     private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
 }

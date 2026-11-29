@@ -1,58 +1,65 @@
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using SistemaRocaMaya.Models;
-using SistemaRocaMaya.Services;
 using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
 
+/*
+Permite buscar clientes existentes o crear clientes para seleccionarlos posteriormente.
+Atributos:
+- _editor: Conserva editor para crear clientes.
+- _customers: Conserva clientes disponibles para selección.
+- SelectedCustomer: Expone cliente elegido tras confirmación.
+Métodos:
+- CustomerPickerWindow: Inicializa búsqueda y selección personalizada.
+- RefreshCustomers: Filtra clientes usando búsqueda ingresada.
+- SearchBox_TextChanged: Actualiza clientes según búsqueda escrita.
+- ShowCreate_Click: Muestra formulario para crear clientes.
+- Back_Click: Regresa al listado de clientes.
+- Select_Click: Confirma cliente seleccionado del listado.
+- Create_Click: Guarda cliente y confirma selección.
+- Cancel_Click: Cancela diálogo según disponibilidad operativa.
+- OnClosing: Bloquea cierre durante operaciones pendientes.
+*/
 public partial class CustomerPickerWindow : Window
 {
-    private readonly OperationalDemoStore _store;
-    private readonly ObservableCollection<CustomerRecord> _customers;
-    private ICollectionView? _customersView;
+    private readonly CustomersViewModel _editor;
+    private readonly IReadOnlyList<Cliente> _customers = [];
+    public Cliente? SelectedCustomer { get; private set; }
 
-    public CustomerRecord? SelectedCustomer { get; private set; }
-
-    public CustomerPickerWindow(
-        OperationalDemoStore store,
-        CustomerRecord? selectedCustomer)
+    /* Inicializa búsqueda y selección personalizada. */
+    public CustomerPickerWindow(IEnumerable<Cliente> customers, Cliente? selectedCustomer, CustomersViewModel editor)
     {
         InitializeComponent();
-        _store = store;
-        _customers = store.Customers;
-        var customersView = new ListCollectionView(_customers);
-        _customersView = customersView;
-        customersView.Filter = FilterCustomer;
-        CustomersList.ItemsSource = customersView;
-        CustomersList.SelectedItem = selectedCustomer;
+        _editor = editor;
+        _customers = customers.ToArray();
+        DataContext = editor;
+        RefreshCustomers();
+        CustomersList.SelectedItem = _customers.FirstOrDefault(customer => customer.ClienteID == selectedCustomer?.ClienteID);
         Loaded += (_, _) => SearchBox.Focus();
     }
 
-    private bool FilterCustomer(object item)
+    /* Filtra clientes usando búsqueda ingresada. */
+    private void RefreshCustomers()
     {
-        if (item is not CustomerRecord customer)
-        {
-            return false;
-        }
-
-        var filter = SearchBox.Text.Trim();
-        return filter.Length == 0
-            || customer.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase)
-            || customer.Phone.Contains(filter, StringComparison.CurrentCultureIgnoreCase)
-            || customer.TaxOrIdentity.Contains(filter, StringComparison.CurrentCultureIgnoreCase);
+        if (CustomersList is null) return;
+        var text = SearchBox.Text.Trim();
+        CustomersList.ItemsSource = _customers.Where(customer =>
+            (customer.Nombre ?? "").Contains(text, StringComparison.OrdinalIgnoreCase)
+            || (customer.Telefono ?? "").Contains(text, StringComparison.OrdinalIgnoreCase)
+            || (customer.Identificacion ?? "").Contains(text, StringComparison.OrdinalIgnoreCase)).ToArray();
     }
 
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        _customersView?.Refresh();
-    }
+    /* Actualiza clientes según búsqueda escrita. */
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => RefreshCustomers();
 
+    /* Muestra formulario para crear clientes. */
     private void ShowCreate_Click(object sender, RoutedEventArgs e)
     {
+        if (!_editor.IsManager) return;
+        _editor.New();
         BrowsePanel.Visibility = Visibility.Collapsed;
         BrowseActions.Visibility = Visibility.Collapsed;
         CreatePanel.Visibility = Visibility.Visible;
@@ -60,52 +67,44 @@ public partial class CustomerPickerWindow : Window
         NameBox.Focus();
     }
 
+    /* Regresa al listado de clientes. */
     private void Back_Click(object sender, RoutedEventArgs e)
     {
         CreatePanel.Visibility = Visibility.Collapsed;
         CreateActions.Visibility = Visibility.Collapsed;
         BrowsePanel.Visibility = Visibility.Visible;
         BrowseActions.Visibility = Visibility.Visible;
-        SearchBox.Focus();
     }
 
+    /* Confirma cliente seleccionado del listado. */
     private void Select_Click(object sender, RoutedEventArgs e)
     {
-        if (CustomersList.SelectedItem is CustomerRecord customer)
-        {
-            SelectedCustomer = customer;
-            DialogResult = true;
-        }
-    }
-
-    private void Create_Click(object sender, RoutedEventArgs e)
-    {
-        var name = NameBox.Text.Trim();
-        var phone = PhoneBox.Text.Trim();
-        var identification = IdentificationBox.Text.Trim();
-        if (name.Length == 0 || phone.Length == 0 || identification.Length == 0
-            || TypeBox.SelectedItem is not ComboBoxItem selectedType)
-        {
-            ValidationText.Visibility = Visibility.Visible;
-            return;
-        }
-
-        var type = selectedType.Tag?.ToString() == "Company" ? CustomerType.Company : CustomerType.Person;
-        var customer = _store.CreateCustomer(name, phone, type, identification);
+        if (CustomersList.SelectedItem is not Cliente customer) return;
         SelectedCustomer = customer;
         DialogResult = true;
     }
 
-    private void TypeBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    /* Guarda cliente y confirma selección. */
+    private async void Create_Click(object sender, RoutedEventArgs e)
     {
-        if (IdentificationLabel is not null && TypeBox.SelectedItem is ComboBoxItem selectedType)
-        {
-            IdentificationLabel.Text = selectedType.Tag?.ToString() == "Company" ? "RTN" : "Identidad";
-        }
+        if (_editor.IsBusy || !FormRoot.BindingGroup.CommitEdit()) return;
+        var customer = _editor.EditedCustomer;
+        await _editor.SaveAsync();
+        if (!_editor.LastOperationSucceeded) return;
+        SelectedCustomer = customer;
+        DialogResult = true;
     }
 
+    /* Cancela diálogo según disponibilidad operativa. */
     private void Cancel_Click(object sender, RoutedEventArgs e)
     {
-        DialogResult = false;
+        if (!_editor.IsBusy) DialogResult = false;
+    }
+
+    /* Bloquea cierre durante operaciones pendientes. */
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (_editor.IsBusy) e.Cancel = true;
+        base.OnClosing(e);
     }
 }

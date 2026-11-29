@@ -1,101 +1,80 @@
 using System.Collections.ObjectModel;
-using System.Collections.Specialized;
-using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using SistemaRocaMaya.Models;
-using SistemaRocaMaya.Services;
+using SistemaRocaMaya.Services.Interfaces;
 
 namespace SistemaRocaMaya.ViewModels;
 
-public sealed class DashboardViewModel : ObservableObject
+/*
+Presenta ventas, caja, créditos e inventario como resumen operativo diario.
+
+Atributos:
+- _ventaService: Accede al servicio de ventas.
+- _cajaService: Accede al servicio de caja.
+- _creditoService: Accede al servicio de créditos.
+- _inventarioService: Accede al servicio de inventario.
+- _salesTodayText: Presenta ventas diarias con formato.
+- _salesTodayCount: Conserva cantidad de ventas diarias.
+- _cashStateText: Describe estado de caja actual.
+- _receivablesText: Presenta cuentas por cobrar formateadas.
+- _inventoryValueText: Presenta valor del inventario formateado.
+- RecentSales: Agrupa ventas recientes del día.
+
+Métodos:
+- DashboardViewModel(): Recibe servicios para consultar indicadores.
+- LoadAsync(): Actualiza resumen operativo del día.
+*/
+public partial class DashboardViewModel : ViewModelBase
 {
-    private readonly OperationalDemoStore _store = OperationalDemoStore.Instance;
+    private readonly IVentaService _ventaService;
+    private readonly ICajaService _cajaService;
+    private readonly ICreditoService _creditoService;
+    private readonly IInventarioService _inventarioService;
 
-    public ObservableCollection<SaleRecord> RecentSales { get; } = [];
-    public ObservableCollection<ExpiringProductViewModel> ExpiringProducts { get; } = [];
-    public string SalesTodayText => OperationalDemoStore.FormatMoney(_store.Sales.Where(sale => sale.Date.Date == DateTime.Today).Sum(sale => sale.Total));
-    public int SalesTodayCount => _store.Sales.Count(sale => sale.Date.Date == DateTime.Today);
-    public string CashStateText => _store.ActiveCashSession is null
-        ? "Caja cerrada"
-        : $"Caja abierta · {_store.ActiveCashSession.OpeningAmountText} de fondo";
-    public int ExpiringCount => ExpiringProducts.Count;
+    [ObservableProperty]
+    private string _salesTodayText = "";
 
-    public DashboardViewModel()
+    [ObservableProperty]
+    private int _salesTodayCount;
+
+    [ObservableProperty]
+    private string _cashStateText = "";
+
+    [ObservableProperty]
+    private string _receivablesText = "";
+
+    [ObservableProperty]
+    private string _inventoryValueText = "";
+
+    public ObservableCollection<FacturaVenta> RecentSales { get; } = [];
+
+    /* Recibe servicios para consultar indicadores. */
+    public DashboardViewModel(IVentaService ventaService, ICajaService cajaService,
+        ICreditoService creditoService, IInventarioService inventarioService,
+        IAutenticacionService authentication) : base(authentication)
     {
-        _store.Sales.CollectionChanged += Sales_CollectionChanged;
-        _store.Purchases.CollectionChanged += Purchases_CollectionChanged;
-        _store.Products.CollectionChanged += Products_CollectionChanged;
-        _store.PropertyChanged += Store_PropertyChanged;
-        foreach (var product in _store.Products)
-        {
-            product.PropertyChanged += Product_PropertyChanged;
-        }
-        RefreshSales();
-        RefreshExpiringProducts();
+        _ventaService = ventaService;
+        _cajaService = cajaService;
+        _creditoService = creditoService;
+        _inventarioService = inventarioService;
     }
 
-    private void Sales_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => RefreshSales();
-
-    private void Purchases_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => RefreshExpiringProducts();
-
-    private void Products_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    /* Actualiza resumen operativo del día. */
+    [RelayCommand]
+    public override Task LoadAsync() => RunAsync(async () =>
     {
-        if (e.NewItems is not null)
-        {
-            foreach (ProductRecord product in e.NewItems)
-            {
-                product.PropertyChanged += Product_PropertyChanged;
-            }
-        }
-        RefreshExpiringProducts();
-    }
-
-    private void Product_PropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(ProductRecord.Stock))
-        {
-            RefreshExpiringProducts();
-        }
-    }
-
-    private void Store_PropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(OperationalDemoStore.IsCashOpen))
-        {
-            OnPropertyChanged(nameof(CashStateText));
-        }
-    }
-
-    private void RefreshSales()
-    {
-        RecentSales.Clear();
-        foreach (var sale in _store.Sales.Where(sale => sale.Date.Date == DateTime.Today).Take(5))
-        {
-            RecentSales.Add(sale);
-        }
-        OnPropertyChanged(nameof(SalesTodayText));
-        OnPropertyChanged(nameof(SalesTodayCount));
-    }
-
-    private void RefreshExpiringProducts()
-    {
-        ExpiringProducts.Clear();
-        foreach (var row in _store.GetExpiringBatches())
-        {
-            ExpiringProducts.Add(new ExpiringProductViewModel(row.Product, row.Batch));
-        }
-        OnPropertyChanged(nameof(ExpiringCount));
-    }
-}
-
-public sealed class ExpiringProductViewModel(ProductRecord product, InventoryBatchRecord batch)
-{
-    public string ProductName { get; } = product.Name;
-    public string ProductId { get; } = product.Id;
-    public int Quantity { get; } = batch.Quantity;
-    public DateTime ExpirationDate { get; } = batch.ExpirationDate!.Value;
-    public string ExpirationDateText => ExpirationDate.ToString("dd/MM/yyyy");
-    public string ExpirationState => ExpirationDate.Date < DateTime.Today
-        ? "Vencido"
-        : ExpirationDate.Date == DateTime.Today ? "Vence hoy" : $"En {(ExpirationDate.Date - DateTime.Today).Days} días";
+        RequireManager();
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var sales = await _ventaService.ObtenerPorPeriodoAsync(today, today);
+        var cash = await _cajaService.ObtenerSesionAbiertaAsync();
+        var credits = await _creditoService.ObtenerPendientesAsync();
+        var inventory = await _inventarioService.ObtenerValorInventarioAsync();
+        SalesTodayText = Money(sales.Sum(sale => sale.Total ?? 0m));
+        SalesTodayCount = sales.Count;
+        CashStateText = cash is null ? "Caja cerrada" : $"Caja abierta · Esperado: {Money(cash.MontoEsperado ?? 0m)}";
+        ReceivablesText = Money(credits.Sum(credit => (credit.SaldoCapital ?? 0m) + (credit.SaldoInteres ?? 0m)));
+        InventoryValueText = Money(inventory);
+        ReplaceItems(RecentSales, sales.OrderByDescending(sale => sale.Fecha).Take(5));
+    });
 }

@@ -1,7 +1,7 @@
 <Window x:Class="SistemaRocaMaya.Views.SupplierEditWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Nuevo proveedor · Roca Maya" Width="420" Height="405"
+        Title="Proveedor · Roca Maya" Width="420" Height="510"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
         Background="{StaticResource RocaMayaSurfaceBrush}" FontFamily="Segoe UI">
     <Window.Resources>
@@ -14,28 +14,32 @@
         </Style>
         <Style TargetType="Button" BasedOn="{StaticResource AppButton}" />
     </Window.Resources>
-    <Grid>
+    <Grid x:Name="FormRoot" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
+        <Grid.BindingGroup><BindingGroup /></Grid.BindingGroup>
         <Grid.RowDefinitions><RowDefinition Height="56" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
         <Border Background="{StaticResource RocaMayaBlueSurfaceBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,0,0,1" Padding="16,6">
             <DockPanel>
                 <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Width="86" Height="36" Stretch="Uniform" Margin="12,0,0,0" AutomationProperties.Name="Consul Farma Roca Maya" />
-                <TextBlock Text="Nuevo proveedor" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Text="Proveedor" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" VerticalAlignment="Center" />
             </DockPanel>
         </Border>
-        <StackPanel Grid.Row="1" Margin="22,18">
-            <TextBlock Text="Nombre del proveedor" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" Margin="0,0,0,4" />
-            <TextBox x:Name="NameBox" />
-            <TextBlock Text="Teléfono" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" Margin="0,12,0,4" />
-            <TextBox x:Name="PhoneBox" />
-            <TextBlock Text="Persona de contacto" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" Margin="0,12,0,4" />
-            <TextBox x:Name="ContactBox" />
-            <TextBlock x:Name="ValidationText" Text="Escribe el nombre del proveedor."
-                       Margin="0,8,0,0" FontSize="10" Foreground="{StaticResource RocaMayaDangerBrush}" Visibility="Collapsed" />
+        <StackPanel Grid.Row="1" Margin="22,16">
+            <TextBlock Text="Nombre del proveedor" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+            <TextBox Text="{Binding EditedSupplier.Nombre, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock Text="Código (opcional al crear)" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+            <TextBox Text="{Binding EditedSupplier.ProveedorCodigo, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock Text="RTN" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+            <TextBox Text="{Binding EditedSupplier.RTN, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock Text="Teléfono" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+            <TextBox Text="{Binding EditedSupplier.Telefono, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock Text="Correo" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+            <TextBox Text="{Binding EditedSupplier.Correo, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Foreground="{StaticResource RocaMayaDangerBrush}" Margin="0,8,0,0" />
         </StackPanel>
         <Border Grid.Row="2" Background="White" Padding="20,12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Style="{StaticResource AppButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click" Margin="0,0,8,0" />
-                <Button Style="{StaticResource AppPrimaryButton}" Content="Crear proveedor" Click="Create_Click" />
+                <Button Style="{StaticResource AppPrimaryButton}" Content="Guardar proveedor" Click="Create_Click" />
             </StackPanel>
         </Border>
     </Grid>

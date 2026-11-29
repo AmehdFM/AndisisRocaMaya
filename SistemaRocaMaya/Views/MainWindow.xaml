@@ -90,7 +90,7 @@
         </Style>
     </Window.Resources>
 
-    <Grid ClipToBounds="True">
+    <Grid ClipToBounds="True" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
@@ -140,7 +140,7 @@
                            FontWeight="Normal"
                            Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
                 <TextBox Grid.Row="2"
-                         x:Name="UsernameBox"
+                         x:Name="UsernameBox" Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
                          Style="{StaticResource LoginTextBoxStyle}"
                          AutomationProperties.Name="Usuario" />
 
@@ -158,10 +158,24 @@
                 <Button Grid.Row="5"
                         Margin="0,12,0,0"
                         Style="{StaticResource LoginButtonStyle}"
-                        Content="Iniciar sesión"
+                        Content="Iniciar sesión" IsDefault="True" IsEnabled="{Binding IsDatabaseReady}"
                         Click="SignIn_Click" />
-                <TextBlock Grid.Row="6" Margin="0,8,0,0" TextAlignment="Center" FontSize="9"
-                           Foreground="{StaticResource RocaMayaTextSecondaryBrush}" Text="Demo: admin / admin · Empleado / Empleado1234" />
+                <StackPanel Grid.Row="6" Margin="0,8,0,0">
+                    <Button Style="{StaticResource LoginButtonStyle}" Content="Entrar como empleado"
+                            IsEnabled="{Binding IsDatabaseReady}" Click="EmployeeSignIn_Click" />
+                    <TextBlock Text="Para empleado, escribe su código en el campo de contraseña." TextWrapping="Wrap"
+                               FontSize="10" Margin="0,8,0,0" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Foreground="{StaticResource RocaMayaDangerBrush}" />
+                    <Button Content="Reintentar preparación" Click="InitializeDatabase_Click" Margin="0,8,0,0">
+                        <Button.Style><Style TargetType="Button" BasedOn="{StaticResource LoginButtonStyle}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers><DataTrigger Binding="{Binding IsDatabaseReady}" Value="False">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger></Style.Triggers>
+                        </Style></Button.Style>
+                    </Button>
+                </StackPanel>
             </Grid>
         </Border>
     </Grid>

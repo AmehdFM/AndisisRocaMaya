@@ -3,71 +3,89 @@ using QuestPDF.Infrastructure;
 
 namespace SistemaRocaMaya.Services.Reports;
 
+/*
+Define encabezado, ancho relativo y alineación numérica de columnas documentales.
+Atributos:
+- Title: Título visible del elemento documental.
+- Width: Ancho relativo de columna documental.
+- Numeric: Indica alineación derecha del contenido.
+Métodos:
+Ninguno.
+*/
 public sealed record ReportColumn(string Title, float Width = 1, bool Numeric = false);
+/*
+Representa celdas textuales y distinción visual de totales en tablas.
+Atributos:
+- Cells: Textos correspondientes a celdas documentales.
+- IsTotal: Indica fila destacada como total.
+Métodos:
+Ninguno.
+*/
 public sealed record ReportRow(IReadOnlyList<string> Cells, bool IsTotal = false);
 
-public sealed class TableReportDocument : ReportDocument
+/*
+Compone documentos tabulares con columnas configurables, notas y gráficos opcionales.
+Atributos:
+- companyName: Nombre empresarial mostrado en documento.
+- title: Título visible del elemento documental.
+- period: Período consultado presentado en documento.
+- columns: Definiciones visuales de columnas tabulares.
+- rows: Filas textuales del reporte tabular.
+- landscape: Indica orientación horizontal del documento.
+- notes: Observaciones adicionales presentadas sobre tabla.
+- chart: Gráfico comparativo opcional del documento.
+Métodos:
+- TableReportDocument(string companyName, string title, string period, IReadOnlyList<ReportColumn> columns, IReadOnlyList<ReportRow> rows, bool landscape = false, IReadOnlyList<string>? notes = null, ReportChart? chart = null): Inicializa tablas con gráficos opcionales.
+- ComposeContent(IContainer container): Compone tablas, notas y gráficos.
+*/
+public class TableReportDocument(string companyName, string title, string period,
+    IReadOnlyList<ReportColumn> columns, IReadOnlyList<ReportRow> rows,
+    bool landscape = false, IReadOnlyList<string>? notes = null, ReportChart? chart = null)
+    : ReportDocument(companyName, title, period, landscape)
 {
-    private readonly IReadOnlyList<ReportColumn> _columns;
-    private readonly IReadOnlyList<ReportRow> _rows;
-    private readonly IReadOnlyList<string> _notes;
-    private readonly ReportChart? _chart;
-
-    public TableReportDocument(string title, string context, IReadOnlyList<ReportColumn> columns,
-        IReadOnlyList<ReportRow> rows, bool landscape = false, IReadOnlyList<string>? notes = null,
-        ReportChart? chart = null) : base(title, context, landscape)
-    {
-        if (columns.Count == 0 || rows.Any(row => row.Cells.Count != columns.Count))
-            throw new ArgumentException("Las filas deben coincidir con las columnas del reporte.");
-        _columns = columns;
-        _rows = rows;
-        _notes = notes ?? [];
-        _chart = chart;
-    }
-
+    /* Compone tablas, notas y gráficos. */
     protected override void ComposeContent(IContainer container)
     {
         container.Column(column =>
         {
-            foreach (var note in _notes)
+            foreach (var note in notes ?? [])
                 column.Item().PaddingBottom(6).Text(note);
 
             column.Item().Table(table =>
             {
-                table.ColumnsDefinition(columns =>
+                table.ColumnsDefinition(definition =>
                 {
-                    foreach (var definition in _columns) columns.RelativeColumn(definition.Width);
+                    foreach (var reportColumn in columns)
+                        definition.RelativeColumn(reportColumn.Width);
                 });
                 table.Header(header =>
                 {
-                    foreach (var definition in _columns)
+                    foreach (var reportColumn in columns)
                     {
-                        var cell = header.Cell().Background(PaleBlue).BorderBottom(1).BorderColor(Blue)
-                            .Padding(5).DefaultTextStyle(style => style.FontSize(9).SemiBold());
-                        if (definition.Numeric) cell = cell.AlignRight();
-                        cell.Text(definition.Title);
+                        var cell = header.Cell().Background(PaleBlue).Padding(6);
+                        if (reportColumn.Numeric) cell = cell.AlignRight();
+                        cell.Text(reportColumn.Title).SemiBold();
                     }
                 });
-                foreach (var row in _rows)
+                foreach (var row in rows)
                 {
-                    for (var index = 0; index < _columns.Count; index++)
+                    for (var index = 0; index < columns.Count; index++)
                     {
                         var cell = table.Cell().Background(row.IsTotal ? PaleBlue : "#FFFFFF")
-                            .BorderBottom(0.5f).BorderColor(Divider).Padding(5)
-                            .DefaultTextStyle(style => row.IsTotal ? style.FontSize(9).SemiBold() : style.FontSize(9));
-                        if (_columns[index].Numeric) cell = cell.AlignRight();
-                        cell.Text(row.Cells[index]);
+                            .BorderBottom(0.5f).BorderColor(Divider).Padding(6);
+                        if (columns[index].Numeric) cell = cell.AlignRight();
+                        var text = cell.Text(row.Cells[index]);
+                        if (row.IsTotal) text.SemiBold();
                     }
                 }
             });
-            if (_rows.Count == 0) column.Item().PaddingTop(8).Text("Sin registros para los criterios seleccionados.");
 
-            if (_chart is not null)
-            {
-                // Split long month ranges into readable charts instead of shrinking their labels.
-                foreach (var svg in _chart.RenderPages())
+            if (rows.Count == 0)
+                column.Item().PaddingTop(8).Text("Sin registros para los criterios seleccionados.");
+
+            if (chart is not null)
+                foreach (var svg in chart.RenderPages())
                     column.Item().PaddingTop(16).ShowEntire().Svg(svg).FitWidth();
-            }
         });
     }
 }

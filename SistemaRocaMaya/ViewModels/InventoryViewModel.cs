@@ -1,100 +1,183 @@
-using System.Collections.Specialized;
-using System.ComponentModel;
-using System.Windows.Data;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SistemaRocaMaya.Factories;
 using SistemaRocaMaya.Models;
-using SistemaRocaMaya.Services;
+using SistemaRocaMaya.Services.Interfaces;
+using SistemaRocaMaya.Services.Reports;
+using SistemaRocaMaya.Services.Resultados;
 
 namespace SistemaRocaMaya.ViewModels;
 
-public sealed class InventoryViewModel : ObservableObject
+/*
+Gestiona productos, existencias y movimientos históricos desde la interfaz administrativa.
+
+Atributos:
+- _productoService: Accede al servicio de productos.
+- _inventarioService: Accede al servicio de inventario.
+- _reporteService: Accede al servicio de reportes.
+- _configuracionService: Accede al servicio de configuración.
+- _searchText: Recibe criterio textual de búsqueda.
+- _selectedProduct: Conserva el producto actualmente seleccionado.
+- _editedProduct: Conserva datos del producto editable.
+- _startDate: Delimita inicio del período consultado.
+- _endDate: Delimita final del período consultado.
+- Products: Agrupa productos disponibles para selección.
+- AvailableEntries: Agrupa capas disponibles del inventario.
+- SelectedProductHistory: Contiene movimientos del producto seleccionado.
+
+Métodos:
+- InventoryViewModel(): Recibe servicios para gestionar inventario.
+- LoadAsync(): Carga productos usando filtro actual.
+- SearchAsync(): Busca productos usando filtro actual.
+- OnSelectedProductChanged(): Limpia movimientos al cambiar producto.
+- New(): Prepara formulario para nuevo producto.
+- Edit(): Copia producto seleccionado para edición.
+- SaveAsync(): Guarda producto mediante servicio correspondiente.
+- LoadHistoryAsync(): Carga capas y movimientos seleccionados.
+- ExportKardexAsync(): Exporta movimientos del producto seleccionado.
+- PrintKardexAsync(): Imprime movimientos del producto seleccionado.
+- CreateKardexAsync(): Construye documento del inventario seleccionado.
+- RefreshAsync(): Actualiza productos usando filtro actual.
+*/
+public partial class InventoryViewModel : ViewModelBase
 {
+    private readonly IProductoService _productoService;
+    private readonly IInventarioService _inventarioService;
+    private readonly IReporteService _reporteService;
+    private readonly IConfiguracionService _configuracionService;
+
+    [ObservableProperty]
     private string _searchText = "";
-    private string _historySearchText = "";
-    private ProductRecord? _selectedProduct;
 
-    public OperationalDemoStore Store { get; } = OperationalDemoStore.Instance;
-    public ListCollectionView Products { get; }
-    public string SearchText
-    {
-        get => _searchText;
-        set
-        {
-            if (SetProperty(ref _searchText, value))
-            {
-                Products.Refresh();
-            }
-        }
-    }
-    public ProductRecord? SelectedProduct
-    {
-        get => _selectedProduct;
-        set
-        {
-            if (SetProperty(ref _selectedProduct, value))
-            {
-                SelectedProductHistory = new ListCollectionView(value?.History ?? new System.Collections.ObjectModel.ObservableCollection<InventoryMovementRecord>());
-                SelectedProductHistory.Filter = FilterMovement;
-                OnPropertyChanged(nameof(SelectedProductHistory));
-            }
-        }
-    }
-    public ListCollectionView SelectedProductHistory { get; private set; } = new(Array.Empty<InventoryMovementRecord>());
-    public string HistorySearchText
-    {
-        get => _historySearchText;
-        set
-        {
-            if (SetProperty(ref _historySearchText, value)) SelectedProductHistory.Refresh();
-        }
-    }
-    public int ProductCount => Store.Products.Count;
-    public int TotalStockUnits => Store.Products.Sum(product => product.Stock);
-    public int ExpiringBatchCount => Store.GetExpiringBatches().Count();
+    [ObservableProperty]
+    private Producto? _selectedProduct;
 
-    public InventoryViewModel()
+    [ObservableProperty]
+    private Producto _editedProduct = ModelFactory.CrearProducto();
+
+    [ObservableProperty]
+    private DateTime _startDate = DateTime.Today.AddMonths(-1);
+
+    [ObservableProperty]
+    private DateTime _endDate = DateTime.Today;
+
+    public ObservableCollection<Producto> Products { get; } = [];
+    public ObservableCollection<FacturaCompraDetalle> AvailableEntries { get; } = [];
+    public ObservableCollection<FilaKardex> SelectedProductHistory { get; } = [];
+
+    /* Recibe servicios para gestionar inventario. */
+    public InventoryViewModel(IProductoService productoService, IInventarioService inventarioService,
+        IReporteService reporteService, IConfiguracionService configuracionService,
+        IAutenticacionService authentication) : base(authentication)
     {
-        Products = new ListCollectionView(Store.Products);
-        Products.Filter = FilterProduct;
-        Store.Products.CollectionChanged += Products_CollectionChanged;
-        foreach (var product in Store.Products)
-        {
-            product.PropertyChanged += Product_PropertyChanged;
-        }
-        SelectedProduct = Store.Products.FirstOrDefault();
+        _productoService = productoService;
+        _inventarioService = inventarioService;
+        _reporteService = reporteService;
+        _configuracionService = configuracionService;
     }
 
-    private bool FilterProduct(object item) => item is ProductRecord product
-        && (string.IsNullOrWhiteSpace(SearchText)
-            || product.Name.Contains(SearchText.Trim(), StringComparison.CurrentCultureIgnoreCase)
-            || product.Id.Contains(SearchText.Trim(), StringComparison.CurrentCultureIgnoreCase));
+    /* Carga productos usando filtro actual. */
+    [RelayCommand]
+    public override Task LoadAsync() => RunAsync(RefreshAsync);
 
-    private bool FilterMovement(object item) => item is InventoryMovementRecord movement
-        && (string.IsNullOrWhiteSpace(HistorySearchText)
-            || movement.Movement.Contains(HistorySearchText.Trim(), StringComparison.CurrentCultureIgnoreCase)
-            || movement.Reference.Contains(HistorySearchText.Trim(), StringComparison.CurrentCultureIgnoreCase)
-            || movement.DateText.Contains(HistorySearchText.Trim(), StringComparison.CurrentCultureIgnoreCase));
+    /* Busca productos usando filtro actual. */
+    [RelayCommand]
+    public Task SearchAsync() => RunAsync(RefreshAsync);
 
-    private void Products_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    /* Limpia movimientos al cambiar producto. */
+    partial void OnSelectedProductChanged(Producto? value)
     {
-        if (e.NewItems is not null)
-        {
-            foreach (ProductRecord product in e.NewItems)
-            {
-                product.PropertyChanged += Product_PropertyChanged;
-            }
-        }
-        OnPropertyChanged(nameof(ProductCount));
-        OnPropertyChanged(nameof(TotalStockUnits));
-        OnPropertyChanged(nameof(ExpiringBatchCount));
+        AvailableEntries.Clear();
+        SelectedProductHistory.Clear();
     }
 
-    private void Product_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    /* Prepara formulario para nuevo producto. */
+    [RelayCommand]
+    public void New()
     {
-        if (e.PropertyName == nameof(ProductRecord.Stock))
+        if (IsBusy) return;
+        SelectedProduct = null;
+        EditedProduct = ModelFactory.CrearProducto();
+    }
+
+    /* Copia producto seleccionado para edición. */
+    [RelayCommand]
+    public void Edit(Producto? product)
+    {
+        if (IsBusy) return;
+        product ??= SelectedProduct;
+        if (product is null) return;
+        SelectedProduct = product;
+        EditedProduct = new Producto
         {
-            OnPropertyChanged(nameof(TotalStockUnits));
-            OnPropertyChanged(nameof(ExpiringBatchCount));
-        }
+            ProductoID = product.ProductoID,
+            ProductoCodigo = product.ProductoCodigo,
+            Nombre = product.Nombre,
+            PrecioVenta = product.PrecioVenta
+        };
+    }
+
+    /* Guarda producto mediante servicio correspondiente. */
+    [RelayCommand]
+    public Task SaveAsync() => RunAsync(async () =>
+    {
+        RequireManager();
+        if (EditedProduct.ProductoID == 0)
+            await _productoService.CrearAsync(EditedProduct);
+        else
+            await _productoService.ActualizarAsync(EditedProduct);
+        EditedProduct = ModelFactory.CrearProducto();
+        await RefreshAsync();
+        StatusMessage = "Producto guardado.";
+    });
+
+    /* Carga capas y movimientos seleccionados. */
+    [RelayCommand]
+    public Task LoadHistoryAsync() => RunAsync(async () =>
+    {
+        RequireManager();
+        var product = SelectedProduct ?? throw new InvalidOperationException("Selecciona un producto.");
+        var entries = await _inventarioService.ObtenerEntradasDisponiblesAsync(product.ProductoID);
+        var history = await _reporteService.ObtenerKardexAsync(product.ProductoID,
+            DateOnly.FromDateTime(StartDate), DateOnly.FromDateTime(EndDate));
+        if (SelectedProduct?.ProductoID != product.ProductoID) return;
+        ReplaceItems(AvailableEntries, entries);
+        ReplaceItems(SelectedProductHistory, history);
+    });
+
+    /* Exporta movimientos del producto seleccionado. */
+    [RelayCommand]
+    public Task ExportKardexAsync() => RunAsync(async () =>
+        ExportReport(await CreateKardexAsync(), "Kardex.pdf"));
+
+    /* Imprime movimientos del producto seleccionado. */
+    [RelayCommand]
+    public Task PrintKardexAsync() => RunAsync(async () =>
+        PrintReport(await CreateKardexAsync()));
+
+    /* Construye documento del inventario seleccionado. */
+    private async Task<TableReportDocument> CreateKardexAsync()
+    {
+        RequireManager();
+        var product = SelectedProduct ?? throw new InvalidOperationException("Selecciona un producto.");
+        var rows = await _reporteService.ObtenerKardexAsync(product.ProductoID,
+            DateOnly.FromDateTime(StartDate), DateOnly.FromDateTime(EndDate));
+        return new TableReportDocument(await GetCompanyNameAsync(_configuracionService), "Kardex PEPS",
+            $"{product.ProductoCodigo} · {product.Nombre} · {StartDate:dd/MM/yyyy} – {EndDate:dd/MM/yyyy}",
+            [new("Fecha"), new("Referencia"), new("Entrada", Numeric: true), new("Salida", Numeric: true),
+                new("Costo", Numeric: true), new("Existencia", Numeric: true), new("Valor", Numeric: true)],
+            rows.Select(row => new ReportRow([row.Fecha.ToString("dd/MM/yyyy"), row.Referencia,
+                row.Entrada.ToString(), row.Salida.ToString(), Money(row.CostoUnitario),
+                row.Existencia.ToString(), Money(row.ValorExistencia)])).ToArray(), landscape: true);
+    }
+
+    /* Actualiza productos usando filtro actual. */
+    private async Task RefreshAsync()
+    {
+        ReplaceItems(Products, await _productoService.BuscarAsync(SearchText));
+        SelectedProduct = null;
+        AvailableEntries.Clear();
+        SelectedProductHistory.Clear();
     }
 }

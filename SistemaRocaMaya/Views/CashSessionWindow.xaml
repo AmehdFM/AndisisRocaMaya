@@ -23,7 +23,7 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="EFECTIVO ESPERADO" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                        <TextBlock Text="Apertura + ventas al contado" Margin="0,3,0,0" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                        <TextBlock Text="Fondo inicial + ingresos − egresos" Margin="0,3,0,0" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
                     </StackPanel>
                     <TextBlock Grid.Column="1" Text="{Binding ExpectedAmountText}" VerticalAlignment="Center" FontSize="18"
                                FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
@@ -38,6 +38,7 @@
                     <TextBlock Grid.Column="2" Text="SUBTOTAL" Margin="0,0,10,0" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
                 </Grid>
                 <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding Rows}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -53,6 +54,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    </ScrollViewer>
                 </Border>
             </Grid>
             <Border Grid.Row="2" Background="{StaticResource RocaMayaBlackPrimaryBrush}" Padding="12,9">
@@ -66,7 +68,7 @@
         <Border Grid.Row="2" Background="White" Padding="18,10">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Style="{StaticResource AppButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click" Margin="0,0,8,0" />
-                <Button Style="{StaticResource AppPrimaryButton}" Content="{Binding ActionLabel}" Click="Confirm_Click" />
+                <Button Style="{StaticResource AppPrimaryButton}" Content="{Binding ActionLabel}" Click="Confirm_Click" IsEnabled="{Binding IsValid}" />
             </StackPanel>
         </Border>
     </Grid>

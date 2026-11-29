@@ -33,7 +33,8 @@
         </Style>
     </Window.Resources>
 
-    <Grid>
+    <Grid x:Name="FormRoot" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
+        <Grid.BindingGroup><BindingGroup /></Grid.BindingGroup>
         <Grid.RowDefinitions>
             <RowDefinition Height="58" />
             <RowDefinition Height="*" />
@@ -63,9 +64,9 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel>
-                                <TextBlock Text="{Binding Name}" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" FontSize="13"
+                                <TextBlock Text="{Binding Nombre}" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" FontSize="13"
                                            FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding Phone}" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" FontSize="11"
+                                <TextBlock Text="{Binding Telefono}" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" FontSize="11"
                                            Margin="0,3,0,0" />
                             </StackPanel>
                         </DataTemplate>
@@ -77,24 +78,18 @@
                 <TextBlock Text="Nuevo cliente" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}"
                            Margin="0,0,0,16" />
                 <TextBlock Text="Nombre" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" Margin="0,0,0,4" />
-                <TextBox x:Name="NameBox" Height="38" Padding="10,0" VerticalContentAlignment="Center"
+                <TextBox x:Name="NameBox" Text="{Binding EditedCustomer.Nombre, UpdateSourceTrigger=PropertyChanged}" Height="38" Padding="10,0" VerticalContentAlignment="Center"
                          Background="White" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}" />
                 <TextBlock Text="Teléfono" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" Margin="0,12,0,4" />
-                <TextBox x:Name="PhoneBox" Height="38" Padding="10,0" VerticalContentAlignment="Center"
+                <TextBox x:Name="PhoneBox" Text="{Binding EditedCustomer.Telefono, UpdateSourceTrigger=PropertyChanged}" Height="38" Padding="10,0" VerticalContentAlignment="Center"
                          Background="White" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}" />
                 <TextBlock Text="Tipo de cliente" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" Margin="0,12,0,4" />
-                <ComboBox x:Name="TypeBox" Height="28" MinHeight="28" Padding="6,0" VerticalContentAlignment="Center" SelectedIndex="0"
-                          SelectionChanged="TypeBox_SelectionChanged" Background="White" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}">
-                    <ComboBoxItem Content="Persona" Tag="Person" />
-                    <ComboBoxItem Content="Empresa" Tag="Company" />
-                </ComboBox>
-                <TextBlock x:Name="IdentificationLabel" Text="Identidad" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}"
+                <ComboBox x:Name="TypeBox" ItemsSource="{Binding CustomerTypes}" SelectedItem="{Binding EditedCustomer.TipoCliente}" Height="30" />
+                <TextBlock x:Name="IdentificationLabel" Text="Identidad / RTN" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}"
                            Margin="0,12,0,4" />
-                <TextBox x:Name="IdentificationBox" Height="38" Padding="10,0" VerticalContentAlignment="Center"
+                <TextBox x:Name="IdentificationBox" Text="{Binding EditedCustomer.Identificacion, UpdateSourceTrigger=PropertyChanged}" Height="38" Padding="10,0" VerticalContentAlignment="Center"
                          Background="White" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}" />
-                <TextBlock x:Name="ValidationText" Text="Escribe el nombre y el teléfono del cliente."
-                           Foreground="{StaticResource RocaMayaDangerBrush}" FontSize="11" Margin="0,10,0,0"
-                           Visibility="Collapsed" />
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Foreground="{StaticResource RocaMayaDangerBrush}" Margin="0,10,0,0" />
             </StackPanel>
         </Grid>
 
@@ -102,7 +97,7 @@
             <Grid>
                 <StackPanel x:Name="BrowseActions" Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Style="{StaticResource AppButton}" Content="Cancelar" Margin="0,0,8,0" IsCancel="True" Click="Cancel_Click" />
-                    <Button Style="{StaticResource AppButton}" Content="Crear cliente" Margin="0,0,8,0" Click="ShowCreate_Click" />
+                    <Button Style="{StaticResource AppButton}" Content="Crear cliente" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" Margin="0,0,8,0" Click="ShowCreate_Click" />
                     <Button Style="{StaticResource AppPrimaryButton}" Content="Seleccionar" Click="Select_Click" />
                 </StackPanel>
                 <StackPanel x:Name="CreateActions" Orientation="Horizontal" HorizontalAlignment="Right"

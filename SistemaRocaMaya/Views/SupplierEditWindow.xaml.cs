@@ -1,32 +1,49 @@
+using System.ComponentModel;
 using System.Windows;
-using SistemaRocaMaya.Models;
-using SistemaRocaMaya.Services;
+using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
 
+/*
+Presenta formularios para guardar proveedores y controlar cierres durante operaciones.
+Atributos:
+- _viewModel: Conserva estado del proveedor editado.
+Métodos:
+- SupplierEditWindow: Inicializa formulario con proveedores recibidos.
+- Create_Click: Valida formulario y guarda cambios.
+- Cancel_Click: Cancela diálogo según disponibilidad operativa.
+- OnClosing: Bloquea cierre durante operaciones pendientes.
+*/
 public partial class SupplierEditWindow : Window
 {
-    private readonly OperationalDemoStore _store;
+    private readonly SuppliersViewModel _viewModel;
 
-    public SupplierRecord? CreatedSupplier { get; private set; }
-
-    public SupplierEditWindow(OperationalDemoStore store)
+    /* Inicializa formulario con proveedores recibidos. */
+    public SupplierEditWindow(SuppliersViewModel viewModel)
     {
         InitializeComponent();
-        _store = store;
+        _viewModel = viewModel;
+        DataContext = viewModel;
     }
 
-    private void Create_Click(object sender, RoutedEventArgs e)
+    /* Valida formulario y guarda cambios. */
+    private async void Create_Click(object sender, RoutedEventArgs e)
     {
-        if (NameBox.Text.Trim().Length == 0)
-        {
-            ValidationText.Visibility = Visibility.Visible;
-            return;
-        }
-
-        CreatedSupplier = _store.CreateSupplier(NameBox.Text, PhoneBox.Text, ContactBox.Text);
-        DialogResult = true;
+        if (_viewModel.IsBusy || !FormRoot.BindingGroup.CommitEdit()) return;
+        await _viewModel.SaveAsync();
+        if (_viewModel.LastOperationSucceeded) DialogResult = true;
     }
 
-    private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
+    /* Cancela diálogo según disponibilidad operativa. */
+    private void Cancel_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_viewModel.IsBusy) DialogResult = false;
+    }
+
+    /* Bloquea cierre durante operaciones pendientes. */
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (_viewModel.IsBusy) e.Cancel = true;
+        base.OnClosing(e);
+    }
 }

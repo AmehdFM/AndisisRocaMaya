@@ -2,71 +2,76 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              FontFamily="Segoe UI">
-    <Grid Background="{StaticResource RocaMayaSurfaceBrush}" Margin="{StaticResource AppPageMargin}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}" MinHeight="22" Margin="14,6" TextWrapping="Wrap" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+        <Grid IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}" Background="{StaticResource RocaMayaSurfaceBrush}" Margin="{StaticResource AppPageMargin}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-        <Border Style="{StaticResource ReportHeadingSurface}">
-            <DockPanel>
-                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource ReportWordmarkImage}" Margin="12,0,0,0" />
-                <Button Style="{StaticResource AppPrimaryButton}" x:Name="CreateCustomerButton" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Crear cliente" Click="CreateCustomer_Click" />
-                <TextBlock Text="Clientes" Style="{StaticResource ReportHeadingText}" VerticalAlignment="Center" />
-            </DockPanel>
-        </Border>
+            <Border Style="{StaticResource ReportHeadingSurface}">
+                <DockPanel>
+                    <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource ReportWordmarkImage}" Margin="12,0,0,0" />
+                    <Button Style="{StaticResource AppPrimaryButton}" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Crear cliente" Click="CreateCustomer_Click" />
+                    <TextBlock Text="Clientes" Style="{StaticResource ReportHeadingText}" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
 
-        <TextBox Grid.Row="1" Height="38" Margin="0,0,0,14" Padding="12,0"
-                 VerticalContentAlignment="Center" FontSize="13" Background="White"
-                 BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}" BorderThickness="1"
-                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                 ToolTip="Buscar por nombre, teléfono o identidad/RTN" />
+            <TextBox Grid.Row="1" Height="38" Margin="0,0,0,14" Padding="12,0"
+                     VerticalContentAlignment="Center" FontSize="13" Background="White"
+                     BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}" BorderThickness="1"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="Buscar por nombre, teléfono o identidad/RTN (Enter)">
+                        <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SearchCommand}" /></TextBox.InputBindings>
+                    </TextBox>
 
-        <Grid Grid.Row="2" Background="White">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="38" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <Grid Background="{StaticResource RocaMayaBlueSurfaceBrush}" Margin="0,0,0,1">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*" />
-                        <ColumnDefinition Width="1.1*" />
-                        <ColumnDefinition Width="1.4*" />
-                        <ColumnDefinition Width="1.2*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="CLIENTE" Margin="14,0" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                    <TextBlock Grid.Column="1" Text="TIPO" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                    <TextBlock Grid.Column="2" Text="IDENTIDAD / RTN" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                    <TextBlock Grid.Column="3" Text="TELÉFONO" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                </Grid>
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Customers}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderBrush="{StaticResource RocaMayaDividerBrush}" BorderThickness="0,0,0,1" Padding="0,5">
-                                    <Grid MinHeight="46">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="2*" />
-                                            <ColumnDefinition Width="1.1*" />
-                                            <ColumnDefinition Width="1.4*" />
-                                            <ColumnDefinition Width="1.2*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding Name}" Margin="14,0" VerticalAlignment="Center"
-                                                   FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Grid.Column="1" Text="{Binding TypeLabel}" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                                        <TextBlock Grid.Column="2" Text="{Binding TaxOrIdentity}" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                                        <TextBlock Grid.Column="3" Text="{Binding Phone}" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                                        <Button Style="{StaticResource AppButton}" Grid.Column="4" Content="Ver" Tag="{Binding}" Click="ViewCustomer_Click"
-                                                Margin="6,0,10,0" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+            <Grid Grid.Row="2" Background="White">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="38" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Background="{StaticResource RocaMayaBlueSurfaceBrush}" Margin="0,0,0,1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="1.4*" />
+                            <ColumnDefinition Width="1.2*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="CLIENTE" Margin="14,0" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
+                        <TextBlock Grid.Column="1" Text="TIPO" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
+                        <TextBlock Grid.Column="2" Text="IDENTIDAD / RTN" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
+                        <TextBlock Grid.Column="3" Text="TELÉFONO" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Customers}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource RocaMayaDividerBrush}" BorderThickness="0,0,0,1" Padding="0,5">
+                                        <Grid MinHeight="46">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="2*" />
+                                                <ColumnDefinition Width="1.1*" />
+                                                <ColumnDefinition Width="1.4*" />
+                                                <ColumnDefinition Width="1.2*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Nombre}" Margin="14,0" VerticalAlignment="Center"
+                                                       FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="1" Text="{Binding TipoCliente, Converter={StaticResource EnumLabel}}" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Identificacion}" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                                            <TextBlock Grid.Column="3" Text="{Binding Telefono}" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                                            <Button Style="{StaticResource AppButton}" Grid.Column="4" Content="Ver" Tag="{Binding}" Click="ViewCustomer_Click"
+                                                    Margin="6,0,10,0" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+            </Grid>
         </Grid>
-    </Grid>
+    </DockPanel>
 </UserControl>

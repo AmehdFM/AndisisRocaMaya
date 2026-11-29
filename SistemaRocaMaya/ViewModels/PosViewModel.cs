@@ -1,214 +1,288 @@
 using System.Collections.ObjectModel;
-using System.Collections.Specialized;
-using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SistemaRocaMaya.Models;
-using SistemaRocaMaya.Services;
+using SistemaRocaMaya.Services.Interfaces;
 
 namespace SistemaRocaMaya.ViewModels;
 
-public sealed class PosViewModel : ObservableObject
+/*
+Coordina ventas, cobros y sesiones de caja desde una pantalla.
+
+Atributos:
+- _productoService: Accede al servicio de productos.
+- _clienteService: Accede al servicio de clientes.
+- _ventaService: Accede al servicio de ventas.
+- _cajaService: Accede al servicio de caja.
+- _configuracionService: Accede al servicio de configuración.
+- _searchText: Recibe criterio textual de búsqueda.
+- _selectedProduct: Conserva el producto actualmente seleccionado.
+- _selectedCustomer: Conserva el cliente actualmente seleccionado.
+- _selectedPaymentMethod: Conserva forma de pago seleccionada.
+- _activeCashSession: Conserva sesión de caja abierta.
+- _canOpenCashWithoutAuthorization: Indica permiso para abrir directamente.
+- _quantity: Recibe cantidad de producto solicitada.
+- _lineTax: Recibe impuesto correspondiente al detalle.
+- _openingAmount: Recibe fondo inicial de caja.
+- _closingAmount: Recibe efectivo contado al cierre.
+- _cashReceived: Recibe efectivo entregado al cobrar.
+- _creditDueDate: Recibe vencimiento del crédito solicitado.
+- _interestRate: Recibe tasa del crédito solicitado.
+- _authorizationCode: Recibe código para autorizar operaciones.
+- Products: Agrupa productos disponibles para selección.
+- Customers: Agrupa clientes disponibles para selección.
+- CartItems: Agrupa detalles de venta pendientes.
+- PaymentMethods: Ofrece formas de pago disponibles.
+- IsCashOpen: Indica existencia de caja abierta.
+- CashActionLabel: Describe acción disponible para caja.
+- CashStatusText: Describe sesión de caja actual.
+- TotalAmount: Calcula importe total del conjunto.
+- TotalText: Presenta importe total con formato.
+- Change: Calcula cambio del efectivo recibido.
+
+Métodos:
+- PosViewModel(): Recibe servicios para registrar ventas.
+- LoadAsync(): Carga productos, clientes y caja.
+- SearchAsync(): Busca productos usando filtro actual.
+- AddProduct(): Agrega producto al detalle pendiente.
+- RemoveCartItem(): Retira detalle del carrito actual.
+- ClearCart(): Vacía carrito cuando está disponible.
+- CheckoutAsync(): Registra venta verificando cobro autorizado.
+- OpenCashAsync(): Abre caja verificando autorización requerida.
+- CloseCashAsync(): Cierra caja registrando efectivo contado.
+- AuthorizeAsync(): Comprueba autorización para operación solicitada.
+- RefreshAsync(): Actualiza catálogos, caja y permisos.
+- ResetCart(): Reinicia carrito y datos asociados.
+- RefreshTotals(): Notifica cambios en importes calculados.
+*/
+public partial class PosViewModel : ViewModelBase
 {
-    private readonly OperationalDemoStore _store = OperationalDemoStore.Instance;
-    private readonly Rol _currentRole;
+    private readonly IProductoService _productoService;
+    private readonly IClienteService _clienteService;
+    private readonly IVentaService _ventaService;
+    private readonly ICajaService _cajaService;
+    private readonly IConfiguracionService _configuracionService;
 
-    public ObservableCollection<PosProductViewModel> Products { get; } = [];
+    [ObservableProperty]
+    private string _searchText = "";
 
+    [ObservableProperty]
+    private Producto? _selectedProduct;
+
+    [ObservableProperty]
+    private Cliente? _selectedCustomer;
+
+    [ObservableProperty]
+    private TipoPago _selectedPaymentMethod = TipoPago.Contado;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsCashOpen))]
+    [NotifyPropertyChangedFor(nameof(CashStatusText))]
+    [NotifyPropertyChangedFor(nameof(CashActionLabel))]
+    private SesionCaja? _activeCashSession;
+
+    [ObservableProperty]
+    private bool _canOpenCashWithoutAuthorization;
+
+    [ObservableProperty]
+    private int _quantity = 1;
+
+    [ObservableProperty]
+    private decimal _lineTax;
+
+    [ObservableProperty]
+    private decimal _openingAmount;
+
+    [ObservableProperty]
+    private decimal _closingAmount;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Change))]
+    private decimal _cashReceived;
+
+    [ObservableProperty]
+    private DateTime? _creditDueDate;
+
+    [ObservableProperty]
+    private decimal _interestRate;
+
+    [ObservableProperty]
+    private string _authorizationCode = "";
+
+    public ObservableCollection<Producto> Products { get; } = [];
+    public ObservableCollection<Cliente> Customers { get; } = [];
     public ObservableCollection<CartItemViewModel> CartItems { get; } = [];
-
-    public ObservableCollection<string> PaymentMethods { get; } = ["Contado", "Crédito"];
-
-    public ObservableCollection<CustomerRecord> Customers => _store.Customers;
-
-    private string _selectedPaymentMethod = "Contado";
-    public string SelectedPaymentMethod
-    {
-        get => _selectedPaymentMethod;
-        set
-        {
-            if (SetProperty(ref _selectedPaymentMethod, value))
-            {
-                OnPropertyChanged(nameof(CreditDetailsVisibility));
-            }
-        }
-    }
-
-    private CustomerRecord? _selectedCustomer;
-    public CustomerRecord? SelectedCustomer
-    {
-        get => _selectedCustomer;
-        set => SetProperty(ref _selectedCustomer, value);
-    }
-
-    public bool IsCashOpen => _store.IsCashOpen;
-    public System.Windows.Visibility CashClosedOverlayVisibility => IsCashOpen
-        ? System.Windows.Visibility.Collapsed
-        : System.Windows.Visibility.Visible;
+    public IReadOnlyList<TipoPago> PaymentMethods { get; } = Enum.GetValues<TipoPago>();
+    public bool IsCashOpen => ActiveCashSession is not null;
     public string CashActionLabel => IsCashOpen ? "Cerrar caja" : "Abrir caja";
-    public string CashStatusText => IsCashOpen
-        ? $"Caja abierta · {_store.ActiveCashSession!.OpeningAmountText} inicial"
-        : "Caja cerrada";
+    public string CashStatusText => ActiveCashSession is null ? "Caja cerrada"
+        : $"Caja abierta · Esperado: {Money(ActiveCashSession.MontoEsperado ?? 0m)}";
+    public decimal TotalAmount => CartItems.Sum(item => item.LineTotal);
+    public string TotalText => Money(TotalAmount);
+    public decimal Change => Math.Max(0m, CashReceived - TotalAmount);
 
-    public System.Windows.Visibility CreditDetailsVisibility => SelectedPaymentMethod == "Crédito"
-        ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
-
-    public string TotalText => FormatMoney(CartItems.Sum(item => item.Quantity * item.UnitPrice));
-
-    public decimal TotalAmount => CartItems.Sum(item => item.Quantity * item.UnitPrice);
-
-    public IRelayCommand<PosProductViewModel?> AddProductCommand { get; }
-
-    public IRelayCommand<CartItemViewModel?> RemoveCartItemCommand { get; }
-
-    public IRelayCommand ClearCartCommand { get; }
-    public bool CanSellOnCredit => _currentRole.PuedeVenderCredito;
-    public bool CanOpenCash => _currentRole.PuedeAbrirCaja;
-
-    public PosViewModel(Rol currentRole)
+    /* Recibe servicios para registrar ventas. */
+    public PosViewModel(IProductoService productoService, IClienteService clienteService,
+        IVentaService ventaService, ICajaService cajaService, IConfiguracionService configuracionService,
+        IAutenticacionService authentication) : base(authentication)
     {
-        _currentRole = currentRole;
-        _currentRole.PropertyChanged += CurrentRole_PropertyChanged;
-        foreach (var product in _store.Products)
-        {
-            Products.Add(new PosProductViewModel(product));
-        }
-        _store.Products.CollectionChanged += OnProductsChanged;
-        _store.PropertyChanged += Store_PropertyChanged;
-
-        AddProductCommand = new RelayCommand<PosProductViewModel?>(AddProduct);
-        RemoveCartItemCommand = new RelayCommand<CartItemViewModel?>(RemoveCartItem);
-        ClearCartCommand = new RelayCommand(ClearCart);
-        SelectedCustomer = Customers[0];
-
+        _productoService = productoService;
+        _clienteService = clienteService;
+        _ventaService = ventaService;
+        _cajaService = cajaService;
+        _configuracionService = configuracionService;
     }
 
-    private void CurrentRole_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(Rol.PuedeVenderCredito) || e.PropertyName == nameof(Rol.PuedeAbrirCaja))
-        {
-            OnPropertyChanged(nameof(CanSellOnCredit));
-            OnPropertyChanged(nameof(CanOpenCash));
-        }
-    }
+    /* Carga productos, clientes y caja. */
+    [RelayCommand]
+    public override Task LoadAsync() => RunAsync(RefreshAsync);
 
-    private void Store_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(OperationalDemoStore.IsCashOpen))
-        {
-            OnPropertyChanged(nameof(IsCashOpen));
-            OnPropertyChanged(nameof(CashClosedOverlayVisibility));
-            OnPropertyChanged(nameof(CashActionLabel));
-            OnPropertyChanged(nameof(CashStatusText));
-        }
-    }
+    /* Busca productos usando filtro actual. */
+    [RelayCommand]
+    public Task SearchAsync() => RunAsync(async () =>
+        ReplaceItems(Products, await _productoService.BuscarAsync(SearchText)));
 
-    private void OnProductsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    /* Agrega producto al detalle pendiente. */
+    [RelayCommand]
+    public void AddProduct(Producto? product)
     {
-        if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems is not null)
+        if (IsBusy) return;
+        product ??= SelectedProduct;
+        if (product is null || Quantity <= 0 || LineTax < 0)
         {
-            foreach (ProductRecord product in e.NewItems)
-            {
-                Products.Add(new PosProductViewModel(product));
-            }
-        }
-    }
-
-    private void AddProduct(PosProductViewModel? product)
-    {
-        if (product is null)
-        {
+            StatusMessage = "Selecciona un producto e indica una cantidad e impuesto válidos.";
             return;
         }
-
-        var cartItem = CartItems.FirstOrDefault(item => item.Product.Id == product.Product.Id);
-        if (cartItem is null)
-        {
-            CartItems.Add(new CartItemViewModel(product.Product, product.Quantity));
-        }
-        else
-        {
-            cartItem.Quantity += product.Quantity;
-        }
-
-        product.Quantity = 1;
-
-        OnPropertyChanged(nameof(TotalText));
-        OnPropertyChanged(nameof(TotalAmount));
+        CartItems.Add(new(product, Quantity, product.PrecioVenta ?? 0m, LineTax));
+        Quantity = 1;
+        LineTax = 0m;
+        RefreshTotals();
     }
 
-    private void RemoveCartItem(CartItemViewModel? cartItem)
+    /* Retira detalle del carrito actual. */
+    [RelayCommand]
+    public void RemoveCartItem(CartItemViewModel? item)
     {
-        if (cartItem is not null && CartItems.Remove(cartItem))
-        {
-            OnPropertyChanged(nameof(TotalText));
-            OnPropertyChanged(nameof(TotalAmount));
-        }
+        if (IsBusy || item is null) return;
+        CartItems.Remove(item);
+        RefreshTotals();
     }
 
-    private void ClearCart()
+    /* Vacía carrito cuando está disponible. */
+    [RelayCommand]
+    public void ClearCart()
+    {
+        if (IsBusy) return;
+        ResetCart();
+    }
+
+    /* Registra venta verificando cobro autorizado. */
+    [RelayCommand]
+    public Task CheckoutAsync() => RunAsync(async () =>
+    {
+        if (!IsManager && !Authentication.EsModoEmpleado)
+            throw new InvalidOperationException("Inicia sesión antes de registrar ventas.");
+        if (CartItems.Count == 0) throw new InvalidOperationException("Agrega productos a la venta.");
+        Credito? credit = null;
+        if (SelectedPaymentMethod == TipoPago.Credito)
+        {
+            if (SelectedCustomer is null || CreditDueDate is null)
+                throw new InvalidOperationException("Selecciona cliente y vencimiento para el crédito.");
+            await AuthorizeAsync(false);
+            credit = new Credito
+            {
+                ClienteID = SelectedCustomer.ClienteID,
+                FechaVencimiento = DateOnly.FromDateTime(CreditDueDate.Value),
+                TasaInteres = InterestRate
+            };
+        }
+        else if (CashReceived < TotalAmount)
+            throw new InvalidOperationException("El efectivo recibido no cubre el total de la venta.");
+
+        var invoice = new FacturaVenta
+        {
+            ClienteID = SelectedCustomer?.ClienteID,
+            Fecha = DateTime.Now,
+            TipoPago = SelectedPaymentMethod
+        };
+        var lines = CartItems.Select(item => new FacturaVentaDetalle
+        {
+            ProductoID = item.Product.ProductoID,
+            Cantidad = item.Quantity,
+            PrecioUnitario = item.UnitPrice,
+            Impuesto = item.Tax
+        }).ToArray();
+        await _ventaService.RegistrarAsync(invoice, lines, credit);
+        ResetCart();
+        await RefreshAsync();
+        StatusMessage = $"Venta registrada: {invoice.FacturaVentaCodigo}";
+    });
+
+    /* Abre caja verificando autorización requerida. */
+    [RelayCommand]
+    public Task OpenCashAsync() => RunAsync(async () =>
+    {
+        var configuration = await _configuracionService.ObtenerAsync();
+        await AuthorizeAsync(configuration?.PermitirEmpleadoAbrirCaja == true);
+        ActiveCashSession = await _cajaService.AbrirAsync(OpeningAmount);
+        OpeningAmount = 0m;
+        StatusMessage = "Caja abierta.";
+    });
+
+    /* Cierra caja registrando efectivo contado. */
+    [RelayCommand]
+    public Task CloseCashAsync() => RunAsync(async () =>
+    {
+        await AuthorizeAsync(true);
+        var session = await _cajaService.ObtenerSesionAbiertaAsync()
+            ?? throw new InvalidOperationException("No hay una caja abierta.");
+        var closed = await _cajaService.CerrarAsync(session.SesionCajaID, ClosingAmount);
+        ActiveCashSession = null;
+        ClosingAmount = 0m;
+        StatusMessage = $"Caja cerrada. Diferencia: {Money(closed.Diferencia ?? 0m)}";
+    });
+
+    /* Comprueba autorización para operación solicitada. */
+    private async Task AuthorizeAsync(bool employeeAllowed)
+    {
+        var code = AuthorizationCode;
+        AuthorizationCode = "";
+        if (IsManager) return;
+        if (!Authentication.EsModoEmpleado)
+            throw new InvalidOperationException("Inicia sesión para realizar la operación.");
+        if (employeeAllowed) return;
+        if (!await Authentication.ValidarCodigoAutorizacionAsync(code))
+            throw new InvalidOperationException("La operación requiere un código de autorización válido.");
+    }
+
+    /* Actualiza catálogos, caja y permisos. */
+    private async Task RefreshAsync()
+    {
+        ReplaceItems(Products, await _productoService.BuscarAsync(SearchText));
+        ReplaceItems(Customers, await _clienteService.ObtenerTodosAsync());
+        ActiveCashSession = await _cajaService.ObtenerSesionAbiertaAsync();
+        var configuration = await _configuracionService.ObtenerAsync();
+        CanOpenCashWithoutAuthorization = IsManager
+            || Authentication.EsModoEmpleado && configuration?.PermitirEmpleadoAbrirCaja == true;
+    }
+
+    /* Reinicia carrito y datos asociados. */
+    private void ResetCart()
     {
         CartItems.Clear();
-        OnPropertyChanged(nameof(TotalText));
+        CashReceived = 0m;
+        SelectedCustomer = null;
+        CreditDueDate = null;
+        InterestRate = 0m;
+        AuthorizationCode = "";
+        RefreshTotals();
+    }
+
+    /* Notifica cambios en importes calculados. */
+    private void RefreshTotals()
+    {
         OnPropertyChanged(nameof(TotalAmount));
-    }
-
-    internal static string FormatMoney(decimal amount) => $"L {amount:0.00}";
-}
-
-public sealed class PosProductViewModel : ObservableObject
-{
-    public ProductRecord Product { get; }
-    public string Name => Product.Name;
-    public decimal Price => Product.SalePrice;
-    public string PriceText => PosViewModel.FormatMoney(Price);
-    public string StockText => Product.StockText;
-
-    private int _quantity = 1;
-    public int Quantity
-    {
-        get => _quantity;
-        set { if (value > 0) SetProperty(ref _quantity, value); }
-    }
-
-    public PosProductViewModel(ProductRecord product)
-    {
-        Product = product;
-    }
-}
-
-public sealed class CartItemViewModel : ObservableObject
-{
-    private int _quantity = 1;
-
-    public string Name { get; }
-
-    public ProductRecord Product { get; }
-
-    public decimal UnitPrice { get; }
-
-    public int Quantity
-    {
-        get => _quantity;
-        set
-        {
-            if (SetProperty(ref _quantity, value))
-            {
-                OnPropertyChanged(nameof(QuantityAndPriceText));
-                OnPropertyChanged(nameof(LineTotalText));
-            }
-        }
-    }
-
-    public string QuantityAndPriceText => $"{Quantity} × {PosViewModel.FormatMoney(UnitPrice)}";
-
-    public string LineTotalText => PosViewModel.FormatMoney(Quantity * UnitPrice);
-
-    public CartItemViewModel(ProductRecord product, int quantity = 1)
-    {
-        Product = product;
-        Name = product.Name;
-        UnitPrice = product.SalePrice;
-        Quantity = quantity;
+        OnPropertyChanged(nameof(TotalText));
+        OnPropertyChanged(nameof(Change));
     }
 }
