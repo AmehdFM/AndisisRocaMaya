@@ -120,51 +120,40 @@
                                   ShadowDepth="12" />
             </Border.Effect>
 
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+            <StackPanel>
+                <Image Source="{StaticResource ReportWordmark}" Width="160" Height="64" Stretch="Uniform"
+                       Margin="0,0,0,16" AutomationProperties.Name="Consul Farma Roca Maya" />
 
-                <Image Grid.Row="0" Source="{StaticResource ReportWordmark}" Width="160" Height="64" Stretch="Uniform" Margin="0,0,0,16" AutomationProperties.Name="Consul Farma Roca Maya" />
+                <StackPanel x:Name="ManagerFields" Visibility="Collapsed" Margin="0,0,0,15">
+                    <TextBlock Text="Usuario" Margin="0,0,0,5" FontSize="12"
+                               Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
+                    <TextBox x:Name="UsernameBox" Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource LoginTextBoxStyle}" AutomationProperties.Name="Usuario"
+                             PreviewKeyDown="UsernameBox_PreviewKeyDown" />
+                </StackPanel>
 
-                <TextBlock Grid.Row="1"
-                           Margin="0,0,0,5"
-                           Text="Usuario"
-                           FontSize="12"
-                           FontWeight="Normal"
+                <TextBlock x:Name="SecretLabel" Text="Código de empleado" Margin="0,0,0,5" FontSize="12"
                            Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                <TextBox Grid.Row="2"
-                         x:Name="UsernameBox" Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
-                         Style="{StaticResource LoginTextBoxStyle}"
-                         AutomationProperties.Name="Usuario" />
+                <PasswordBox x:Name="PasswordInput" Style="{StaticResource LoginPasswordBoxStyle}"
+                             AutomationProperties.Name="{Binding Text, ElementName=SecretLabel}" />
 
-                <TextBlock Grid.Row="3"
-                           Margin="0,15,0,5"
-                           Text="Contraseña"
-                           FontSize="12"
-                           FontWeight="Normal"
-                           Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                <PasswordBox Grid.Row="4"
-                             x:Name="PasswordInput"
-                             Style="{StaticResource LoginPasswordBoxStyle}"
-                             AutomationProperties.Name="Contraseña" />
+                <Button Margin="0,12,0,0" Style="{StaticResource LoginButtonStyle}" Content="Iniciar sesión"
+                        IsDefault="True" IsEnabled="{Binding IsDatabaseReady}" Click="SignIn_Click" />
 
-                <Button Grid.Row="5"
-                        Margin="0,12,0,0"
-                        Style="{StaticResource LoginButtonStyle}"
-                        Content="Iniciar sesión" IsDefault="True" IsEnabled="{Binding IsDatabaseReady}"
-                        Click="SignIn_Click" />
-                <StackPanel Grid.Row="6" Margin="0,8,0,0">
-                    <Button Style="{StaticResource LoginButtonStyle}" Content="Entrar como empleado"
-                            IsEnabled="{Binding IsDatabaseReady}" Click="EmployeeSignIn_Click" />
-                    <TextBlock Text="Para empleado, escribe su código en el campo de contraseña." TextWrapping="Wrap"
-                               FontSize="10" Margin="0,8,0,0" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                <TextBlock HorizontalAlignment="Center" Margin="0,12,0,0">
+                    <Hyperlink Click="SwitchMode_Click" Foreground="{StaticResource RocaMayaBlueSecondaryBrush}">
+                        <Run x:Name="SwitchModeLabel" Text="Entrar como gerente" />
+                    </Hyperlink>
+                </TextBlock>
+                <TextBlock HorizontalAlignment="Center" Margin="0,8,0,0">
+                    <Hyperlink Click="ShowAccessHelp_Click" Foreground="{StaticResource RocaMayaBlueSecondaryBrush}">
+                        <Run x:Name="AccessHelpLabel" Text="¿Olvidaste tu código?" />
+                    </Hyperlink>
+                </TextBlock>
+                <TextBlock x:Name="AccessHelp" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+
+                <StackPanel>
                     <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Margin="0,8,0,0"
                                Foreground="{StaticResource RocaMayaDangerBrush}" />
                     <Button Content="Reintentar preparación" Click="InitializeDatabase_Click" Margin="0,8,0,0">
@@ -176,7 +165,7 @@
                         </Style></Button.Style>
                     </Button>
                 </StackPanel>
-            </Grid>
+            </StackPanel>
         </Border>
     </Grid>
 </Window>
