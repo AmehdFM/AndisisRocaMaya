@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media;
 using SistemaRocaMaya.Factories;
 using SistemaRocaMaya.Services;
 using SistemaRocaMaya.ViewModels;
@@ -80,7 +79,7 @@ public partial class MainWindow : Window
             if (!AutenticacionService.ContainsOnlyEmployeeCodeDigits(code)) return;
             if (code.Length == 0)
             {
-                ShowEmployeeCodeError("Ingresa tu código de empleado.");
+                PasswordFeedback.ErrorMessage = "Ingresa tu código de empleado.";
                 PasswordInput.Focus();
                 return;
             }
@@ -89,7 +88,7 @@ public partial class MainWindow : Window
             PasswordInput.Clear();
             await _viewModel.SignInEmployeeAsync();
             if (!_viewModel.IsAuthenticated && string.IsNullOrEmpty(_viewModel.StatusMessage))
-                ShowEmployeeCodeError("El código de empleado no es válido.");
+                PasswordFeedback.ErrorMessage = "El código de empleado no es válido.";
         }
 
         if (_viewModel.IsAuthenticated) OpenShell();
@@ -102,7 +101,7 @@ public partial class MainWindow : Window
 
         _managerMode = !_managerMode;
         PasswordInput.Clear();
-        ShowEmployeeCodeError("");
+        PasswordFeedback.ErrorMessage = "";
         AccessHelp.Visibility = Visibility.Collapsed;
         if (_viewModel.IsDatabaseReady) _viewModel.StatusMessage = "";
         ManagerFields.Visibility = _managerMode ? Visibility.Visible : Visibility.Collapsed;
@@ -128,17 +127,7 @@ public partial class MainWindow : Window
         if (_managerMode) return;
 
         var hasInvalidCharacter = !AutenticacionService.ContainsOnlyEmployeeCodeDigits(PasswordInput.Password);
-        ShowEmployeeCodeError(hasInvalidCharacter ? "Ingresa solo números." : "");
-    }
-
-    private void ShowEmployeeCodeError(string message)
-    {
-        EmployeeCodeError.Text = message;
-        EmployeeCodeError.Visibility = message.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
-        if (message.Length == 0)
-            PasswordInput.ClearValue(BorderBrushProperty);
-        else
-            PasswordInput.BorderBrush = (Brush)FindResource("RocaMayaDangerBrush");
+        PasswordFeedback.ErrorMessage = hasInvalidCharacter ? "Ingresa solo números." : "";
     }
 
     private void ShowAccessHelp_Click(object sender, RoutedEventArgs e)

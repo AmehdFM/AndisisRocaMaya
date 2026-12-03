@@ -133,11 +133,11 @@
 
                 <TextBlock x:Name="SecretLabel" Text="Código de empleado" Margin="0,0,0,5" FontSize="12"
                            Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                <PasswordBox x:Name="PasswordInput" Style="{StaticResource LoginPasswordBoxStyle}"
-                             AutomationProperties.Name="{Binding Text, ElementName=SecretLabel}"
-                             PasswordChanged="PasswordInput_PasswordChanged" />
-                <TextBlock x:Name="EmployeeCodeError" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,5,0,0"
-                           Foreground="{StaticResource RocaMayaDangerBrush}" AutomationProperties.LiveSetting="Polite" />
+                <local:FieldFeedback x:Name="PasswordFeedback">
+                    <PasswordBox x:Name="PasswordInput" Style="{StaticResource LoginPasswordBoxStyle}"
+                                 AutomationProperties.Name="{Binding Text, ElementName=SecretLabel}"
+                                 PasswordChanged="PasswordInput_PasswordChanged" />
+                </local:FieldFeedback>
 
                 <Button Margin="0,12,0,0" Style="{StaticResource LoginButtonStyle}" Content="Iniciar sesión"
                         IsDefault="True" IsEnabled="{Binding IsDatabaseReady}" Click="SignIn_Click" />
