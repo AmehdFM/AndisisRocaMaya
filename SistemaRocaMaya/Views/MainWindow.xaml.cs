@@ -144,14 +144,15 @@ public partial class MainWindow : Window
     private void ManagerPassword_Changed(object sender, RoutedEventArgs e)
     {
         if (!_managerMode || DataContext is not LoginViewModel model) return;
-        var password = ManagerPassword;
-        model.PasswordError = password.Length == 0 ? null : ManagerCredentials.PasswordError(password);
+        model.PasswordError = null;
     }
 
     private void TogglePasswordVisibility_Click(object sender, RoutedEventArgs e)
     {
         if (_viewModel.IsBusy) return;
+        var error = _viewModel.PasswordError;
         SetPasswordVisibility(!_passwordVisible);
+        _viewModel.PasswordError = error;
         FocusManagerPassword();
     }
 

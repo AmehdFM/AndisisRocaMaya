@@ -56,7 +56,7 @@ public partial class LoginViewModel : ViewModelBase
         try
         {
             UsernameError = null;
-            PasswordError = null;
+            PasswordError = Password.Length == 0 ? "Contraseña incorrecta." : null;
             if (Username.Length == 0 || !ManagerCredentials.HasValidUsernameCharacters(Username))
             {
                 UsernameError = Username.Length == 0 ? "Ingresa tu usuario."
@@ -69,7 +69,7 @@ public partial class LoginViewModel : ViewModelBase
             if (result == ResultadoAccesoGerencia.UsuarioNoExiste)
                 UsernameError = "El usuario no existe.";
             if (result == ResultadoAccesoGerencia.ContraseñaIncorrecta)
-                PasswordError = ManagerCredentials.PasswordError(Password) ?? "La contraseña es incorrecta.";
+                PasswordError = "Contraseña incorrecta.";
         }
         finally
         {
