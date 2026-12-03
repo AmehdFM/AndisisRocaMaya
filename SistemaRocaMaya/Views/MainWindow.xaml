@@ -58,13 +58,13 @@
             <Setter Property="CaretBrush" Value="{StaticResource RocaMayaBlackPrimaryBrush}" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="BorderBrush" Value="{StaticResource RocaMayaBluePrimaryBrush}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="PasswordBox">
                         <Border x:Name="FieldBorder"
                                 Background="{StaticResource RocaMayaCreamBrush}"
-                                BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="4">
                             <ScrollViewer x:Name="PART_ContentHost"
@@ -73,7 +73,6 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                <Setter TargetName="FieldBorder" Property="BorderBrush" Value="{StaticResource RocaMayaBluePrimaryBrush}" />
                                 <Setter TargetName="FieldBorder" Property="BorderThickness" Value="2" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
@@ -135,7 +134,10 @@
                 <TextBlock x:Name="SecretLabel" Text="Código de empleado" Margin="0,0,0,5" FontSize="12"
                            Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
                 <PasswordBox x:Name="PasswordInput" Style="{StaticResource LoginPasswordBoxStyle}"
-                             AutomationProperties.Name="{Binding Text, ElementName=SecretLabel}" />
+                             AutomationProperties.Name="{Binding Text, ElementName=SecretLabel}"
+                             PasswordChanged="PasswordInput_PasswordChanged" />
+                <TextBlock x:Name="EmployeeCodeError" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,5,0,0"
+                           Foreground="{StaticResource RocaMayaDangerBrush}" AutomationProperties.LiveSetting="Polite" />
 
                 <Button Margin="0,12,0,0" Style="{StaticResource LoginButtonStyle}" Content="Iniciar sesión"
                         IsDefault="True" IsEnabled="{Binding IsDatabaseReady}" Click="SignIn_Click" />
@@ -145,9 +147,9 @@
                         <Run x:Name="SwitchModeLabel" Text="Entrar como gerente" />
                     </Hyperlink>
                 </TextBlock>
-                <TextBlock HorizontalAlignment="Center" Margin="0,8,0,0">
+                <TextBlock x:Name="ManagerHelpLink" Visibility="Collapsed" HorizontalAlignment="Center" Margin="0,8,0,0">
                     <Hyperlink Click="ShowAccessHelp_Click" Foreground="{StaticResource RocaMayaBlueSecondaryBrush}">
-                        <Run x:Name="AccessHelpLabel" Text="¿Olvidaste tu código?" />
+                        <Run Text="¿Olvidaste tu contraseña?" />
                     </Hyperlink>
                 </TextBlock>
                 <TextBlock x:Name="AccessHelp" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,8,0,0"

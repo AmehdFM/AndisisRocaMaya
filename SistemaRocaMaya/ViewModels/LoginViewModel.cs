@@ -66,7 +66,6 @@ public partial class LoginViewModel : ViewModelBase
         try
         {
             IsAuthenticated = await Authentication.IniciarSesionEmpleadoAsync(EmployeeCode);
-            if (!IsAuthenticated) StatusMessage = "El código de empleado no es válido.";
         }
         finally
         {

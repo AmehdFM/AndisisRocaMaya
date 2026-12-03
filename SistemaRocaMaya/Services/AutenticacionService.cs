@@ -50,10 +50,17 @@ public class AutenticacionService : IAutenticacionService
     public async Task<bool> IniciarSesionEmpleadoAsync(string codigo)
     {
         CerrarSesion();
+        if (codigo.Length is 0 or > MaxEmployeeCodeLength || !ContainsOnlyEmployeeCodeDigits(codigo)) return false;
+
         var configuracion = await _context.Configuracion.AsNoTracking().SingleOrDefaultAsync();
         EsModoEmpleado = SeguridadContrasena.Verificar(codigo, configuracion?.CodigoAccesoEmpleadoHash);
         return EsModoEmpleado;
     }
+
+    internal const int MaxEmployeeCodeLength = 4;
+
+    internal static bool ContainsOnlyEmployeeCodeDigits(string code) =>
+        code.All(character => character is >= '0' and <= '9');
 
     /* Limpia usuario y modalidad empleada. */
     public void CerrarSesion()

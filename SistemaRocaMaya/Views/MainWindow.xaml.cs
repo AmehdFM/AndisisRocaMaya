@@ -1,7 +1,9 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 using SistemaRocaMaya.Factories;
+using SistemaRocaMaya.Services;
 using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
@@ -33,6 +35,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        PasswordInput.MaxLength = AutenticacionService.MaxEmployeeCodeLength;
         _viewModel = _factory.CreateLoginViewModel();
         DataContext = _viewModel;
         Loaded += (_, _) => PasswordInput.Focus();
@@ -73,9 +76,20 @@ public partial class MainWindow : Window
         }
         else
         {
-            _viewModel.EmployeeCode = PasswordInput.Password;
+            var code = PasswordInput.Password;
+            if (!AutenticacionService.ContainsOnlyEmployeeCodeDigits(code)) return;
+            if (code.Length == 0)
+            {
+                ShowEmployeeCodeError("Ingresa tu código de empleado.");
+                PasswordInput.Focus();
+                return;
+            }
+
+            _viewModel.EmployeeCode = code;
             PasswordInput.Clear();
             await _viewModel.SignInEmployeeAsync();
+            if (!_viewModel.IsAuthenticated && string.IsNullOrEmpty(_viewModel.StatusMessage))
+                ShowEmployeeCodeError("El código de empleado no es válido.");
         }
 
         if (_viewModel.IsAuthenticated) OpenShell();
@@ -88,12 +102,14 @@ public partial class MainWindow : Window
 
         _managerMode = !_managerMode;
         PasswordInput.Clear();
+        ShowEmployeeCodeError("");
         AccessHelp.Visibility = Visibility.Collapsed;
         if (_viewModel.IsDatabaseReady) _viewModel.StatusMessage = "";
         ManagerFields.Visibility = _managerMode ? Visibility.Visible : Visibility.Collapsed;
         SecretLabel.Text = _managerMode ? "Contraseña" : "Código de empleado";
         SwitchModeLabel.Text = _managerMode ? "Entrar como empleado" : "Entrar como gerente";
-        AccessHelpLabel.Text = _managerMode ? "¿Olvidaste tu contraseña?" : "¿Olvidaste tu código?";
+        ManagerHelpLink.Visibility = _managerMode ? Visibility.Visible : Visibility.Collapsed;
+        PasswordInput.MaxLength = _managerMode ? 0 : AutenticacionService.MaxEmployeeCodeLength;
 
         if (_managerMode) UsernameBox.Focus();
         else PasswordInput.Focus();
@@ -107,11 +123,27 @@ public partial class MainWindow : Window
         PasswordInput.Focus();
     }
 
+    private void PasswordInput_PasswordChanged(object sender, RoutedEventArgs e)
+    {
+        if (_managerMode) return;
+
+        var hasInvalidCharacter = !AutenticacionService.ContainsOnlyEmployeeCodeDigits(PasswordInput.Password);
+        ShowEmployeeCodeError(hasInvalidCharacter ? "Ingresa solo números." : "");
+    }
+
+    private void ShowEmployeeCodeError(string message)
+    {
+        EmployeeCodeError.Text = message;
+        EmployeeCodeError.Visibility = message.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (message.Length == 0)
+            PasswordInput.ClearValue(BorderBrushProperty);
+        else
+            PasswordInput.BorderBrush = (Brush)FindResource("RocaMayaDangerBrush");
+    }
+
     private void ShowAccessHelp_Click(object sender, RoutedEventArgs e)
     {
-        AccessHelp.Text = _managerMode
-            ? "Solicita ayuda a la persona administradora del sistema para recuperar el acceso."
-            : "Solicita el código de acceso a Gerencia.";
+        AccessHelp.Text = "Solicita ayuda a la persona administradora del sistema para recuperar el acceso.";
         AccessHelp.Visibility = Visibility.Visible;
     }
 

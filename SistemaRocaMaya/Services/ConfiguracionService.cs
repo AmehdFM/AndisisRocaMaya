@@ -62,6 +62,9 @@ public class ConfiguracionService : IConfiguracionService
     /* Actualiza código seguro para empleados. */
     public async Task CambiarCodigoAccesoEmpleadoAsync(string codigo)
     {
+        if (codigo.Length is 0 or > AutenticacionService.MaxEmployeeCodeLength ||
+            !AutenticacionService.ContainsOnlyEmployeeCodeDigits(codigo))
+            throw new ArgumentException("El código de empleado debe tener entre 1 y 4 dígitos.");
         var hash = SeguridadContrasena.CrearHash(codigo);
         var configuracion = await _context.Configuracion.SingleOrDefaultAsync()
             ?? throw new InvalidOperationException("Primero registra la configuración de la empresa.");
