@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cambios de pantallas de Roca Maya</title>
+<style>
+body { margin: 0; background: #f3f8fb; color: #172b3a; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 900px; margin: auto; padding: 24px 16px; }
+section { padding: 18px; background: white; border: 1px solid #c8dce8; border-radius: 8px; }
+.table { overflow: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 9px; text-align: left; border-bottom: 1px solid #d8e5ed; }
+th { background: #eaf5fb; }
+a { color: #16577a; }
+</style>
+</head>
+<body>
+<main>
+<h1>Cambios de pantallas de Roca Maya</h1>
+<section id="login-gerencia">
+<h2>Pantalla de inicio de sesión · Gerencia</h2>
+<p>Se abre desde el enlace <strong>Entrar como gerente</strong>. La pantalla tiene los campos <strong>Usuario</strong> y <strong>Contraseña</strong> y el botón <strong>Iniciar sesión</strong>.</p>
+<h3>Campos y validaciones</h3>
+<div class="table">
+<table>
+<thead><tr><th scope="col">Campo</th><th scope="col">Control</th><th scope="col">Validación aplicada</th><th scope="col">Retroalimentación</th></tr></thead>
+<tbody>
+<tr><td>Usuario</td><td>Cuadro de texto</td><td>Obligatorio. Admite letras, números, guion, guion bajo y punto. La búsqueda del usuario distingue mayúsculas y minúsculas.</td><td>Si se escribe un carácter no permitido, muestra «El usuario solo admite letras, números, guion, guion bajo y punto.» Al enviar el formulario puede mostrar «Ingrese un usuario» o «El usuario no existe.»</td></tr>
+<tr><td>Contraseña</td><td>Campo oculto por defecto, con botón para mostrar u ocultar</td><td>Si el usuario es válido, se comprueba si el campo está vacío y si la contraseña coincide con la registrada.</td><td>«Ingrese contraseña» si está vacía o «La contraseña es incorrecta» si no coincide.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Retroalimentación al iniciar sesión</h3>
+<p>Al pulsar <strong>Iniciar sesión</strong>, el sistema valida primero el formato del usuario y verifica si existe con la misma combinación de mayúsculas y minúsculas. Solo un usuario válido habilita la evaluación de la contraseña. El mensaje aparece en rojo debajo del campo correspondiente, junto a su borde rojo.</p>
+<div class="table">
+<table>
+<thead><tr><th scope="col">Caso</th><th scope="col">Mensaje en Usuario</th><th scope="col">Mensaje en Contraseña</th></tr></thead>
+<tbody>
+<tr><td>Usuario y contraseña vacíos</td><td>Ingrese un usuario</td><td>—</td></tr>
+<tr><td>Usuario inexistente y contraseña vacía</td><td>El usuario no existe.</td><td>—</td></tr>
+<tr><td>Usuario válido y contraseña vacía</td><td>—</td><td>Ingrese contraseña</td></tr>
+<tr><td>Usuario válido y contraseña incorrecta</td><td>—</td><td>La contraseña es incorrecta</td></tr>
+<tr><td>Usuario y contraseña correctos</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<p>Si ambas credenciales son correctas, se establece la sesión y se abre la ventana principal. Un guion indica que el campo queda sin mensaje.</p>
+<p><a href="../SistemaRocaMaya/ViewModels/LoginViewModel.cs">Validación y mensajes</a> · <a href="../SistemaRocaMaya/Services/AutenticacionService.cs">Servicio de autenticación</a> · <a href="../SistemaRocaMaya/Views/MainWindow.xaml">Formulario</a></p>
+</section>
+</main>
+</body>
+</html>

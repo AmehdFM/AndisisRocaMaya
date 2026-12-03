@@ -56,10 +56,10 @@ public partial class LoginViewModel : ViewModelBase
         try
         {
             UsernameError = null;
-            PasswordError = Password.Length == 0 ? "Contraseña incorrecta." : null;
+            PasswordError = null;
             if (Username.Length == 0 || !ManagerCredentials.HasValidUsernameCharacters(Username))
             {
-                UsernameError = Username.Length == 0 ? "Ingresa tu usuario."
+                UsernameError = Username.Length == 0 ? "Ingrese un usuario"
                     : "El usuario solo admite letras, números, guion, guion bajo y punto.";
                 return;
             }
@@ -68,8 +68,8 @@ public partial class LoginViewModel : ViewModelBase
             IsAuthenticated = result == ResultadoAccesoGerencia.Autenticado;
             if (result == ResultadoAccesoGerencia.UsuarioNoExiste)
                 UsernameError = "El usuario no existe.";
-            if (result == ResultadoAccesoGerencia.ContraseñaIncorrecta)
-                PasswordError = "Contraseña incorrecta.";
+            else if (result == ResultadoAccesoGerencia.ContraseñaIncorrecta)
+                PasswordError = Password.Length == 0 ? "Ingrese contraseña" : "La contraseña es incorrecta";
         }
         finally
         {
