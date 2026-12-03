@@ -1,3 +1,4 @@
+using SistemaRocaMaya.Services;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -118,15 +119,24 @@ public partial class InventoryViewModel : ViewModelBase
         };
     }
 
-    /* Guarda producto mediante servicio correspondiente. */
-    [RelayCommand]
-    public Task SaveAsync() => RunAsync(async () =>
+    internal ProductFieldException? ProductError { get; private set; }
+
+    public Task SaveAsync(string costText, string priceText) => RunAsync(async () =>
     {
         RequireManager();
-        if (EditedProduct.ProductoID == 0)
-            await _productoService.CrearAsync(EditedProduct);
-        else
-            await _productoService.ActualizarAsync(EditedProduct);
+        ProductError = null;
+        try
+        {
+            if (EditedProduct.ProductoID == 0)
+                await _productoService.CrearAsync(EditedProduct, costText, priceText);
+            else
+                await _productoService.ActualizarAsync(EditedProduct);
+        }
+        catch (ProductFieldException exception)
+        {
+            ProductError = exception;
+            return;
+        }
         EditedProduct = ModelFactory.CrearProducto();
         await RefreshAsync();
         StatusMessage = "Producto guardado.";

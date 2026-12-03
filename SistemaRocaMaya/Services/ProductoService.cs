@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using SistemaRocaMaya.Data;
 using SistemaRocaMaya.Models;
@@ -14,7 +16,7 @@ Métodos:
 - ObtenerTodosAsync(): Lista productos ordenados por nombre.
 - ObtenerPorIdAsync(int productoId): Consulta productos mediante identificador único.
 - BuscarAsync(string texto): Busca productos por texto coincidente.
-- CrearAsync(Producto producto): Registra productos nuevos previamente validados.
+- CrearAsync: Registra productos nuevos con su costo inicial.
 - ActualizarAsync(Producto producto): Actualiza datos registrados de productos.
 - CambiarPrecioVentaAsync(int productoId, decimal precio): Actualiza precio comercial previamente validado.
 - ValidarAsync(Producto producto): Valida datos obligatorios de productos.
@@ -47,21 +49,49 @@ public class ProductoService : IProductoService
             .OrderBy(e => e.Nombre).ToListAsync();
     }
 
-    /* Registra productos nuevos previamente validados. */
-    public async Task<Producto> CrearAsync(Producto producto)
+    /* Registra un producto y su costo inicial. */
+    public Task<Producto> CrearAsync(Producto producto, string costoTexto, string precioTexto) =>
+        OperacionDatos.EjecutarAsync(_context, async () =>
+        {
+            if (producto.ProductoID != 0) throw new ArgumentException("El registro ya tiene un identificador.");
+            var nombre = producto.Nombre?.Trim();
+            if (string.IsNullOrEmpty(nombre))
+                throw new ProductFieldException(nameof(Producto.Nombre), "Ingrese el producto");
+
+            var nombres = await _context.Producto.Select(item => item.Nombre).ToListAsync();
+            if (nombres.Any(item => string.Equals(item?.Trim(), nombre, StringComparison.OrdinalIgnoreCase)))
+                throw new ProductFieldException(nameof(Producto.Nombre), "Este nombre ya está registrado");
+
+            var codigo = $"PROD-{Guid.NewGuid():N}";
+            if (await _context.Producto.AnyAsync(item => item.ProductoCodigo == codigo))
+                throw new ProductFieldException(nameof(Producto.ProductoCodigo), "Este código ya existe");
+
+            if (string.IsNullOrWhiteSpace(costoTexto))
+                throw new ProductFieldException(nameof(Producto.Costo), "Ingrese costo de ventas");
+            if (!TryParseAmount(costoTexto, out var costo))
+                throw new ProductFieldException(nameof(Producto.Costo), "ingresar costo valido ejm. 30.00");
+
+            if (string.IsNullOrWhiteSpace(precioTexto))
+                throw new ProductFieldException(nameof(Producto.PrecioVenta), "Ingrese precio de venta");
+            if (!TryParseAmount(precioTexto, out var precio) || precio <= 0)
+                throw new ProductFieldException(nameof(Producto.PrecioVenta), "ingresar precio valido ejm 50.00");
+            if (costo > precio)
+                throw new ProductFieldException(nameof(Producto.PrecioVenta), "El precio debería ser mayor al costo");
+
+            producto.Nombre = nombre;
+            producto.ProductoCodigo = codigo;
+            producto.Costo = costo;
+            producto.PrecioVenta = precio;
+            producto.Cantidad = 0;
+            _context.Producto.Add(producto);
+            return producto;
+        });
+
+    private static bool TryParseAmount(string text, out decimal amount)
     {
-        if (producto.ProductoID != 0) throw new ArgumentException("El registro ya tiene un identificador.");
-        producto.Nombre = producto.Nombre?.Trim();
-        producto.ProductoCodigo = string.IsNullOrWhiteSpace(producto.ProductoCodigo)
-            ? $"PROD-{Guid.NewGuid():N}" : producto.ProductoCodigo.Trim();
-        await ValidarAsync(producto);
-        if (producto.Cantidad.GetValueOrDefault() != 0 || producto.Costo.GetValueOrDefault() != 0)
-            throw new ArgumentException("Registra las existencias y costos mediante una compra.");
-        producto.Cantidad = 0;
-        producto.Costo = 0m;
-        _context.Producto.Add(producto);
-        await _context.SaveChangesAsync();
-        return producto;
+        amount = 0m;
+        return Regex.IsMatch(text, @"^[0-9]+\.[0-9]{2}\z") &&
+            decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out amount);
     }
 
     /* Actualiza datos registrados de productos. */

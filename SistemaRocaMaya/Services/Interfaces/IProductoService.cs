@@ -10,7 +10,7 @@ Métodos:
 - ObtenerTodosAsync(): Lista productos ordenados por nombre.
 - ObtenerPorIdAsync(int productoId): Consulta productos mediante identificador único.
 - BuscarAsync(string texto): Busca productos por texto coincidente.
-- CrearAsync(Producto producto): Registra productos nuevos previamente validados.
+- CrearAsync(Producto producto, string costoTexto, string precioTexto): Registra productos nuevos previamente validados.
 - ActualizarAsync(Producto producto): Actualiza datos registrados de productos.
 - CambiarPrecioVentaAsync(int productoId, decimal precio): Actualiza precio comercial previamente validado.
 */
@@ -23,7 +23,7 @@ public interface IProductoService
     /* Busca productos por texto coincidente. */
     Task<IReadOnlyList<Producto>> BuscarAsync(string texto);
     /* Registra productos nuevos previamente validados. */
-    Task<Producto> CrearAsync(Producto producto);
+    Task<Producto> CrearAsync(Producto producto, string costoTexto, string precioTexto);
     /* Actualiza datos registrados de productos. */
     Task<Producto> ActualizarAsync(Producto producto);
     /* Actualiza precio comercial previamente validado. */

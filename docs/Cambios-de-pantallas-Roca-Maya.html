@@ -48,6 +48,23 @@ a { color: #16577a; }
 <p>Si ambas credenciales son correctas, se establece la sesión y se abre la ventana principal. Un guion indica que el campo queda sin mensaje.</p>
 <p><a href="../SistemaRocaMaya/ViewModels/LoginViewModel.cs">Validación y mensajes</a> · <a href="../SistemaRocaMaya/Services/AutenticacionService.cs">Servicio de autenticación</a> · <a href="../SistemaRocaMaya/Views/MainWindow.xaml">Formulario</a></p>
 </section>
+<section id="crear-producto">
+<h2>Inventario · Crear producto</h2>
+<p>Al pulsar <strong>Guardar producto</strong>, el formulario valida de arriba abajo y se detiene en el primer error. El campo correspondiente muestra un borde rojo y su mensaje debajo.</p>
+<div class="table">
+<table>
+<thead><tr><th scope="col">Campo</th><th scope="col">Control y validación</th><th scope="col">Retroalimentación</th></tr></thead>
+<tbody>
+<tr><td>Nombre</td><td>Texto obligatorio. Se compara con los nombres registrados sin distinguir mayúsculas y minúsculas.</td><td>«Ingrese el producto» si falta o «Este nombre ya está registrado» si existe.</td></tr>
+<tr><td>Código</td><td>Solo lectura al crear. Se asigna al guardar mediante el generador actual. La convención de folios queda pendiente.</td><td>«Este código ya existe» si coincide con uno registrado.</td></tr>
+<tr><td>Costo de venta</td><td>Texto obligatorio. Debe llevar dígitos, punto y exactamente dos decimales.</td><td>«Ingrese costo de ventas» si falta o «ingresar costo valido ejm. 30.00» si el formato es inválido.</td></tr>
+<tr><td>Precio de venta</td><td>Texto obligatorio. Usa el mismo formato, debe ser positivo y debe ser igual o mayor al costo.</td><td>«Ingrese precio de venta» si falta, «ingresar precio valido ejm 50.00» si el formato o el importe son inválidos, o «El precio debería ser mayor al costo» si el costo supera el precio.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Al guardar, el producto se crea con existencias en cero y el importe ingresado se guarda como costo inicial. Las entradas de mercadería se registran desde Compras y actualizan el costo del producto.</p>
+<p><a href="../SistemaRocaMaya/Views/ProductEditWindow.xaml">Formulario</a> · <a href="../SistemaRocaMaya/Services/ProductoService.cs">Validación y guardado</a></p>
+</section>
 </main>
 </body>
 </html>

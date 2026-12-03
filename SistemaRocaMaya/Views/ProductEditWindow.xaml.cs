@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using SistemaRocaMaya.Models;
 using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
@@ -24,14 +25,39 @@ public partial class ProductEditWindow : Window
         InitializeComponent();
         _viewModel = viewModel;
         DataContext = viewModel;
+        var isNew = viewModel.EditedProduct.ProductoID == 0;
+        ProductCodeInput.IsReadOnly = isNew;
+        if (isNew) ProductCodeInput.Text = "Se asigna al guardar";
+        CostFields.Visibility = isNew ? Visibility.Visible : Visibility.Collapsed;
+        PriceFeedback.Visibility = CostFields.Visibility;
+        EditPriceInput.Visibility = isNew ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /* Valida formulario y guarda cambios. */
     private async void Create_Click(object sender, RoutedEventArgs e)
     {
         if (_viewModel.IsBusy || !FormRoot.BindingGroup.CommitEdit()) return;
-        await _viewModel.SaveAsync();
-        if (_viewModel.LastOperationSucceeded) DialogResult = true;
+        NameFeedback.ErrorMessage = null;
+        CodeFeedback.ErrorMessage = null;
+        CostFeedback.ErrorMessage = null;
+        PriceFeedback.ErrorMessage = null;
+
+        await _viewModel.SaveAsync(CostInput.Text, PriceInput.Text);
+        if (_viewModel.ProductError is { } error)
+        {
+            var feedback = error.Field switch
+            {
+                nameof(Producto.Nombre) => NameFeedback,
+                nameof(Producto.ProductoCodigo) => CodeFeedback,
+                nameof(Producto.Costo) => CostFeedback,
+                _ => PriceFeedback
+            };
+            feedback.ErrorMessage = error.Message;
+        }
+        else if (_viewModel.LastOperationSucceeded)
+        {
+            DialogResult = true;
+        }
     }
 
     /* Cancela diálogo según disponibilidad operativa. */
