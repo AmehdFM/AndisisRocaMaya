@@ -34,10 +34,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        PasswordInput.MaxLength = AutenticacionService.MaxEmployeeCodeLength;
+        EmployeeCodeInput.MaxLength = AutenticacionService.MaxEmployeeCodeLength;
+        DataObject.AddPastingHandler(EmployeeCodeInput, EmployeeCodeInput_Pasting);
         _viewModel = _factory.CreateLoginViewModel();
         DataContext = _viewModel;
-        Loaded += (_, _) => PasswordInput.Focus();
+        Loaded += (_, _) => EmployeeCodeInput.Focus();
         Loaded += InitializeDatabase_Click;
     }
 
@@ -75,24 +76,24 @@ public partial class MainWindow : Window
         }
         else
         {
-            var code = PasswordInput.Password;
-            if (!AutenticacionService.ContainsOnlyEmployeeCodeDigits(code)) return;
+            var code = EmployeeCodeInput.Text;
             if (code.Length == 0)
             {
-                PasswordFeedback.ErrorMessage = "Ingresa tu código de empleado.";
-                PasswordInput.Focus();
+                EmployeeCodeFeedback.ErrorMessage = "Ingresa tu código de empleado.";
+                EmployeeCodeInput.Focus();
                 return;
             }
 
             _viewModel.EmployeeCode = code;
-            PasswordInput.Clear();
+            EmployeeCodeInput.Clear();
             await _viewModel.SignInEmployeeAsync();
             if (!_viewModel.IsAuthenticated && string.IsNullOrEmpty(_viewModel.StatusMessage))
-                PasswordFeedback.ErrorMessage = "El código de empleado no es válido.";
+                EmployeeCodeFeedback.ErrorMessage = "El código de empleado no es válido.";
         }
 
         if (_viewModel.IsAuthenticated) OpenShell();
-        else PasswordInput.Focus();
+        else if (_managerMode) PasswordInput.Focus();
+        else EmployeeCodeInput.Focus();
     }
 
     private void SwitchMode_Click(object sender, RoutedEventArgs e)
@@ -101,17 +102,19 @@ public partial class MainWindow : Window
 
         _managerMode = !_managerMode;
         PasswordInput.Clear();
-        PasswordFeedback.ErrorMessage = "";
+        EmployeeCodeInput.Clear();
+        EmployeeCodeFeedback.ErrorMessage = "";
         AccessHelp.Visibility = Visibility.Collapsed;
         if (_viewModel.IsDatabaseReady) _viewModel.StatusMessage = "";
         ManagerFields.Visibility = _managerMode ? Visibility.Visible : Visibility.Collapsed;
         SecretLabel.Text = _managerMode ? "Contraseña" : "Código de empleado";
         SwitchModeLabel.Text = _managerMode ? "Entrar como empleado" : "Entrar como gerente";
         ManagerHelpLink.Visibility = _managerMode ? Visibility.Visible : Visibility.Collapsed;
-        PasswordInput.MaxLength = _managerMode ? 0 : AutenticacionService.MaxEmployeeCodeLength;
+        PasswordInput.Visibility = ManagerFields.Visibility;
+        EmployeeCodeFeedback.Visibility = _managerMode ? Visibility.Collapsed : Visibility.Visible;
 
         if (_managerMode) UsernameBox.Focus();
-        else PasswordInput.Focus();
+        else EmployeeCodeInput.Focus();
     }
 
     private void UsernameBox_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -122,12 +125,26 @@ public partial class MainWindow : Window
         PasswordInput.Focus();
     }
 
-    private void PasswordInput_PasswordChanged(object sender, RoutedEventArgs e)
+    private void EmployeeCodeInput_PreviewTextInput(object sender, TextCompositionEventArgs e)
     {
-        if (_managerMode) return;
+        if (AutenticacionService.ContainsOnlyEmployeeCodeDigits(e.Text)) return;
 
-        var hasInvalidCharacter = !AutenticacionService.ContainsOnlyEmployeeCodeDigits(PasswordInput.Password);
-        PasswordFeedback.ErrorMessage = hasInvalidCharacter ? "Ingresa solo números." : "";
+        e.Handled = true;
+        EmployeeCodeFeedback.ErrorMessage = "El código solo admite números.";
+    }
+
+    private void EmployeeCodeInput_Pasting(object sender, DataObjectPastingEventArgs e)
+    {
+        if (e.DataObject.GetData(DataFormats.UnicodeText) is string text &&
+            AutenticacionService.ContainsOnlyEmployeeCodeDigits(text)) return;
+
+        e.CancelCommand();
+        EmployeeCodeFeedback.ErrorMessage = "El código solo admite números.";
+    }
+
+    private void EmployeeCodeInput_TextChanged(object sender, RoutedEventArgs e)
+    {
+        EmployeeCodeFeedback.ErrorMessage = "";
     }
 
     private void ShowAccessHelp_Click(object sender, RoutedEventArgs e)
