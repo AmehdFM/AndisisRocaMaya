@@ -115,13 +115,11 @@ public partial class MainWindow : Window
         _viewModel.PasswordError = null;
         EmployeeCodeInput.Clear();
         EmployeeCodeFeedback.ErrorMessage = "";
-        AccessHelp.Visibility = Visibility.Collapsed;
         if (_viewModel.IsDatabaseReady) _viewModel.StatusMessage = "";
         ManagerFields.Visibility = _managerMode ? Visibility.Visible : Visibility.Collapsed;
         SecretLabel.Text = _managerMode ? "Contraseña" : "Código de empleado";
         SwitchModeLabel.Text = _managerMode ? "Entrar como empleado" : "Entrar como gerente";
-        ManagerHelpLink.Visibility = _managerMode ? Visibility.Visible : Visibility.Collapsed;
-        ManagerPasswordFeedback.Visibility = ManagerFields.Visibility;
+        ManagerPasswordFields.Visibility = ManagerFields.Visibility;
         EmployeeCodeFeedback.Visibility = _managerMode ? Visibility.Collapsed : Visibility.Visible;
 
         if (_managerMode) UsernameBox.Focus();
@@ -209,12 +207,6 @@ public partial class MainWindow : Window
     private void EmployeeCodeInput_TextChanged(object sender, RoutedEventArgs e)
     {
         EmployeeCodeFeedback.ErrorMessage = "";
-    }
-
-    private void ShowAccessHelp_Click(object sender, RoutedEventArgs e)
-    {
-        AccessHelp.Text = "Solicita ayuda a la persona administradora del sistema para recuperar el acceso.";
-        AccessHelp.Visibility = Visibility.Visible;
     }
 
     /* Abre ventana principal tras autenticación. */

@@ -141,28 +141,30 @@
                              PreviewTextInput="EmployeeCodeInput_PreviewTextInput"
                              TextChanged="EmployeeCodeInput_TextChanged" />
                 </local:FieldFeedback>
-                <local:FieldFeedback x:Name="ManagerPasswordFeedback" Visibility="Collapsed" ErrorMessage="{Binding PasswordError}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="44" />
-                        </Grid.ColumnDefinitions>
-                        <PasswordBox x:Name="PasswordInput" Style="{StaticResource LoginPasswordBoxStyle}"
-                                     AutomationProperties.Name="Contraseña" PasswordChanged="ManagerPassword_Changed" />
-                        <TextBox x:Name="VisiblePasswordInput" Visibility="Collapsed" Style="{StaticResource LoginTextBoxStyle}"
-                                 AutomationProperties.Name="Contraseña visible" TextChanged="ManagerPassword_Changed" />
-                        <Button x:Name="PasswordVisibilityButton" Grid.Column="1" Click="TogglePasswordVisibility_Click"
-                                Style="{StaticResource AppButton}" Padding="0" ToolTip="Mostrar contraseña"
-                                AutomationProperties.Name="Mostrar contraseña">
-                            <Grid Width="20" Height="20">
-                                <Path Data="M 1,10 Q 10,-1 19,10 Q 10,21 1,10 Z M 13,10 A 3,3 0 1 1 7,10 A 3,3 0 1 1 13,10"
-                                      Stroke="{StaticResource RocaMayaBlackPrimaryBrush}" StrokeThickness="1.5" />
-                                <Line x:Name="PasswordEyeSlash" X1="3" Y1="17" X2="17" Y2="3" Visibility="Collapsed"
-                                      Stroke="{StaticResource RocaMayaBlackPrimaryBrush}" StrokeThickness="1.5" />
-                            </Grid>
-                        </Button>
-                    </Grid>
-                </local:FieldFeedback>
+                <Grid x:Name="ManagerPasswordFields" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="44" />
+                    </Grid.ColumnDefinitions>
+                    <local:FieldFeedback ErrorMessage="{Binding PasswordError}">
+                        <Grid>
+                            <PasswordBox x:Name="PasswordInput" Style="{StaticResource LoginPasswordBoxStyle}"
+                                         AutomationProperties.Name="Contraseña" PasswordChanged="ManagerPassword_Changed" />
+                            <TextBox x:Name="VisiblePasswordInput" Visibility="Collapsed" Style="{StaticResource LoginTextBoxStyle}"
+                                     AutomationProperties.Name="Contraseña visible" TextChanged="ManagerPassword_Changed" />
+                        </Grid>
+                    </local:FieldFeedback>
+                    <Button x:Name="PasswordVisibilityButton" Grid.Column="1" VerticalAlignment="Top" Height="44" Click="TogglePasswordVisibility_Click"
+                            Style="{StaticResource AppButton}" Padding="0" ToolTip="Mostrar contraseña"
+                            AutomationProperties.Name="Mostrar contraseña">
+                        <Grid Width="20" Height="20">
+                            <Path Data="M 1,10 Q 10,-1 19,10 Q 10,21 1,10 Z M 13,10 A 3,3 0 1 1 7,10 A 3,3 0 1 1 13,10"
+                                  Stroke="{StaticResource RocaMayaBlackPrimaryBrush}" StrokeThickness="1.5" />
+                            <Line x:Name="PasswordEyeSlash" X1="3" Y1="17" X2="17" Y2="3" Visibility="Collapsed"
+                                  Stroke="{StaticResource RocaMayaBlackPrimaryBrush}" StrokeThickness="1.5" />
+                        </Grid>
+                    </Button>
+                </Grid>
 
                 <Button Margin="0,12,0,0" Style="{StaticResource LoginButtonStyle}" Content="Iniciar sesión"
                         IsDefault="True" IsEnabled="{Binding IsDatabaseReady}" Click="SignIn_Click" />
@@ -172,14 +174,6 @@
                         <Run x:Name="SwitchModeLabel" Text="Entrar como gerente" />
                     </Hyperlink>
                 </TextBlock>
-                <TextBlock x:Name="ManagerHelpLink" Visibility="Collapsed" HorizontalAlignment="Center" Margin="0,8,0,0">
-                    <Hyperlink Click="ShowAccessHelp_Click" Foreground="{StaticResource RocaMayaBlueSecondaryBrush}">
-                        <Run Text="¿Olvidaste tu contraseña?" />
-                    </Hyperlink>
-                </TextBlock>
-                <TextBlock x:Name="AccessHelp" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,8,0,0"
-                           Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-
                 <StackPanel>
                     <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Margin="0,8,0,0"
                                Foreground="{StaticResource RocaMayaDangerBrush}" />
