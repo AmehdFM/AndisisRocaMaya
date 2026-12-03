@@ -32,18 +32,20 @@ public class AutenticacionService : IAutenticacionService
     }
 
     /* Valida credenciales y establece sesión. */
-    public async Task<Usuario?> IniciarSesionAsync(string nombreUsuario, string contrasena)
+    public async Task<ResultadoAccesoGerencia> IniciarSesionAsync(string nombreUsuario, string contrasena)
     {
         CerrarSesion();
-        if (string.IsNullOrWhiteSpace(nombreUsuario)) return null;
-        var nombre = nombreUsuario.Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(nombreUsuario) || !ManagerCredentials.HasValidUsernameCharacters(nombreUsuario))
+            return ResultadoAccesoGerencia.UsuarioNoExiste;
+
         var usuario = await _context.Usuario.AsNoTracking().SingleOrDefaultAsync(u =>
-            u.Activo == true && u.NombreUsuario != null && u.NombreUsuario.ToLower() == nombre);
-        if (usuario is null || !SeguridadContrasena.Verificar(contrasena, usuario.ContrasenaHash))
-            return null;
+            u.Activo == true && u.NombreUsuario == nombreUsuario);
+        if (usuario is null) return ResultadoAccesoGerencia.UsuarioNoExiste;
+        if (!SeguridadContrasena.Verificar(contrasena, usuario.ContrasenaHash))
+            return ResultadoAccesoGerencia.ContraseñaIncorrecta;
 
         UsuarioActual = usuario;
-        return usuario;
+        return ResultadoAccesoGerencia.Autenticado;
     }
 
     /* Verifica código habilitando acceso empleado. */

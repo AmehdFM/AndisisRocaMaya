@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SistemaRocaMaya.Services;
 using SistemaRocaMaya.Services.Interfaces;
 
 namespace SistemaRocaMaya.ViewModels;
@@ -36,6 +37,12 @@ public partial class LoginViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isDatabaseReady;
 
+    [ObservableProperty]
+    private string? _usernameError;
+
+    [ObservableProperty]
+    private string? _passwordError;
+
     /* Recibe servicio para autenticar accesos. */
     public LoginViewModel(IAutenticacionService authentication) : base(authentication)
     {
@@ -48,8 +55,21 @@ public partial class LoginViewModel : ViewModelBase
         IsAuthenticated = false;
         try
         {
-            IsAuthenticated = await Authentication.IniciarSesionAsync(Username, Password) is not null;
-            if (!IsAuthenticated) StatusMessage = "Usuario o contraseña incorrectos.";
+            UsernameError = null;
+            PasswordError = null;
+            if (Username.Length == 0 || !ManagerCredentials.HasValidUsernameCharacters(Username))
+            {
+                UsernameError = Username.Length == 0 ? "Ingresa tu usuario."
+                    : "El usuario solo admite letras, números, guion, guion bajo y punto.";
+                return;
+            }
+
+            var result = await Authentication.IniciarSesionAsync(Username, Password);
+            IsAuthenticated = result == ResultadoAccesoGerencia.Autenticado;
+            if (result == ResultadoAccesoGerencia.UsuarioNoExiste)
+                UsernameError = "El usuario no existe.";
+            if (result == ResultadoAccesoGerencia.ContraseñaIncorrecta)
+                PasswordError = ManagerCredentials.PasswordError(Password) ?? "La contraseña es incorrecta.";
         }
         finally
         {

@@ -44,6 +44,7 @@ public class UsuarioService : IUsuarioService
         usuario.UsuarioCodigo = string.IsNullOrWhiteSpace(usuario.UsuarioCodigo)
             ? $"USR-{Guid.NewGuid():N}" : usuario.UsuarioCodigo.Trim();
         await ValidarAsync(usuario);
+        if (ManagerCredentials.PasswordError(contrasena) is { } error) throw new ArgumentException(error);
         usuario.ContrasenaHash = SeguridadContrasena.CrearHash(contrasena);
         usuario.Activo ??= true;
         _context.Usuario.Add(usuario);
@@ -67,6 +68,7 @@ public class UsuarioService : IUsuarioService
     /* Actualiza contraseña mediante derivación criptográfica. */
     public async Task CambiarContrasenaAsync(int usuarioId, string nuevaContrasena)
     {
+        if (ManagerCredentials.PasswordError(nuevaContrasena) is { } error) throw new ArgumentException(error);
         var hash = SeguridadContrasena.CrearHash(nuevaContrasena);
         var usuario = await _context.Usuario.FindAsync(usuarioId)
             ?? throw new InvalidOperationException("Usuario no encontrado.");
@@ -92,6 +94,9 @@ public class UsuarioService : IUsuarioService
         if (string.IsNullOrWhiteSpace(usuario.Nombre) || string.IsNullOrWhiteSpace(usuario.NombreUsuario)
             || string.IsNullOrWhiteSpace(usuario.UsuarioCodigo))
             throw new ArgumentException("El nombre, usuario y código son obligatorios.");
+
+        if (!ManagerCredentials.HasValidUsernameCharacters(usuario.NombreUsuario))
+            throw new ArgumentException("El usuario solo admite letras, números, guion, guion bajo y punto.");
 
         var nombre = usuario.NombreUsuario.ToLowerInvariant();
         if (await _context.Usuario.AnyAsync(u => u.UsuarioID != usuario.UsuarioID &&

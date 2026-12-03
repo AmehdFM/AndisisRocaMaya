@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Automation;
 using SistemaRocaMaya.Factories;
 using SistemaRocaMaya.Services;
 using SistemaRocaMaya.ViewModels;
@@ -29,6 +30,9 @@ public partial class MainWindow : Window
     private readonly LoginViewModel _viewModel;
     private bool _transferred;
     private bool _managerMode;
+    private bool _passwordVisible;
+
+    private string ManagerPassword => _passwordVisible ? VisiblePasswordInput.Text : PasswordInput.Password;
 
     /* Inicializa autenticación y preparación automática. */
     public MainWindow()
@@ -70,8 +74,7 @@ public partial class MainWindow : Window
 
         if (_managerMode)
         {
-            _viewModel.Password = PasswordInput.Password;
-            PasswordInput.Clear();
+            _viewModel.Password = ManagerPassword;
             await _viewModel.SignInAsync();
         }
         else
@@ -92,7 +95,11 @@ public partial class MainWindow : Window
         }
 
         if (_viewModel.IsAuthenticated) OpenShell();
-        else if (_managerMode) PasswordInput.Focus();
+        else if (_managerMode)
+        {
+            if (_viewModel.UsernameError is not null) UsernameBox.Focus();
+            else FocusManagerPassword();
+        }
         else EmployeeCodeInput.Focus();
     }
 
@@ -102,6 +109,10 @@ public partial class MainWindow : Window
 
         _managerMode = !_managerMode;
         PasswordInput.Clear();
+        VisiblePasswordInput.Clear();
+        SetPasswordVisibility(false);
+        _viewModel.UsernameError = null;
+        _viewModel.PasswordError = null;
         EmployeeCodeInput.Clear();
         EmployeeCodeFeedback.ErrorMessage = "";
         AccessHelp.Visibility = Visibility.Collapsed;
@@ -110,7 +121,7 @@ public partial class MainWindow : Window
         SecretLabel.Text = _managerMode ? "Contraseña" : "Código de empleado";
         SwitchModeLabel.Text = _managerMode ? "Entrar como empleado" : "Entrar como gerente";
         ManagerHelpLink.Visibility = _managerMode ? Visibility.Visible : Visibility.Collapsed;
-        PasswordInput.Visibility = ManagerFields.Visibility;
+        ManagerPasswordFeedback.Visibility = ManagerFields.Visibility;
         EmployeeCodeFeedback.Visibility = _managerMode ? Visibility.Collapsed : Visibility.Visible;
 
         if (_managerMode) UsernameBox.Focus();
@@ -122,7 +133,60 @@ public partial class MainWindow : Window
         if (e.Key != Key.Enter) return;
 
         e.Handled = true;
-        PasswordInput.Focus();
+        FocusManagerPassword();
+    }
+
+    private void UsernameBox_TextChanged(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not LoginViewModel model) return;
+        model.UsernameError = ManagerCredentials.HasValidUsernameCharacters(UsernameBox.Text)
+            ? null : "El usuario solo admite letras, números, guion, guion bajo y punto.";
+    }
+
+    private void ManagerPassword_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_managerMode || DataContext is not LoginViewModel model) return;
+        var password = ManagerPassword;
+        model.PasswordError = password.Length == 0 ? null : ManagerCredentials.PasswordError(password);
+    }
+
+    private void TogglePasswordVisibility_Click(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.IsBusy) return;
+        SetPasswordVisibility(!_passwordVisible);
+        FocusManagerPassword();
+    }
+
+    private void SetPasswordVisibility(bool isVisible)
+    {
+        if (_passwordVisible == isVisible) return;
+
+        var password = ManagerPassword;
+        _passwordVisible = isVisible;
+        if (isVisible)
+        {
+            VisiblePasswordInput.Text = password;
+            VisiblePasswordInput.CaretIndex = password.Length;
+            PasswordInput.Clear();
+        }
+        else
+        {
+            PasswordInput.Password = password;
+            VisiblePasswordInput.Clear();
+        }
+
+        PasswordInput.Visibility = isVisible ? Visibility.Collapsed : Visibility.Visible;
+        VisiblePasswordInput.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
+        PasswordEyeSlash.Visibility = VisiblePasswordInput.Visibility;
+        var label = isVisible ? "Ocultar contraseña" : "Mostrar contraseña";
+        PasswordVisibilityButton.ToolTip = label;
+        AutomationProperties.SetName(PasswordVisibilityButton, label);
+    }
+
+    private void FocusManagerPassword()
+    {
+        if (_passwordVisible) VisiblePasswordInput.Focus();
+        else PasswordInput.Focus();
     }
 
     private void EmployeeCodeInput_PreviewTextInput(object sender, TextCompositionEventArgs e)

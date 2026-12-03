@@ -18,11 +18,18 @@ public interface IAutenticacionService
     Usuario? UsuarioActual { get; }
     bool EsModoEmpleado { get; }
     /* Valida credenciales y establece sesión. */
-    Task<Usuario?> IniciarSesionAsync(string nombreUsuario, string contrasena);
+    Task<ResultadoAccesoGerencia> IniciarSesionAsync(string nombreUsuario, string contrasena);
     /* Verifica código habilitando acceso empleado. */
     Task<bool> IniciarSesionEmpleadoAsync(string codigo);
     /* Limpia usuario y modalidad empleada. */
     void CerrarSesion();
     /* Comprueba código autorizador de operaciones. */
     Task<bool> ValidarCodigoAutorizacionAsync(string codigo);
+}
+
+public enum ResultadoAccesoGerencia
+{
+    UsuarioNoExiste,
+    ContraseñaIncorrecta,
+    Autenticado
 }
