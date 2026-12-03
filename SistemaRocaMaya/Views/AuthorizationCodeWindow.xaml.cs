@@ -1,4 +1,7 @@
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Input;
+using SistemaRocaMaya.Services;
 
 namespace SistemaRocaMaya.Views;
 
@@ -13,28 +16,94 @@ Métodos:
 */
 public partial class AuthorizationCodeWindow : Window
 {
+    private readonly Func<string, Task<bool>>? _validateCode;
+    private bool _validating;
+
     public string AuthorizationCode { get; private set; } = "";
 
     /* Inicializa solicitud del código supervisor. */
-    public AuthorizationCodeWindow(string operation)
+    public AuthorizationCodeWindow(string operation, Func<string, Task<bool>>? validateCode = null)
     {
         InitializeComponent();
         OperationText.Text = $"Ingresa el código del supervisor para {operation}.";
-        Loaded += (_, _) => CodeBox.Focus();
+        _validateCode = validateCode;
+        if (_validateCode is null)
+        {
+            Loaded += (_, _) => CodeBox.Focus();
+        }
+        else
+        {
+            CodeBox.Visibility = Visibility.Collapsed;
+            VisibleCodeBox.Visibility = Visibility.Visible;
+            VisibleCodeBox.MaxLength = AutenticacionService.MaxEmployeeCodeLength;
+            DataObject.AddPastingHandler(VisibleCodeBox, VisibleCodeBox_Pasting);
+            Loaded += (_, _) => VisibleCodeBox.Focus();
+        }
     }
 
-    /* Captura código requerido para autorización. */
-    private void Authorize_Click(object sender, RoutedEventArgs e)
+    private async void Authorize_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(CodeBox.Password))
+        if (_validating) return;
+        var code = _validateCode is null ? CodeBox.Password : VisibleCodeBox.Text;
+        if (string.IsNullOrWhiteSpace(code))
         {
-            ErrorText.Text = "Ingresa el código de autorización.";
-            ErrorText.Visibility = Visibility.Visible;
+            CodeFeedback.ErrorMessage = "Ingresa el código de autorización.";
             return;
         }
-        AuthorizationCode = CodeBox.Password;
+
+        if (_validateCode is not null)
+        {
+            _validating = true;
+            FormRoot.IsEnabled = false;
+            try
+            {
+                if (!await _validateCode(code))
+                {
+                    CodeFeedback.ErrorMessage = "El código de autorización no es válido.";
+                    return;
+                }
+            }
+            catch (Exception)
+            {
+                CodeFeedback.ErrorMessage = "No se pudo verificar el código de autorización.";
+                return;
+            }
+            finally
+            {
+                _validating = false;
+                FormRoot.IsEnabled = true;
+                VisibleCodeBox.Focus();
+            }
+        }
+
+        AuthorizationCode = code;
         CodeBox.Clear();
+        VisibleCodeBox.Clear();
         DialogResult = true;
+    }
+
+    private void VisibleCodeBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+    {
+        if (AutenticacionService.ContainsOnlyEmployeeCodeDigits(e.Text)) return;
+        e.Handled = true;
+        CodeFeedback.ErrorMessage = "El código solo admite números.";
+    }
+
+    private void VisibleCodeBox_Pasting(object sender, DataObjectPastingEventArgs e)
+    {
+        if (e.DataObject.GetData(DataFormats.UnicodeText) is string text &&
+            AutenticacionService.ContainsOnlyEmployeeCodeDigits(text)) return;
+        e.CancelCommand();
+        CodeFeedback.ErrorMessage = "El código solo admite números.";
+    }
+
+    private void VisibleCodeBox_TextChanged(object sender, RoutedEventArgs e) =>
+        CodeFeedback.ErrorMessage = null;
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (_validating) e.Cancel = true;
+        base.OnClosing(e);
     }
 
     /* Cancela diálogo sin confirmar datos. */

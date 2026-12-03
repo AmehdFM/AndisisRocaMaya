@@ -95,7 +95,7 @@ public partial class PosView : UserControl
         var closing = viewModel.IsCashOpen;
         if (!closing && !viewModel.CanOpenCashWithoutAuthorization)
         {
-            var authorization = new AuthorizationCodeWindow("abrir la caja") { Owner = Window.GetWindow(this) };
+            var authorization = new AuthorizationCodeWindow("abrir la caja", viewModel.ValidateOpeningCodeAsync) { Owner = Window.GetWindow(this) };
             if (authorization.ShowDialog() != true) return;
             viewModel.AuthorizationCode = authorization.AuthorizationCode;
         }

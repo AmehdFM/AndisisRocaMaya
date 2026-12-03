@@ -65,6 +65,19 @@ a { color: #16577a; }
 <p>Al guardar, el producto se crea con existencias en cero y el importe ingresado se guarda como costo inicial. Las entradas de mercadería se registran desde Compras y actualizan el costo del producto.</p>
 <p><a href="../SistemaRocaMaya/Views/ProductEditWindow.xaml">Formulario</a> · <a href="../SistemaRocaMaya/Services/ProductoService.cs">Validación y guardado</a></p>
 </section>
+<section id="abrir-caja-autorizacion">
+<h2>Caja de Empleado · Autorización para abrir caja</h2>
+<p>Si la configuración exige autorización, <strong>Abrir caja</strong> abre el diálogo del supervisor. El conteo de apertura se abre tras validar el código.</p>
+<div class="table">
+<table>
+<thead><tr><th scope="col">Campo</th><th scope="col">Control y validación</th><th scope="col">Retroalimentación</th></tr></thead>
+<tbody>
+<tr><td>Código de autorización</td><td>Cuadro de texto visible, obligatorio, de hasta cuatro dígitos. Al escribir o pegar se rechazan letras y símbolos. Al confirmar, se compara con el código de autorización configurado.</td><td>Borde rojo y texto debajo del campo. «El código solo admite números.» si se intenta ingresar otro carácter, «Ingresa el código de autorización.» si está vacío o «El código de autorización no es válido.» si no coincide. Si falla la consulta, indica «No se pudo verificar el código de autorización.»</td></tr>
+</tbody>
+</table>
+</div>
+<p><a href="../SistemaRocaMaya/Views/AuthorizationCodeWindow.xaml">Diálogo</a> · <a href="../SistemaRocaMaya/ViewModels/PosViewModel.cs">Validación de apertura</a></p>
+</section>
 </main>
 </body>
 </html>
