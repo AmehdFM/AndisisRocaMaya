@@ -41,7 +41,8 @@ public class CashCountViewModel : ObservableObject
         TitleText = isClosing ? "Cerrar caja" : "Abrir caja";
         ActionLabel = isClosing ? "Guardar cierre" : "Abrir caja";
         ExpectedPanelVisibility = isClosing ? Visibility.Visible : Visibility.Collapsed;
-        foreach (var denomination in new decimal[] { 0.01m, 0.05m, 0.10m, 0.20m, 0.50m, 1, 2, 5, 10, 20, 50, 100, 200, 500 })
+        foreach (var denomination in new decimal[] { 0.01m, 0.05m, 0.10m, 0.20m, 0.50m, 1, 2, 5, 10, 20, 50, 100, 200, 500 }
+                     .Where(denomination => isClosing || denomination >= 1m))
         {
             var row = new CashDenominationEntryViewModel(denomination);
             row.PropertyChanged += (_, args) =>

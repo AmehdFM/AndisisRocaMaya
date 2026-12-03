@@ -78,6 +78,21 @@ a { color: #16577a; }
 </div>
 <p><a href="../SistemaRocaMaya/Views/AuthorizationCodeWindow.xaml">Diálogo</a> · <a href="../SistemaRocaMaya/ViewModels/PosViewModel.cs">Validación de apertura</a></p>
 </section>
+<section id="abrir-caja-conteo">
+<h2>Caja · Conteo de apertura</h2>
+<p>El diálogo <strong>Abrir caja</strong> muestra una fila por denominación de L 1, 2, 5, 10, 20, 50, 100, 200 y 500.</p>
+<div class="table">
+<table>
+<thead><tr><th scope="col">Elemento</th><th scope="col">Campo o control</th><th scope="col">Validación y retroalimentación actuales</th></tr></thead>
+<tbody>
+<tr><td>Cantidad</td><td>Cuadro de texto por denominación</td><td>Debe ser un entero mayor o igual a cero para habilitar <strong>Abrir caja</strong>. El formulario no muestra un aviso individual.</td></tr>
+<tr><td>Subtotal</td><td>Importe calculado por fila</td><td>Multiplica la cantidad por la denominación.</td></tr>
+<tr><td>Total contado</td><td>Importe de solo lectura</td><td>Suma los subtotales para obtener el fondo inicial.</td></tr>
+</tbody>
+</table>
+</div>
+<p><a href="../SistemaRocaMaya/Views/CashSessionWindow.xaml">Diálogo</a> · <a href="../SistemaRocaMaya/ViewModels/CashCountViewModel.cs">Denominaciones y cálculo</a></p>
+</section>
 </main>
 </body>
 </html>
