@@ -13,7 +13,7 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="1" /><ColumnDefinition Width="*" /><ColumnDefinition Width="1" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <StackPanel Margin="18,0" VerticalAlignment="Center">
                         <TextBlock Text="VENTAS DE HOY" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                        <TextBlock Text="{Binding SalesTodayText}" Margin="0,7,0,0" FontSize="23" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlueSecondaryBrush}" />
+                        <TextBlock Text="{Binding SalesTodayText}" Margin="0,7,0,0" FontSize="23" FontWeight="Bold" Foreground="{StaticResource RocaMayaActionBrush}" />
                         <TextBlock Text="{Binding SalesTodayCount, StringFormat='{}{0} ventas'}" Margin="0,3,0,0" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
                     </StackPanel>
                     <Border Grid.Column="1" Background="{StaticResource RocaMayaBorderBrush}" />
@@ -38,7 +38,7 @@
                             BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,0,0,1" Padding="12,0">
                         <TextBlock Text="Ventas recientes" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" VerticalAlignment="Center" />
                     </Border>
-                    <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,0,0,1">
+                    <Border Grid.Row="1" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,0,0,1">
                         <ItemsControl ItemsSource="{Binding RecentSales}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -49,7 +49,7 @@
                                             <TextBlock Text="{Binding Fecha, StringFormat=dd/MM/yyyy HH:mm}" Margin="0,3,0,0" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                            <TextBlock Text="{Binding Total, StringFormat='L {0:N2}'}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlueSecondaryBrush}" HorizontalAlignment="Right" />
+                                            <TextBlock Text="{Binding Total, StringFormat='L {0:N2}'}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaActionBrush}" HorizontalAlignment="Right" />
                                             <TextBlock Text="{Binding TipoPago, Converter={StaticResource EnumLabel}}" Margin="0,2,0,0" FontSize="9" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" HorizontalAlignment="Right" />
                                         </StackPanel>
                                         <Border Height="1" VerticalAlignment="Bottom" Background="{StaticResource RocaMayaDividerBrush}" Grid.ColumnSpan="2" />
@@ -67,10 +67,10 @@
                         <TextBlock Text="Inventario valorado" FontSize="15" FontWeight="SemiBold"
                                    Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" VerticalAlignment="Center" />
                     </Border>
-                    <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,0,0,1">
+                    <Border Grid.Row="1" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,0,0,1">
                         <StackPanel Margin="18,20">
                             <TextBlock Text="VALOR DEL INVENTARIO" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                            <TextBlock Text="{Binding InventoryValueText}" Margin="0,10,0,0" FontSize="23" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlueSecondaryBrush}" />
+                            <TextBlock Text="{Binding InventoryValueText}" Margin="0,10,0,0" FontSize="23" FontWeight="Bold" Foreground="{StaticResource RocaMayaActionBrush}" />
                             <TextBlock Text="Valor de las existencias disponibles" Margin="0,7,0,0" FontSize="11" TextWrapping="Wrap" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
                         </StackPanel>
                     </Border>

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using ScottPlot.WPF;
+using SistemaRocaMaya.Assets;
 using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
@@ -49,13 +50,13 @@ public partial class AccountingView : UserControl
         if (available.Count > 0)
         {
             var line = plot.Add.Scatter(positions, values);
-            line.Color = ScottPlot.Color.FromHex("#3888C0");
+            line.Color = ScottPlot.Color.FromHex(BrandPalette.Hex("Action"));
             line.LineWidth = 2;
             line.MarkerSize = 5;
             if (indicator.Threshold is decimal threshold)
             {
                 var reference = plot.Add.HorizontalLine((double)threshold);
-                reference.Color = ScottPlot.Color.FromHex("#9A5B23");
+                reference.Color = ScottPlot.Color.FromHex(BrandPalette.Hex("Warning"));
                 reference.LinePattern = ScottPlot.LinePattern.Dashed;
                 available.Add((double)threshold);
             }
@@ -67,7 +68,10 @@ public partial class AccountingView : UserControl
         plot.Axes.SetLimits(-0.3, Math.Max(0.7, positions.Length - 0.7), minimum - padding, maximum + padding);
         plot.Axes.Bottom.SetTicks(positions, indicator.Months.Select(month => month.Label).ToArray());
         plot.YLabel(indicator.Unidad);
-        plot.Grid.MajorLineColor = ScottPlot.Color.FromHex("#D8E5ED");
+        plot.FigureBackground.Color = ScottPlot.Color.FromHex(BrandPalette.Hex("White"));
+        plot.DataBackground.Color = ScottPlot.Color.FromHex(BrandPalette.Hex("White"));
+        plot.Axes.Color(ScottPlot.Color.FromHex(BrandPalette.Hex("ChartText")));
+        plot.Grid.MajorLineColor = ScottPlot.Color.FromHex(BrandPalette.Hex("Divider"));
         control.UserInputProcessor.Disable();
         control.Refresh();
     }

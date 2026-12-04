@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using SistemaRocaMaya.Assets;
 
 namespace SistemaRocaMaya.Services.Reports;
 
@@ -68,7 +69,7 @@ public class ReportPaginator : DocumentPaginator
         var visual = new DrawingVisual();
         using (var drawing = visual.RenderOpen())
         {
-            drawing.DrawRectangle(Brushes.White, null, new Rect(PageSize));
+            drawing.DrawRectangle(BrandPalette.Brush("White"), null, new Rect(PageSize));
             drawing.DrawImage(image, target);
         }
         return new DocumentPage(visual, PageSize, new Rect(PageSize), target);

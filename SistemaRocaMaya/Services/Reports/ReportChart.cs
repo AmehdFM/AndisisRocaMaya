@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security;
 using System.Text;
+using SistemaRocaMaya.Assets;
 
 namespace SistemaRocaMaya.Services.Reports;
 
@@ -30,7 +31,12 @@ Métodos:
 */
 public sealed record ReportChart(string Title, IReadOnlyList<string> Labels, IReadOnlyList<ReportChartSeries> Series)
 {
-    private static readonly string[] Colors = ["#3888C0", "#9A5B23", "#287553"];
+    private static readonly string[] Colors =
+    [
+        BrandPalette.Hex("ChartBlue"), BrandPalette.Hex("ChartMint"), BrandPalette.Hex("ChartPeach"),
+        BrandPalette.Hex("ChartLavender"), BrandPalette.Hex("ChartCoral"), BrandPalette.Hex("ChartCream"),
+        BrandPalette.Hex("ChartSlate")
+    ];
 
     /* Genera gráficos paginando categorías disponibles. */
     public IEnumerable<string> RenderPages()
@@ -53,8 +59,8 @@ public sealed record ReportChart(string Title, IReadOnlyList<string> Labels, IRe
         static string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
         /* Escapa texto para contenido vectorial. */
         static string Escape(string value) => SecurityElement.Escape(value) ?? "";
-        var svg = new StringBuilder("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 240\" font-family=\"Lato\" font-size=\"10\">");
-        svg.Append($"<text x=\"0\" y=\"16\" font-size=\"14\" fill=\"#080818\">{Escape(Title)}</text>");
+        var svg = new StringBuilder($"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 240\" font-family=\"Lato\" font-size=\"10\" fill=\"{BrandPalette.Hex("ChartText")}\">");
+        svg.Append($"<text x=\"0\" y=\"16\" font-size=\"14\" fill=\"{BrandPalette.Hex("BlackPrimary")}\">{Escape(Title)}</text>");
         for (var index = 0; index < Series.Count; index++)
         {
             var x = index * 210;
@@ -64,7 +70,7 @@ public sealed record ReportChart(string Title, IReadOnlyList<string> Labels, IRe
         {
             var amount = minimum + (maximum - minimum) * tick / 4;
             var y = Number(Y(amount));
-            svg.Append($"<path d=\"M 78,{y} H 712\" fill=\"none\" stroke=\"#D8E5ED\"/><text x=\"72\" y=\"{Number(Y(amount) + 3)}\" text-anchor=\"end\">{Escape(ReportDocument.FormatMoney(amount))}</text>");
+            svg.Append($"<path d=\"M 78,{y} H 712\" fill=\"none\" stroke=\"{BrandPalette.Hex("Divider")}\"/><text x=\"72\" y=\"{Number(Y(amount) + 3)}\" text-anchor=\"end\">{Escape(ReportDocument.FormatMoney(amount))}</text>");
         }
         var categoryWidth = 634d / count;
         var barWidth = Math.Min(24, categoryWidth / (Series.Count + 1));
@@ -80,7 +86,7 @@ public sealed record ReportChart(string Title, IReadOnlyList<string> Labels, IRe
                 svg.Append($"<rect x=\"{Number(x)}\" y=\"{Number(Math.Min(y, zero))}\" width=\"{Number(barWidth - 2)}\" height=\"{Number(Math.Abs(y - zero))}\" fill=\"{Colors[series % Colors.Length]}\"/>");
             }
         }
-        svg.Append($"<path d=\"M 78,68 V 190 M 78,{Number(Y(0))} H 712\" fill=\"none\" stroke=\"#526A7A\"/></svg>");
+        svg.Append($"<path d=\"M 78,68 V 190 M 78,{Number(Y(0))} H 712\" fill=\"none\" stroke=\"{BrandPalette.Hex("TextSecondary")}\"/></svg>");
         return svg.ToString();
     }
 }

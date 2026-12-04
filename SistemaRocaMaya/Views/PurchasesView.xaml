@@ -31,7 +31,7 @@
             </DockPanel>
         </Border>
         <TextBlock Grid.Row="1" Text="{Binding StatusMessage}" Margin="0,4,0,8" TextWrapping="Wrap"
-                   Foreground="{StaticResource RocaMayaBlueSecondaryBrush}" />
+                   Foreground="{StaticResource RocaMayaActionBrush}" />
         <TabControl x:Name="PurchaseTabs" Grid.Row="2" SelectedIndex="0" Background="Transparent"
                     BorderThickness="0" Padding="0" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
             <TabItem Header="Registrar compra">
@@ -81,13 +81,13 @@
                                     Style="{StaticResource AppButton}" Margin="8,0,0,0" />
                             <TextBox Text="{Binding ProductSearchText, UpdateSourceTrigger=PropertyChanged}"
                                      Height="34" Padding="10,0" VerticalContentAlignment="Center"
-                                     Background="White" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}"
+                                     Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}"
                                      ToolTip="Buscar productos por nombre o código" />
                         </DockPanel>
                         <DataGrid Grid.Row="2" ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}"
                                   AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
                                   SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column" RowHeaderWidth="0"
-                                  Background="White" BorderThickness="0" FontSize="11" MinHeight="100"
+                                  Background="{StaticResource RocaMayaWhiteBrush}" BorderThickness="0" FontSize="11" MinHeight="100"
                                   GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource RocaMayaDividerBrush}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="PRODUCTO" Binding="{Binding Nombre}" Width="1.5*" />
@@ -135,7 +135,7 @@
                         </Grid>
                         <DataGrid Grid.Row="4" ItemsSource="{Binding ProductRows}" AutoGenerateColumns="False" IsReadOnly="True"
                                   CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" RowHeaderWidth="0"
-                                  Background="White" BorderThickness="0" FontSize="11" MinHeight="100"
+                                  Background="{StaticResource RocaMayaWhiteBrush}" BorderThickness="0" FontSize="11" MinHeight="100"
                                   GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource RocaMayaDividerBrush}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="PRODUCTO" Binding="{Binding Name}" Width="1.5*" />
@@ -160,7 +160,7 @@
                                 <Button DockPanel.Dock="Right" Content="Registrar compra" Command="{Binding RegisterPurchaseCommand}"
                                         Style="{StaticResource AppPrimaryButton}" Margin="12,0,0,0" />
                                 <TextBlock DockPanel.Dock="Right" Text="{Binding PurchaseTotalText}" FontSize="15" FontWeight="Bold"
-                                           VerticalAlignment="Center" Foreground="{StaticResource RocaMayaBlueSecondaryBrush}" />
+                                           VerticalAlignment="Center" Foreground="{StaticResource RocaMayaActionBrush}" />
                                 <TextBlock Text="Total de compra" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
                             </DockPanel>
                         </Border>
@@ -174,7 +174,7 @@
                         <Border Padding="12,9" Margin="0,0,0,6" Background="{StaticResource RocaMayaBlueSurfaceBrush}"
                                 BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,0,0,1">
                             <TextBlock Text="Compras recientes" FontSize="15" FontWeight="SemiBold"
-                                       Foreground="{StaticResource RocaMayaBlueSecondaryBrush}" />
+                                       Foreground="{StaticResource RocaMayaActionBrush}" />
                         </Border>
                         <DockPanel Grid.Row="1" Margin="0,0,0,10">
                             <Button DockPanel.Dock="Right" Content="Actualizar" Command="{Binding SearchPurchasesCommand}"
@@ -182,7 +182,7 @@
                             <TextBlock Text="Período seleccionado en el reporte" FontSize="10" TextWrapping="Wrap"
                                        VerticalAlignment="Center" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" Margin="0,0,6,0" />
                         </DockPanel>
-                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Background="White">
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Background="{StaticResource RocaMayaWhiteBrush}">
                             <ItemsControl ItemsSource="{Binding Purchases}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -195,7 +195,7 @@
                                                            Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
                                             </StackPanel>
                                             <TextBlock Grid.Column="1" Text="{Binding Total, StringFormat='L {0:N2}'}" VerticalAlignment="Center"
-                                                       FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlueSecondaryBrush}" />
+                                                       FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaActionBrush}" />
                                             <Border Grid.ColumnSpan="2" Height="1" VerticalAlignment="Bottom" Background="{StaticResource RocaMayaDividerBrush}" />
                                         </Grid>
                                     </DataTemplate>
@@ -232,7 +232,7 @@
                     </Border>
                     <DataGrid Grid.Row="2" ItemsSource="{Binding PurchaseCostRows}" AutoGenerateColumns="False" IsReadOnly="True"
                               CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" RowHeaderWidth="0"
-                              Background="White" BorderBrush="{StaticResource RocaMayaBorderBrush}" MinRowHeight="27"
+                              Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" MinRowHeight="27"
                               GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource RocaMayaDividerBrush}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="FECHA" Binding="{Binding Fecha, StringFormat='{}{0:dd/MM/yyyy}'}" Width="0.9*" ElementStyle="{StaticResource PurchaseReportCellStyle}" />

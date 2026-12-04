@@ -14,7 +14,7 @@
         </Style>
         <Style x:Key="ReportActionButtonStyle" TargetType="Button" BasedOn="{StaticResource AppButton}"/>
         <Style TargetType="{x:Type DataGridRow}">
-            <Setter Property="Background" Value="White"/>
+            <Setter Property="Background" Value="{StaticResource RocaMayaWhiteBrush}"/>
             <Setter Property="Foreground" Value="{StaticResource RocaMayaBlackPrimaryBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource RocaMayaDividerBrush}"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
@@ -38,7 +38,7 @@
             <Setter Property="RowHeight" Value="34"/>
             <Setter Property="ColumnHeaderHeight" Value="34"/>
             <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Background" Value="White"/>
+            <Setter Property="Background" Value="{StaticResource RocaMayaWhiteBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource RocaMayaBorderBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
         </Style>
@@ -95,7 +95,7 @@
                         </TabControl.ItemTemplate>
                         <TabControl.ContentTemplate>
                             <DataTemplate>
-                                <Border Padding="16" Background="White" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1">
+                                <Border Padding="16" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1">
                                     <StackPanel>
                                         <DockPanel Margin="0,0,0,8">
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding Valor, StringFormat={}{0:N2}, TargetNullValue=Sin datos}" FontSize="20" FontWeight="SemiBold"/>

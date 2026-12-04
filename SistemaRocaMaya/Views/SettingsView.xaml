@@ -54,7 +54,7 @@
                             <Button Content="Guardar usuario" Click="SaveUser_Click" Style="{StaticResource AppPrimaryButton}"/>
                         </StackPanel>
                     </Grid>
-                    <DataGrid x:Name="UsersGrid" Grid.Row="1" ItemsSource="{Binding Users}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" Background="White" BorderBrush="{StaticResource RocaMayaBorderBrush}" GridLinesVisibility="Horizontal">
+                    <DataGrid x:Name="UsersGrid" Grid.Row="1" ItemsSource="{Binding Users}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" GridLinesVisibility="Horizontal">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="CÓDIGO" Binding="{Binding UsuarioCodigo}" Width="*"/>
                             <DataGridTextColumn Header="NOMBRE" Binding="{Binding Nombre}" Width="2*"/>

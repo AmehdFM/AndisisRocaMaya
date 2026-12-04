@@ -10,7 +10,7 @@
             <Setter Property="Height" Value="34" />
             <Setter Property="Padding" Value="10,0" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Background" Value="White" />
+            <Setter Property="Background" Value="{StaticResource RocaMayaWhiteBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource RocaMayaBluePrimaryBrush}" />
         </Style>
     </Window.Resources>
@@ -41,7 +41,7 @@
             <TextBox x:Name="IdentificationBox" Text="{Binding EditedCustomer.Identificacion, UpdateSourceTrigger=PropertyChanged}" />
             <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource RocaMayaDangerBrush}" TextWrapping="Wrap" Margin="0,10,0,0" />
         </StackPanel>
-        <Border Grid.Row="2" Background="White" Padding="20,12">
+        <Border Grid.Row="2" Background="{StaticResource RocaMayaWhiteBrush}" Padding="20,12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Style="{StaticResource AppButton}" x:Name="CancelButton" Content="Cancelar" IsCancel="True" Click="Cancel_Click"
                         Margin="0,0,8,0" />

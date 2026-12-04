@@ -45,7 +45,7 @@
                 </Grid.ColumnDefinitions>
                 <DataGrid ScrollViewer.HorizontalScrollBarVisibility="Auto" ItemsSource="{Binding CashSessions}"
                           SelectedItem="{Binding SelectedSession}" SelectionChanged="Session_SelectionChanged" AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True"
-                          CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" Background="White"
+                          CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" Background="{StaticResource RocaMayaWhiteBrush}"
                           BorderBrush="{StaticResource RocaMayaBorderBrush}" GridLinesVisibility="Horizontal"
                           HorizontalGridLinesBrush="{StaticResource RocaMayaDividerBrush}" VerticalGridLinesBrush="Transparent">
                     <DataGrid.Columns>
@@ -67,10 +67,10 @@
                         <StackPanel Margin="0,0,14,4"><TextBlock Text="VENTAS EN EFECTIVO" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" /><TextBlock Text="{Binding SelectedSession.TotalVentasContado, StringFormat='L {0:N2}', TargetNullValue='L 0.00'}" Margin="0,3,0,0" FontSize="14" FontWeight="SemiBold" /></StackPanel>
                         <StackPanel Margin="0,0,14,4"><TextBlock Text="ESPERADO" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" /><TextBlock Text="{Binding SelectedSession.MontoEsperado, StringFormat='L {0:N2}', TargetNullValue='L 0.00'}" Margin="0,3,0,0" FontSize="14" FontWeight="SemiBold" /></StackPanel>
                         <StackPanel Margin="0,0,14,4"><TextBlock Text="CONTADO" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" /><TextBlock Text="{Binding SelectedSession.MontoRealContado, StringFormat='L {0:N2}', TargetNullValue='L 0.00'}" Margin="0,3,0,0" FontSize="14" FontWeight="SemiBold" /></StackPanel>
-                        <StackPanel Margin="0,0,14,4"><TextBlock Text="DIFERENCIA" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" /><TextBlock Text="{Binding SelectedSession.Diferencia, StringFormat='L {0:N2}', TargetNullValue='L 0.00'}" Margin="0,3,0,0" FontSize="14" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlueSecondaryBrush}" /></StackPanel>
+                        <StackPanel Margin="0,0,14,4"><TextBlock Text="DIFERENCIA" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" /><TextBlock Text="{Binding SelectedSession.Diferencia, StringFormat='L {0:N2}', TargetNullValue='L 0.00'}" Margin="0,3,0,0" FontSize="14" FontWeight="Bold" Foreground="{StaticResource RocaMayaActionBrush}" /></StackPanel>
                     </WrapPanel>
                     <DataGrid Grid.Row="1" ScrollViewer.HorizontalScrollBarVisibility="Auto" ItemsSource="{Binding SelectedCashSales}" SelectedItem="{Binding SelectedSale}" SelectionChanged="Sale_SelectionChanged" AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True"
-                              CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" Background="White"
+                              CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" Background="{StaticResource RocaMayaWhiteBrush}"
                               BorderBrush="{StaticResource RocaMayaBorderBrush}" GridLinesVisibility="Horizontal"
                               HorizontalGridLinesBrush="{StaticResource RocaMayaDividerBrush}" VerticalGridLinesBrush="Transparent">
                         <DataGrid.Columns>
@@ -82,7 +82,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
                     <TextBlock Grid.Row="2" Text="Detalle de la venta" Margin="0,8,0,6" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                    <DataGrid Grid.Row="3" ItemsSource="{Binding SelectedSaleDetails}" AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" Background="White" BorderBrush="{StaticResource RocaMayaBorderBrush}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource RocaMayaDividerBrush}">
+                    <DataGrid Grid.Row="3" ItemsSource="{Binding SelectedSaleDetails}" AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource RocaMayaDividerBrush}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="PRODUCTO ID" Binding="{Binding ProductoID}" Width="*" />
                             <DataGridTextColumn Header="CANTIDAD" Binding="{Binding Cantidad}" Width="*" />

@@ -1,5 +1,6 @@
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
+using SistemaRocaMaya.Assets;
 
 namespace SistemaRocaMaya.Services.Reports;
 
@@ -71,7 +72,7 @@ public class TableReportDocument(string companyName, string title, string period
                 {
                     for (var index = 0; index < columns.Count; index++)
                     {
-                        var cell = table.Cell().Background(row.IsTotal ? PaleBlue : "#FFFFFF")
+                        var cell = table.Cell().Background(row.IsTotal ? PaleBlue : BrandPalette.Hex("White"))
                             .BorderBottom(0.5f).BorderColor(Divider).Padding(6);
                         if (columns[index].Numeric) cell = cell.AlignRight();
                         var text = cell.Text(row.Cells[index]);

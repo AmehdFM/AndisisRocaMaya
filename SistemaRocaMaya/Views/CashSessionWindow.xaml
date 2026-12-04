@@ -17,7 +17,7 @@
         </Border>
         <Grid Grid.Row="1" Margin="18,14">
             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-            <Border Background="White" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1" Padding="12,9"
+            <Border Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1" Padding="12,9"
                     Visibility="{Binding ExpectedPanelVisibility}">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
@@ -37,7 +37,7 @@
                     <TextBlock Grid.Column="1" Text="CANTIDAD" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
                     <TextBlock Grid.Column="2" Text="SUBTOTAL" Margin="0,0,10,0" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
                 </Grid>
-                <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1">
+                <Border Grid.Row="1" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding Rows}">
                         <ItemsControl.ItemTemplate>
@@ -47,7 +47,7 @@
                                     <TextBlock Text="{Binding DenominationText}" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
                                     <TextBox Grid.Column="1" Text="{Binding QuantityText, UpdateSourceTrigger=PropertyChanged}"
                                              Height="29" Padding="4,0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
-                                             Background="White" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}" />
+                                             Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}" />
                                     <TextBlock Grid.Column="2" Text="{Binding SubtotalText}" Margin="0,0,2,0" VerticalAlignment="Center"
                                                HorizontalAlignment="Right" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
                                 </Grid>
@@ -60,12 +60,12 @@
             <Border Grid.Row="2" Background="{StaticResource RocaMayaBlackPrimaryBrush}" Padding="12,9">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <TextBlock Text="TOTAL CONTADO" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="White" />
-                    <TextBlock Grid.Column="1" Text="{Binding TotalText}" VerticalAlignment="Center" FontSize="18" FontWeight="Bold" Foreground="White" />
+                    <TextBlock Text="TOTAL CONTADO" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{StaticResource RocaMayaWhiteBrush}" />
+                    <TextBlock Grid.Column="1" Text="{Binding TotalText}" VerticalAlignment="Center" FontSize="18" FontWeight="Bold" Foreground="{StaticResource RocaMayaWhiteBrush}" />
                 </Grid>
             </Border>
         </Grid>
-        <Border Grid.Row="2" Background="White" Padding="18,10">
+        <Border Grid.Row="2" Background="{StaticResource RocaMayaWhiteBrush}" Padding="18,10">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Style="{StaticResource AppButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click" Margin="0,0,8,0" />
                 <Button Style="{StaticResource AppPrimaryButton}" Content="{Binding ActionLabel}" Click="Confirm_Click" IsEnabled="{Binding IsValid}" />

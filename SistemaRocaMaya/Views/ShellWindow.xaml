@@ -29,15 +29,6 @@
         <DataTemplate DataType="{x:Type vm:SalesViewModel}"><views:SalesView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:AccountingViewModel}"><views:AccountingView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
-        <Style x:Key="NavigationButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="8" />
-            <Setter Property="Margin" Value="8,2" />
-            <Setter Property="MinHeight" Value="40" />
-            <Setter Property="Foreground" Value="{StaticResource RocaMayaNavigationTextBrush}" />
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
     </Window.Resources>
     <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
@@ -50,11 +41,11 @@
                             Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolVisibility}}">
                         <StackPanel>
                             <TextBlock Text="SESIÓN" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaNavigationMutedBrush}" />
-                            <TextBlock Text="{Binding SessionLabel}" Foreground="White" FontSize="13" FontWeight="SemiBold" Margin="0,3,0,0" />
+                            <TextBlock Text="{Binding SessionLabel}" Foreground="{StaticResource RocaMayaWhiteBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,3,0,0" />
                         </StackPanel>
                     </Border>
                     <Button Content="☰" FontSize="18" Width="32" HorizontalAlignment="Right"
-                            Style="{StaticResource NavigationButtonStyle}" Click="ToggleSidebar_Click"
+                            Style="{StaticResource AppNavigationButton}" Click="ToggleSidebar_Click"
                             ToolTip="Contraer o desplegar la barra lateral" />
                 </Grid>
                 <ListBox x:Name="NavigationList" Grid.Row="1" ItemsSource="{Binding Sections}"
@@ -76,7 +67,7 @@
                             </Setter>
                             <Style.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource RocaMayaNavigationHoverBrush}" /></Trigger>
-                                <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{StaticResource RocaMayaBlueSecondaryBrush}" /></Trigger>
+                                <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{StaticResource RocaMayaActionBrush}" /></Trigger>
                             </Style.Triggers>
                         </Style>
                     </ListBox.ItemContainerStyle>
@@ -93,7 +84,7 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
-                <Button Grid.Row="2" Content="↪  Cerrar sesión" Style="{StaticResource NavigationButtonStyle}"
+                <Button Grid.Row="2" Content="↪  Cerrar sesión" Style="{StaticResource AppNavigationButton}"
                         HorizontalContentAlignment="Left" Click="SignOut_Click" />
             </Grid>
         </Border>

@@ -170,7 +170,7 @@
                         IsDefault="True" IsEnabled="{Binding IsDatabaseReady}" Click="SignIn_Click" />
 
                 <TextBlock HorizontalAlignment="Center" Margin="0,12,0,0">
-                    <Hyperlink Click="SwitchMode_Click" Foreground="{StaticResource RocaMayaBlueSecondaryBrush}">
+                    <Hyperlink Click="SwitchMode_Click">
                         <Run x:Name="SwitchModeLabel" Text="Entrar como gerente" />
                     </Hyperlink>
                 </TextBlock>

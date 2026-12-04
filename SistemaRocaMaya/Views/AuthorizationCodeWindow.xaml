@@ -21,7 +21,7 @@
             <views:FieldFeedback x:Name="CodeFeedback">
                 <Grid>
                     <PasswordBox x:Name="CodeBox" Height="34" Padding="10,0"
-                                 VerticalContentAlignment="Center" Background="White"
+                                 VerticalContentAlignment="Center" Background="{StaticResource RocaMayaWhiteBrush}"
                                  BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}" />
                     <TextBox x:Name="VisibleCodeBox" Visibility="Collapsed" Height="34" Padding="10,0"
                              AutomationProperties.Name="Código de autorización" AllowDrop="False"
@@ -29,7 +29,7 @@
                 </Grid>
             </views:FieldFeedback>
         </StackPanel>
-        <Border Grid.Row="2" Background="White" Padding="18,10">
+        <Border Grid.Row="2" Background="{StaticResource RocaMayaWhiteBrush}" Padding="18,10">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Style="{StaticResource AppButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click"
                         Margin="0,0,8,0" />

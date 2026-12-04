@@ -4,6 +4,7 @@ using System.Reflection;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using SistemaRocaMaya.Assets;
 
 namespace SistemaRocaMaya.Services.Reports;
 
@@ -30,9 +31,9 @@ Métodos:
 */
 public abstract class ReportDocument : IDocument
 {
-    protected const string Blue = "#3888C0";
-    protected const string PaleBlue = "#EAF5FB";
-    protected const string Divider = "#C8DCE8";
+    protected static readonly string Blue = BrandPalette.Hex("Action");
+    protected static readonly string PaleBlue = BrandPalette.Hex("BlueSurface");
+    protected static readonly string Divider = BrandPalette.Hex("Border");
     private static readonly string Logo = LoadLogo();
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("es-HN");
     private readonly string _companyName;
@@ -65,8 +66,9 @@ public abstract class ReportDocument : IDocument
         container.Page(page =>
         {
             page.Size(IsLandscape ? PageSizes.Letter.Landscape() : PageSizes.Letter);
+            page.PageColor(BrandPalette.Hex("White"));
             page.Margin(36);
-            page.DefaultTextStyle(style => style.FontSize(10).FontColor("#080818"));
+            page.DefaultTextStyle(style => style.FontSize(10).FontColor(BrandPalette.Hex("BlackPrimary")));
             page.Header().PaddingBottom(16).Column(column =>
             {
                 column.Item().Row(row =>
@@ -107,6 +109,6 @@ public abstract class ReportDocument : IDocument
             .GetManifestResourceStream("SistemaRocaMaya.Assets.ReportWordmark.svg")
             ?? throw new InvalidOperationException("No se encontró el logotipo del reporte.");
         using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
+        return reader.ReadToEnd().Replace("currentColor", BrandPalette.Hex("BluePrimary"));
     }
 }

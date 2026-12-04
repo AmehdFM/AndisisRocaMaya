@@ -9,7 +9,7 @@
             <Setter Property="Height" Value="34" />
             <Setter Property="Padding" Value="10,0" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Background" Value="White" />
+            <Setter Property="Background" Value="{StaticResource RocaMayaWhiteBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource RocaMayaBluePrimaryBrush}" />
         </Style>
         <Style TargetType="Button" BasedOn="{StaticResource AppButton}" />
@@ -36,7 +36,7 @@
             <TextBox Text="{Binding EditedSupplier.Correo, UpdateSourceTrigger=PropertyChanged}" />
             <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Foreground="{StaticResource RocaMayaDangerBrush}" Margin="0,8,0,0" />
         </StackPanel>
-        <Border Grid.Row="2" Background="White" Padding="20,12">
+        <Border Grid.Row="2" Background="{StaticResource RocaMayaWhiteBrush}" Padding="20,12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Style="{StaticResource AppButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click" Margin="0,0,8,0" />
                 <Button Style="{StaticResource AppPrimaryButton}" Content="Guardar proveedor" Click="Create_Click" />
