@@ -5,6 +5,7 @@ from xml.etree import ElementTree as Xml
 from generate_design_tokens import ROOT, SOURCE, read_tokens
 
 ASSETS = ROOT / "SistemaRocaMaya/Assets"
+VIEWS = ROOT / "SistemaRocaMaya/Views"
 WPF = "{http://schemas.microsoft.com/winfx/2006/xaml/presentation}"
 
 
@@ -17,6 +18,24 @@ def relative_luminance(color):
 
 
 class ReleaseQualityTests(unittest.TestCase):
+    def test_product_kardex_keeps_date_filters_and_report_actions(self):
+        view = Xml.parse(VIEWS / "InventoryView.xaml")
+        tab = next(node for node in view.iter(WPF + "TabItem") if node.get("Header") == "Kardex PEPS")
+        content = next(tab.iter(WPF + "ContentControl"))
+        key = content.get("ContentTemplate").removeprefix("{StaticResource ").removesuffix("}")
+        template = next(node for node in view.iter(WPF + "DataTemplate")
+                        if node.get("{http://schemas.microsoft.com/winfx/2006/xaml}Key") == key)
+        self.assertCountEqual([node.get("SelectedDate") for node in template.iter(WPF + "DatePicker")],
+                              ["{Binding StartDate}", "{Binding EndDate}"])
+        self.assertCountEqual([node.get("Command") for node in template.iter(WPF + "Button") if node.get("Command")],
+                              ["{Binding LoadHistoryCommand}", "{Binding ExportKardexCommand}", "{Binding PrintKardexCommand}"])
+
+    def test_customer_table_keeps_type_identity_and_phone(self):
+        view = Xml.parse(VIEWS / "CustomersView.xaml")
+        table = next(node for node in view.iter(WPF + "DataGrid") if node.get("ItemsSource") == "{Binding Customers}")
+        self.assertCountEqual([node.get("Header") for node in table.iter(WPF + "DataGridTextColumn")],
+                              ["Cliente", "Tipo", "Identidad / RTN", "Teléfono"])
+
     def test_brand_assets_match_approved_origins(self):
         branding = SOURCE.parent / "Branding"
         self.assertEqual((ASSETS / "ConsulfarmaRocaMaya_Icon.ico").read_bytes(),

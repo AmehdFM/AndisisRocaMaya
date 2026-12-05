@@ -167,6 +167,8 @@
                             <StackPanel MinWidth="{StaticResource RocaMaya.Kpi.Sizes.SM.PreferredWidth}">
                                 <TextBlock Text="Efectivo neto del día" Style="{StaticResource AnalyticsKpiLabel}" />
                                 <TextBlock ToolTip="Ingresos menos egresos de la sesión" Text="{Binding NetCashText}" Style="{StaticResource AnalyticsKpiValue}" />
+                                <TextBlock Text="{Binding CashTotalText, StringFormat='Ventas y abonos · {0}'}"
+                                           Style="{StaticResource AnalyticsKpiComparison}" />
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource AnalyticsSurface}" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">

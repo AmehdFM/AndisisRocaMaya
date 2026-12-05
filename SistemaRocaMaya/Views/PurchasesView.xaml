@@ -13,6 +13,9 @@
             <DockPanel>
                 <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}"
                        Style="{StaticResource CatalogWordmark}" Margin="16,0,0,0" />
+                <Button DockPanel.Dock="Right" Content="Ver productos" Style="{StaticResource ModuleFilterButton}"
+                        VerticalAlignment="Center" Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        CommandParameter="Productos" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}" />
                 <TextBlock Text="{Binding SelectedItem.Header, ElementName=PurchaseTabs}"
                            Style="{StaticResource CatalogTitle}" VerticalAlignment="Center" />
             </DockPanel>
@@ -31,7 +34,7 @@
                         <StackPanel>
                             <TextBlock Text="Proveedor" FontWeight="SemiBold" />
                             <ComboBox x:Name="SupplierPicker" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}"
-                                      IsEnabled="{Binding CanChangeSupplier}" IsEditable="True" IsTextSearchEnabled="True"
+                                      IsEditable="True" IsTextSearchEnabled="True"
                                       DisplayMemberPath="Nombre" TextSearch.TextPath="Nombre" AutomationProperties.Name="Buscar proveedor" />
                             <TextBlock Text="Producto" FontWeight="SemiBold" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
                             <DockPanel>
@@ -41,6 +44,23 @@
                                           IsEditable="True" IsTextSearchEnabled="True" DisplayMemberPath="Nombre"
                                           TextSearch.TextPath="Nombre" AutomationProperties.Name="Buscar producto del proveedor" />
                             </DockPanel>
+                            <CheckBox Content="Buscar en todo el catálogo" IsChecked="{Binding ShowAllProducts}"
+                                      Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
+                            <views:CatalogSearch Placeholder="Filtrar por nombre o código" />
+                            <Expander Header="Tabla de productos">
+                                <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding Products}"
+                                          SelectedItem="{Binding SelectedProduct}" MaxHeight="192"
+                                          AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                                          HeadersVisibility="Column" AutomationProperties.Name="Productos para comprar">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Producto" Binding="{Binding Nombre}" Width="*" ElementStyle="{StaticResource ModuleCellText}" />
+                                        <DataGridTextColumn Header="Código" Binding="{Binding ProductoCodigo}" Width="*" ElementStyle="{StaticResource ModuleCellText}" />
+                                        <DataGridTextColumn Header="Existencia" Binding="{Binding Cantidad}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" />
+                                        <DataGridTextColumn Header="Costo actual" Binding="{Binding Costo, StringFormat='L {0:N2}'}" Width="Auto"
+                                                            ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Expander>
                             <Border Style="{StaticResource ModuleRecordCard}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
                                 <StackPanel>
                                     <TextBlock Text="{Binding SelectedProduct.Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -60,7 +80,23 @@
                                          Text="{Binding LineTax, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
                             </Expander>
                             <Button HorizontalAlignment="Right" Content="Agregar al carrito" Click="AddToCart_Click"
-                                    Style="{StaticResource ModuleFilterPrimaryButton}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
+                                    Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource ModuleFilterPrimaryButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding (Validation.HasError), ElementName=QuantityInput}" Value="True">
+                                                <Setter Property="IsEnabled" Value="False" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding (Validation.HasError), ElementName=UnitCostInput}" Value="True">
+                                                <Setter Property="IsEnabled" Value="False" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding (Validation.HasError), ElementName=LineTaxInput}" Value="True">
+                                                <Setter Property="IsEnabled" Value="False" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
                         </StackPanel>
                     </ScrollViewer>
                     <DockPanel Grid.Column="1">

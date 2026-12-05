@@ -102,6 +102,9 @@ public partial class InventoryViewModel : ViewModelBase
     [RelayCommand]
     public Task SearchAsync() => RunAsync(RefreshAsync);
 
+    partial void OnStartDateChanged(DateTime value) => _appliedKardex = null;
+    partial void OnEndDateChanged(DateTime value) => _appliedKardex = null;
+
     /* Limpia movimientos al cambiar producto. */
     partial void OnSelectedProductChanged(Producto? value)
     {
@@ -194,6 +197,8 @@ public partial class InventoryViewModel : ViewModelBase
         var product = SelectedProduct ?? throw new InvalidOperationException("Selecciona un producto.");
         var snapshot = _appliedKardex ?? await QueryKardexAsync(product,
             DateOnly.FromDateTime(StartDate), DateOnly.FromDateTime(EndDate));
+        ReplaceItems(SelectedProductHistory, snapshot.Rows);
+        _appliedKardex = snapshot;
         return new TableReportDocument(await GetReportIssuerAsync(_configuracionService), "Kardex PEPS", snapshot.Criteria,
             [new("Fecha"), new("Referencia"), new("Entrada", Numeric: true), new("Salida", Numeric: true),
                 new("Costo", Numeric: true), new("Existencia", Numeric: true), new("Valor", Numeric: true)],

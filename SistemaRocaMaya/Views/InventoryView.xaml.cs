@@ -25,7 +25,7 @@ public partial class InventoryView : UserControl
     {
         if (DataContext is not InventoryViewModel { IsManager: true, IsBusy: false } viewModel) return;
 
-        var draft = Editor.IsVisible ? viewModel.EditedProduct : null;
+        var draft = ProductDetailsTab.Visibility == Visibility.Visible ? viewModel.EditedProduct : null;
         viewModel.New();
         try
         {
@@ -56,15 +56,22 @@ public partial class InventoryView : UserControl
         }
 
         Editor.Prepare(viewModel);
-        Editor.Visibility = Visibility.Visible;
+        ProductDetailsTab.Visibility = Visibility.Visible;
+        ProductPanelTabs.SelectedItem = ProductDetailsTab;
     }
 
-    private void CloseEditor(object? sender, EventArgs e) => Editor.Visibility = Visibility.Collapsed;
+    private void CloseEditor(object? sender, EventArgs e)
+    {
+        ProductPanelTabs.SelectedItem = KardexTab;
+        ProductDetailsTab.Visibility = Visibility.Collapsed;
+    }
 
     /* Carga historial del producto seleccionado. */
     private async void Product_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (DataContext is InventoryViewModel { IsManager: true, IsBusy: false, SelectedProduct: not null } viewModel)
-            await viewModel.LoadHistoryAsync();
+        if (sender is not ListBox { IsVisible: true, SelectedItem: Producto product } ||
+            DataContext is not InventoryViewModel { IsManager: true, IsBusy: false } viewModel) return;
+        viewModel.SelectedProduct = product;
+        await viewModel.LoadHistoryAsync();
     }
 }

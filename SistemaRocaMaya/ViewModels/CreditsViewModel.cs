@@ -156,6 +156,7 @@ public partial class CreditsViewModel : ViewModelBase
                 throw new InvalidOperationException("El abono requiere autorización de gerencia.");
         }
         await _creditoService.RegistrarAbonoAsync(credit.CreditoID, PaymentAmount, requiereCajaAbierta: !IsManager, soloSesionActual: !IsManager);
+        _appliedAging = null;
         PaymentAmount = 0m;
         await RefreshCreditsAsync(credit.ClienteID!.Value);
         StatusMessage = "Abono registrado.";
@@ -163,13 +164,18 @@ public partial class CreditsViewModel : ViewModelBase
 
     /* Carga saldos clasificados por antigüedad. */
     [RelayCommand]
-    public Task LoadAgingAsync() => RunAsync(async () =>
+    public Task LoadAgingAsync() => RunAsync(ApplyAgingAsync);
+
+    private async Task ApplyAgingAsync()
     {
         var snapshot = await QueryAgingAsync();
         ReplaceItems(AgingCustomers, snapshot.Rows);
         _appliedAging = snapshot;
         RefreshAgingCharts();
-    });
+    }
+
+    partial void OnAgingSearchTextChanged(string value) => _appliedAging = null;
+    partial void OnAgingAsOfDateChanged(DateTime value) => _appliedAging = null;
 
     partial void OnAgingOrderChanged(string value) => RefreshAgingCharts();
     partial void OnAgingLimitChanged(string value) => RefreshAgingCharts();
@@ -293,7 +299,8 @@ public partial class CreditsViewModel : ViewModelBase
     private async Task<TableReportDocument> CreateAgingReportAsync()
     {
         RequireManager();
-        var snapshot = _appliedAging ?? await QueryAgingAsync();
+        if (_appliedAging is null) await ApplyAgingAsync();
+        var snapshot = _appliedAging!;
         var rows = snapshot.Rows;
         return new TableReportDocument(await GetReportIssuerAsync(_configuracionService),
             "Antigüedad de cuentas por cobrar", snapshot.Criteria,

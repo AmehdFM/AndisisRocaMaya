@@ -63,7 +63,7 @@
                             <ColumnDefinition Width="5*" />
                         </Grid.ColumnDefinitions>
                         <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
-                            <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar cliente" />
+                            <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre, teléfono o identidad/RTN" />
                             <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding CustomersWithCredit}"
                                      SelectedItem="{Binding SelectedCustomer}" SelectionChanged="Customer_SelectionChanged">
                                 <ListBox.ItemTemplate>
@@ -74,6 +74,8 @@
                                                 <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                 <TextBlock Text="{Binding Identificacion}" />
                                                 <TextBlock Text="{Binding Telefono}" />
+                                                <TextBlock Text="{Binding ClienteCodigo}" TextTrimming="CharacterEllipsis" ToolTip="{Binding ClienteCodigo}" />
+                                                <TextBlock Text="{Binding TipoCliente, Converter={StaticResource EnumLabel}}" />
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>
@@ -83,8 +85,12 @@
                         <DockPanel Grid.Column="1">
                             <Grid DockPanel.Dock="Top" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding SelectedCustomer.Nombre, FallbackValue='Selecciona un cliente'}"
-                                           FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                <StackPanel>
+                                    <Button Content="Clientes" Style="{StaticResource ModuleFilterButton}" Click="ShowCustomers_Click"
+                                            HorizontalAlignment="Left" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}" />
+                                    <TextBlock Text="{Binding SelectedCustomer.Nombre, FallbackValue='Selecciona un cliente'}"
+                                               FontWeight="SemiBold" TextWrapping="Wrap" />
+                                </StackPanel>
                                 <TextBlock Grid.Column="1" Text="{Binding SelectedCustomerBalanceText, StringFormat='Saldo pendiente · {0}'}"
                                            FontWeight="SemiBold" />
                             </Grid>
@@ -102,6 +108,8 @@
                                                             <TextBlock Text="{Binding Numero, StringFormat='Factura {0}'}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                             <TextBlock Text="{Binding Fecha, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" />
                                                             <TextBlock Text="{Binding Credito.FechaVencimiento, StringFormat='Vence el {0:dd/MM/yyyy}', TargetNullValue='Sin vencimiento'}" />
+                                                            <TextBlock Text="{Binding Credito.CreditoCodigo, StringFormat='Crédito · {0}'}" TextWrapping="Wrap" />
+                                                            <TextBlock Text="{Binding Credito.FechaInicio, StringFormat='Inicio · {0:dd/MM/yyyy}'}" />
                                                             <TextBlock Text="{Binding Credito.Estado, Converter={StaticResource EnumLabel}}" />
                                                         </StackPanel>
                                                     </DockPanel>
@@ -119,6 +127,10 @@
                                                         <TextBlock Text="{Binding Factura.Total, StringFormat='Total de factura · L {0:N2}'}"
                                                                    Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                                                         <TextBlock Text="{Binding TotalAbonado, StringFormat='Abonado · L {0:N2}'}"
+                                                                   Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                                                        <TextBlock Text="{Binding Credito.SaldoCapital, StringFormat='Capital pendiente · L {0:N2}'}"
+                                                                   Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                                                        <TextBlock Text="{Binding Credito.SaldoInteres, StringFormat='Interés pendiente · L {0:N2}'}"
                                                                    Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                                                         <TextBlock Text="{Binding Saldo, StringFormat='Saldo · L {0:N2}'}" FontWeight="SemiBold" />
                                                     </WrapPanel>

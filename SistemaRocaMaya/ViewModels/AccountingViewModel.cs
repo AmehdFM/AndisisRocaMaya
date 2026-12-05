@@ -89,6 +89,11 @@ public partial class AccountingViewModel : ViewModelBase
     [ObservableProperty]
     private string _indicatorChartPeriod = "";
 
+    partial void OnStartDateChanged(DateTime value) => _appliedReport = null;
+    partial void OnEndDateChanged(DateTime value) => _appliedReport = null;
+    partial void OnCutoffDateChanged(DateTime value) => _appliedReport = null;
+    partial void OnSelectedAccountChanged(CuentaContable? value) => _appliedReport = null;
+
     /* Recibe servicios para coordinar contabilidad. */
     public AccountingViewModel(IContabilidadService contabilidadService, IReporteService reporteService,
         IConfiguracionService configuracionService, IAutenticacionService authentication) : base(authentication)
@@ -139,7 +144,7 @@ public partial class AccountingViewModel : ViewModelBase
     private async Task RefreshSectionAsync()
     {
         var section = SelectedSection;
-        _appliedReport = (section, await QuerySectionAsync(section, refreshView: true));
+        _appliedReport = (section, await QuerySectionAsync(section));
     }
 
     /* Consulta resumen y seis mensualidades. */
@@ -167,14 +172,12 @@ public partial class AccountingViewModel : ViewModelBase
     private async Task<ReportDocument> CreateReportAsync(string section)
     {
         RequireManager();
-        var applied = _appliedReport;
-        var build = applied is { } snapshot && snapshot.Section == section
-            ? snapshot.Build
-            : await QuerySectionAsync(section, refreshView: false);
-        return build(await GetReportIssuerAsync(_configuracionService));
+        if (_appliedReport is not { } applied || applied.Section != section)
+            await RefreshSectionAsync();
+        return _appliedReport!.Value.Build(await GetReportIssuerAsync(_configuracionService));
     }
 
-    private async Task<Func<ReportIssuer, ReportDocument>> QuerySectionAsync(string section, bool refreshView)
+    private async Task<Func<ReportIssuer, ReportDocument>> QuerySectionAsync(string section)
     {
         RequireManager();
         var from = DateOnly.FromDateTime(StartDate);
@@ -186,11 +189,11 @@ public partial class AccountingViewModel : ViewModelBase
         {
             case "Resumen contable":
                 var indicators = await _reporteService.ObtenerIndicadoresAsync(from, to);
-                if (refreshView) await LoadIndicatorsAsync(indicators, to);
+                await LoadIndicatorsAsync(indicators, to);
                 return issuer => new FinancialIndicatorsDocument(issuer, from, to, indicators);
             case "Libro diario":
                 var journal = await _reporteService.ObtenerLibroDiarioAsync(from, to);
-                if (refreshView) ReplaceItems(JournalEntries, journal);
+                ReplaceItems(JournalEntries, journal);
                 return issuer => new TableReportDocument(issuer, "Libro diario", period,
                     [new("Fecha"), new("Asiento"), new("Descripción", 2), new("Cuenta", 2),
                         new("Debe", Numeric: true), new("Haber", Numeric: true)],
@@ -201,7 +204,7 @@ public partial class AccountingViewModel : ViewModelBase
                 if (account is null) throw new InvalidOperationException("Selecciona una cuenta contable.");
                 var accountCriteria = $"{account.CuentaContableCodigo} · {account.Nombre} · {period}";
                 var ledger = await _reporteService.ObtenerLibroMayorAsync(account.CuentaContableID, from, to);
-                if (refreshView) ReplaceItems(LedgerEntries, ledger);
+                ReplaceItems(LedgerEntries, ledger);
                 return issuer => new TableReportDocument(issuer, "Libro mayor", accountCriteria,
                     [new("Fecha"), new("Asiento"), new("Descripción", 2), new("Debe", Numeric: true),
                         new("Haber", Numeric: true), new("Saldo", Numeric: true)],
@@ -210,11 +213,11 @@ public partial class AccountingViewModel : ViewModelBase
                     landscape: true);
             case "Estado de resultados":
                 var income = await _reporteService.ObtenerEstadoResultadosAsync(from, to);
-                if (refreshView) IncomeStatement = income;
+                IncomeStatement = income;
                 return issuer => CreateIncomeStatement(issuer, period, income);
             case "Estado de situación financiera":
                 var position = await _reporteService.ObtenerSituacionFinancieraAsync(cutoff);
-                if (refreshView) FinancialPosition = position;
+                FinancialPosition = position;
                 return issuer => new FinancialPositionDocument(issuer, cutoff, position);
             default:
                 throw new InvalidOperationException("Selecciona una sección contable válida.");

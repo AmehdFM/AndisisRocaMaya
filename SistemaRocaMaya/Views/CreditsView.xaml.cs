@@ -35,6 +35,12 @@ public partial class CreditsView : UserControl
         await viewModel.OpenAgingCustomerAsync(customer.Id);
     }
 
+    private void ShowCustomers_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is CreditsViewModel { IsManager: true, IsBusy: false } viewModel)
+            viewModel.SelectedCustomer = null;
+    }
+
     /* Solicita autorización y registra abono. */
     private async void RecordPayment_Click(object sender, RoutedEventArgs e)
     {
