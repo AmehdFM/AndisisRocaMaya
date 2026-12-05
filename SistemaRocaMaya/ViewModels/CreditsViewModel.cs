@@ -153,7 +153,7 @@ public partial class CreditsViewModel : ViewModelBase
                 && !await Authentication.ValidarCodigoAutorizacionAsync(code))
                 throw new InvalidOperationException("El abono requiere autorización de gerencia.");
         }
-        await _creditoService.RegistrarAbonoAsync(credit.CreditoID, PaymentAmount);
+        await _creditoService.RegistrarAbonoAsync(credit.CreditoID, PaymentAmount, requiereCajaAbierta: !IsManager);
         PaymentAmount = 0m;
         await RefreshCreditsAsync(credit.ClienteID!.Value);
         if (SelectedCustomer?.ClienteID == credit.ClienteID)

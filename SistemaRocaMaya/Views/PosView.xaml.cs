@@ -14,6 +14,8 @@ Ninguno.
 Métodos:
 - PosView: Inicializa componentes visuales para ventas.
 - AddProduct_Click: Valida cantidad y agrega producto.
+- ClearCart_Click: Solicita confirmación antes de vaciar la venta.
+- PaymentSelection_Changed: Aplica la selección de pago o cliente inmediatamente.
 - CreateCustomer_Click: Abre formulario y selecciona el cliente creado.
 - Checkout_Click: Confirma condiciones y procesa venta.
 - ToggleCashSession_Click: Coordina apertura o cierre monetario.
@@ -76,6 +78,21 @@ public partial class PosView : UserControl
     {
         if (sender is TextBox { DataContext: CartItemViewModel item } box)
             box.SetCurrentValue(TextBox.TextProperty, item.Quantity.ToString(CultureInfo.InvariantCulture));
+    }
+
+    /* Confirma únicamente el borrado completo de la venta actual. */
+    private void ClearCart_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not PosViewModel viewModel || viewModel.IsBusy || viewModel.CartItems.Count == 0) return;
+        if (MessageBox.Show(Window.GetWindow(this), "¿Deseas quitar todos los productos de la venta actual?",
+            "Vaciar venta", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
+            viewModel.ClearCart();
+    }
+
+    /* Aplica los ComboBox sin esperar a confirmar el resto del formulario. */
+    private void PaymentSelection_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        FormRoot.BindingGroup.CommitEdit();
     }
 
     /* Reutiliza el formulario de clientes y selecciona el registro guardado. */

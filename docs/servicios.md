@@ -35,10 +35,10 @@ Crear un período contable abierto para la fecha de las operaciones. Sus fechas 
 ## Operaciones
 
 - Clientes, proveedores y productos: los servicios validan los datos y códigos; las existencias iniciales se registran por compras, no editando la cantidad del catálogo.
-- Compras: guardar factura y detalles, registrar existencias, generar egreso si es al contado y generar el asiento en una transacción.
+- Compras: guardar factura y detalles, registrar existencias, generar egreso si es al contado y generar el asiento en una transacción. No requieren caja abierta; si está cerrada, el egreso se conserva sin sesión asociada.
 - Ventas: comprobar caja y existencias, consumir PEPS, guardar factura y detalles, crear crédito o ingreso de caja y generar el asiento en una transacción.
 - Créditos: una factura puede originar un crédito; el capital coincide con el total de la venta y el vencimiento se proporciona explícitamente.
-- Abonos: aplicar primero el interés ya registrado y después el capital; guardar el abono, ingreso de caja y asiento en una transacción.
+- Abonos: aplicar primero el interés ya registrado y después el capital; guardar el abono, ingreso de caja y asiento en una transacción. Gerencia puede registrarlos con caja cerrada, conservando el ingreso sin sesión asociada. El empleado mantiene el requisito de caja abierta.
 - Caja: una sesión abierta a la vez; los movimientos incluyen ventas, abonos, compras y otros ingresos/egresos. El cierre calcula efectivo esperado y diferencia contra el conteo.
 - Contabilidad: cada asiento debe estar balanceado, utilizar cuentas activas y pertenecer a un período abierto. Un documento no puede contabilizarse dos veces.
 - Reportes: consultas de diario, mayor, ventas por sesión, Kardex, resultados, situación financiera, antigüedad de saldos, indicadores e historial por proveedor.

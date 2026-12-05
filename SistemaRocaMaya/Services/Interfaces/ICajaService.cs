@@ -10,7 +10,7 @@ Métodos:
 - ObtenerSesionAbiertaAsync(): Consulta sesión actualmente abierta existente.
 - ObtenerSesionesAsync(DateOnly desde, DateOnly hasta): Lista sesiones dentro del período.
 - AbrirAsync(decimal montoInicial): Abre caja validando fondo inicial.
-- RegistrarMovimientoAsync(MovimientoCaja movimiento): Registra movimiento actualizando efectivo esperado.
+- RegistrarMovimientoAsync: Registra movimientos y permite operaciones administrativas sin sesión abierta.
 - ObtenerMovimientosAsync(int sesionCajaId): Lista movimientos ordenados por sesión.
 - CalcularMontoEsperadoAsync(int sesionCajaId): Calcula efectivo inicial más movimientos.
 - CerrarAsync(int sesionCajaId, decimal montoRealContado): Cierra caja conciliando efectivo contado.
@@ -23,8 +23,8 @@ public interface ICajaService
     Task<IReadOnlyList<SesionCaja>> ObtenerSesionesAsync(DateOnly desde, DateOnly hasta);
     /* Abre caja validando fondo inicial. */
     Task<SesionCaja> AbrirAsync(decimal montoInicial);
-    /* Registra movimiento actualizando efectivo esperado. */
-    Task<MovimientoCaja> RegistrarMovimientoAsync(MovimientoCaja movimiento);
+    /* Exige caja abierta por defecto; gerencia puede conservar movimientos sin sesión. */
+    Task<MovimientoCaja> RegistrarMovimientoAsync(MovimientoCaja movimiento, bool requiereCajaAbierta = true);
     /* Lista movimientos ordenados por sesión. */
     Task<IReadOnlyList<MovimientoCaja>> ObtenerMovimientosAsync(int sesionCajaId);
     /* Calcula efectivo inicial más movimientos. */

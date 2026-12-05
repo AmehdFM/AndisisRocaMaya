@@ -19,7 +19,7 @@ Métodos:
 - ObtenerAbonosAsync(int creditoId): Lista abonos cronológicos del crédito.
 - ObtenerSaldoClienteAsync(int clienteId): Suma capital e intereses pendientes.
 - CrearAsync(Credito credito): Crea crédito asociado a venta.
-- RegistrarAbonoAsync(int creditoId, decimal monto): Aplica abono priorizando intereses pendientes.
+- RegistrarAbonoAsync: Aplica abonos y permite a gerencia registrarlos sin caja abierta.
 - ActualizarEstadosAsync(DateOnly fechaCorte): Actualiza estados crediticios según vencimiento.
 */
 public class CreditoService : ICreditoService
@@ -101,7 +101,7 @@ public class CreditoService : ICreditoService
         });
 
     /* Aplica abono priorizando intereses pendientes. */
-    public Task<AbonoCredito> RegistrarAbonoAsync(int creditoId, decimal monto) =>
+    public Task<AbonoCredito> RegistrarAbonoAsync(int creditoId, decimal monto, bool requiereCajaAbierta = true) =>
         OperacionDatos.EjecutarAsync(_context, async () =>
         {
             if (monto <= 0 || decimal.Round(monto, 2) != monto)
@@ -135,7 +135,7 @@ public class CreditoService : ICreditoService
                 TipoMovimiento = TipoMovimientoCaja.Ingreso,
                 Concepto = $"Abono a crédito {credito.CreditoCodigo}",
                 Monto = monto
-            });
+            }, requiereCajaAbierta);
             await _contabilidadService.RegistrarAbonoAsync(abono.AbonoCreditoID);
             return abono;
         });

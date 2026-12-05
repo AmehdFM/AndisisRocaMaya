@@ -120,7 +120,7 @@ public class CompraService : ICompraService
                     TipoMovimiento = TipoMovimientoCaja.Egreso,
                     Concepto = $"Compra {factura.FacturaCompraCodigo}",
                     Monto = factura.Total
-                });
+                }, requiereCajaAbierta: false);
             await _contabilidadService.RegistrarCompraAsync(factura.FacturaCompraID);
             return factura;
         });

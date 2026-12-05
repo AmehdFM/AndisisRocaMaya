@@ -100,7 +100,7 @@ public partial class ShellViewModel : ViewModelBase
         IsSignedOut = false;
         OnPropertyChanged(nameof(SessionLabel));
         var sections = IsManager
-            ? new[] { "Caja", "Ventas", "Clientes", "Crédito", "Inventario", "Compras", "Proveedores" }
+            ? new[] { "Ventas", "Clientes", "Crédito", "Inventario", "Compras", "Proveedores" }
                 .Concat(AccountingViewModel.Sections).Append("Kardex PEPS").Append("Configuración")
             : new[] { "Caja", "Clientes", "Crédito", "Inventario" };
         ReplaceItems(Sections, sections);

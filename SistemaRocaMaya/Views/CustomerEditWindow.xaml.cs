@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using SistemaRocaMaya.Models;
 using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
@@ -10,6 +11,7 @@ Atributos:
 - _viewModel: Conserva estado del cliente editado.
 Métodos:
 - CustomerEditWindow: Inicializa formulario según permisos recibidos.
+- Company_Changed: Ajusta el tipo de cliente y las etiquetas de sus datos.
 - Create_Click: Valida formulario y guarda cambios.
 - Cancel_Click: Cancela diálogo según disponibilidad operativa.
 - OnClosing: Bloquea cierre durante operaciones pendientes.
@@ -25,13 +27,24 @@ public partial class CustomerEditWindow : Window
         _viewModel = viewModel;
         DataContext = viewModel;
         TitleText.Text = viewModel.EditedCustomer.ClienteID == 0 ? "Nuevo cliente" : "Cliente";
-        PrimaryButton.Content = "Guardar cliente";
+        PrimaryButton.Content = viewModel.EditedCustomer.ClienteID == 0 ? "Crear cliente" : "Guardar cliente";
+        CompanyCheckBox.IsChecked = viewModel.EditedCustomer.TipoCliente == TipoCliente.Empresa;
         if (readOnly)
         {
             DetailsPanel.IsEnabled = false;
             PrimaryButton.Visibility = Visibility.Collapsed;
             CancelButton.Content = "Cerrar";
         }
+    }
+
+    /* Conserva los datos existentes para personas y empresas en los mismos campos. */
+    private void Company_Changed(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not CustomersViewModel viewModel) return;
+        var isCompany = CompanyCheckBox.IsChecked == true;
+        viewModel.EditedCustomer.TipoCliente = isCompany ? TipoCliente.Empresa : TipoCliente.Persona;
+        NameLabel.Text = isCompany ? "Razón social" : "Nombre completo";
+        IdentificationLabel.Text = isCompany ? "RTN" : "Identidad";
     }
 
     /* Valida formulario y guarda cambios. */

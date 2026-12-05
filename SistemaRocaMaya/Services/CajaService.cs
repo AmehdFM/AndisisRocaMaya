@@ -14,7 +14,7 @@ Métodos:
 - ObtenerSesionAbiertaAsync(): Consulta sesión actualmente abierta existente.
 - ObtenerSesionesAsync(DateOnly desde, DateOnly hasta): Lista sesiones dentro del período.
 - AbrirAsync(decimal montoInicial): Abre caja validando fondo inicial.
-- RegistrarMovimientoAsync(MovimientoCaja movimiento): Registra movimiento actualizando efectivo esperado.
+- RegistrarMovimientoAsync: Registra movimientos y permite operaciones administrativas sin sesión abierta.
 - ObtenerMovimientosAsync(int sesionCajaId): Lista movimientos ordenados por sesión.
 - CalcularMontoEsperadoAsync(int sesionCajaId): Calcula efectivo inicial más movimientos.
 - CerrarAsync(int sesionCajaId, decimal montoRealContado): Cierra caja conciliando efectivo contado.
@@ -68,8 +68,8 @@ public class CajaService : ICajaService
             return sesion;
         });
 
-    /* Registra movimiento actualizando efectivo esperado. */
-    public Task<MovimientoCaja> RegistrarMovimientoAsync(MovimientoCaja movimiento) =>
+    /* Registra el movimiento y actualiza el efectivo si existe una sesión abierta. */
+    public Task<MovimientoCaja> RegistrarMovimientoAsync(MovimientoCaja movimiento, bool requiereCajaAbierta = true) =>
         OperacionDatos.EjecutarAsync(_context, async () =>
         {
             if (movimiento.MovimientoCajaID != 0 || movimiento.Monto is null or <= 0
@@ -81,28 +81,33 @@ public class CajaService : ICajaService
             var referencias = (movimiento.FacturaVentaID.HasValue ? 1 : 0)
                 + (movimiento.FacturaCompraID.HasValue ? 1 : 0) + (movimiento.AbonoCreditoID.HasValue ? 1 : 0);
             if (referencias > 1) throw new ArgumentException("El movimiento solo puede tener un documento de origen.");
-            var sesion = await _context.SesionCaja.SingleOrDefaultAsync(s => s.Estado == EstadoSesionCaja.Abierta)
-                ?? throw new InvalidOperationException("Abre la caja antes de registrar movimientos.");
-            if (movimiento.SesionCajaID.HasValue && movimiento.SesionCajaID != sesion.SesionCajaID)
+            var sesion = await _context.SesionCaja.SingleOrDefaultAsync(s => s.Estado == EstadoSesionCaja.Abierta);
+            if (sesion is null && requiereCajaAbierta)
+                throw new InvalidOperationException("Abre la caja antes de registrar movimientos.");
+            if (movimiento.SesionCajaID.HasValue && movimiento.SesionCajaID != sesion?.SesionCajaID)
                 throw new InvalidOperationException("El movimiento no pertenece a la caja abierta.");
             movimiento.Fecha ??= DateTime.Now;
-            var apertura = sesion.Fecha!.Value.ToDateTime(sesion.HoraApertura!.Value);
-            if (movimiento.Fecha < apertura || movimiento.Fecha > DateTime.Now)
+            if (movimiento.Fecha > DateTime.Now)
+                throw new ArgumentException("La fecha del movimiento no puede ser futura.");
+            if (sesion is not null && movimiento.Fecha < sesion.Fecha!.Value.ToDateTime(sesion.HoraApertura!.Value))
                 throw new ArgumentException("La fecha debe estar dentro de la sesión abierta.");
             await ValidarOrigenAsync(movimiento);
-            movimiento.SesionCajaID = sesion.SesionCajaID;
+            movimiento.SesionCajaID = sesion?.SesionCajaID;
             movimiento.Concepto = movimiento.Concepto.Trim();
             _context.MovimientoCaja.Add(movimiento);
-            if (tipo == TipoMovimientoCaja.Egreso)
-                sesion.TotalEgresos = (sesion.TotalEgresos ?? 0m) + movimiento.Monto.Value;
-            else if (movimiento.FacturaVentaID.HasValue)
-                sesion.TotalVentasContado = (sesion.TotalVentasContado ?? 0m) + movimiento.Monto.Value;
-            else
-                sesion.TotalOtrosIngresos = (sesion.TotalOtrosIngresos ?? 0m) + movimiento.Monto.Value;
-            sesion.MontoEsperado = (sesion.MontoInicial ?? 0m) + (sesion.TotalVentasContado ?? 0m)
-                + (sesion.TotalOtrosIngresos ?? 0m) - (sesion.TotalEgresos ?? 0m);
-            if (sesion.MontoEsperado < 0)
-                throw new InvalidOperationException("El egreso supera el efectivo disponible en caja.");
+            if (sesion is not null)
+            {
+                if (tipo == TipoMovimientoCaja.Egreso)
+                    sesion.TotalEgresos = (sesion.TotalEgresos ?? 0m) + movimiento.Monto.Value;
+                else if (movimiento.FacturaVentaID.HasValue)
+                    sesion.TotalVentasContado = (sesion.TotalVentasContado ?? 0m) + movimiento.Monto.Value;
+                else
+                    sesion.TotalOtrosIngresos = (sesion.TotalOtrosIngresos ?? 0m) + movimiento.Monto.Value;
+                sesion.MontoEsperado = (sesion.MontoInicial ?? 0m) + (sesion.TotalVentasContado ?? 0m)
+                    + (sesion.TotalOtrosIngresos ?? 0m) - (sesion.TotalEgresos ?? 0m);
+                if (sesion.MontoEsperado < 0)
+                    throw new InvalidOperationException("El egreso supera el efectivo disponible en caja.");
+            }
             await _context.SaveChangesAsync();
             return movimiento;
         });

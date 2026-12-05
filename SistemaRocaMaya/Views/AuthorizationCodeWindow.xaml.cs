@@ -25,7 +25,6 @@ public partial class AuthorizationCodeWindow : Window
     public AuthorizationCodeWindow(string operation, Func<string, Task<bool>>? validateCode = null)
     {
         InitializeComponent();
-        OperationText.Text = $"Ingresa el código del supervisor para {operation}.";
         _validateCode = validateCode;
         if (_validateCode is null)
         {
