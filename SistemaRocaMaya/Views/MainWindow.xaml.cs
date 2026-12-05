@@ -119,7 +119,7 @@ public partial class MainWindow : Window
         if (_viewModel.IsDatabaseReady) _viewModel.StatusMessage = "";
         ManagerFields.Visibility = _managerMode ? Visibility.Visible : Visibility.Collapsed;
         SecretLabel.Text = _managerMode ? "Contraseña" : "Código de empleado";
-        SwitchModeLabel.Text = _managerMode ? "Entrar como empleado" : "Entrar como gerente";
+        SwitchModeButton.Content = _managerMode ? "Entrar como empleado" : "Entrar como gerente";
         ManagerPasswordFields.Visibility = ManagerFields.Visibility;
         EmployeeCodeFeedback.Visibility = _managerMode ? Visibility.Collapsed : Visibility.Visible;
 

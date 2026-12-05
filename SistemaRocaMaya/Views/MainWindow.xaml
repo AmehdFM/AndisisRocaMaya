@@ -189,11 +189,9 @@
                 <Button x:Name="SignInButton" Margin="0,12,0,0" Style="{StaticResource LoginButtonStyle}" Content="Iniciar sesión"
                         IsDefault="True" IsEnabled="{Binding IsDatabaseReady}" Click="SignIn_Click" />
 
-                <TextBlock HorizontalAlignment="Center" Margin="0,12,0,0">
-                    <Hyperlink Click="SwitchMode_Click">
-                        <Run x:Name="SwitchModeLabel" Text="Entrar como gerente" />
-                    </Hyperlink>
-                </TextBlock>
+                <Button x:Name="SwitchModeButton" Content="Entrar como gerente"
+                        Style="{StaticResource AppButton}" HorizontalAlignment="Center"
+                        Margin="0,12,0,0" Click="SwitchMode_Click" />
                 <StackPanel>
                     <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Margin="0,8,0,0"
                                Foreground="{StaticResource RocaMayaDangerBrush}" />
