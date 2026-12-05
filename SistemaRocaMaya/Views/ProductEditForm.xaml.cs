@@ -15,6 +15,8 @@ public partial class ProductEditForm : UserControl
 
     public ProductEditForm() => InitializeComponent();
 
+    internal void FocusName() => NameInput.Focus();
+
     public void Prepare(InventoryViewModel viewModel, bool lockSupplier = false)
     {
         DataContext = viewModel;
@@ -24,6 +26,7 @@ public partial class ProductEditForm : UserControl
         PriceInput.Clear();
         NameFeedback.ErrorMessage = CodeFeedback.ErrorMessage = CostFeedback.ErrorMessage = PriceFeedback.ErrorMessage = null;
         var isNew = viewModel.EditedProduct.ProductoID == 0;
+        FormTitle.Text = isNew ? "Crear producto" : "Editar producto";
         CodeFields.Visibility = isNew ? Visibility.Collapsed : Visibility.Visible;
         CostFields.Visibility = isNew ? Visibility.Visible : Visibility.Collapsed;
         PriceFeedback.Visibility = CostFields.Visibility;

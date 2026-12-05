@@ -24,8 +24,17 @@ public partial class InventoryView : UserControl
     private void CreateProduct_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not InventoryViewModel { IsManager: true, IsBusy: false } viewModel) return;
+
+        var draft = Editor.IsVisible ? viewModel.EditedProduct : null;
         viewModel.New();
-        ShowEditor(viewModel);
+        try
+        {
+            new ProductEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog();
+        }
+        finally
+        {
+            if (draft is not null) viewModel.EditedProduct = draft;
+        }
     }
 
     /* Abre formulario del producto seleccionado. */
