@@ -42,7 +42,7 @@ public partial class MainWindow : Window
         DataObject.AddPastingHandler(EmployeeCodeInput, EmployeeCodeInput_Pasting);
         _viewModel = _factory.CreateLoginViewModel();
         DataContext = _viewModel;
-        Loaded += (_, _) => EmployeeCodeInput.Focus();
+        Loaded += (_, _) => SignInButton.Focus();
         Loaded += InitializeDatabase_Click;
     }
 
@@ -65,6 +65,7 @@ public partial class MainWindow : Window
         finally
         {
             _viewModel.IsBusy = false;
+            if (_viewModel.IsDatabaseReady && !_managerMode) SignInButton.Focus();
         }
     }
 
@@ -83,7 +84,7 @@ public partial class MainWindow : Window
             if (code.Length == 0)
             {
                 EmployeeCodeFeedback.ErrorMessage = "Ingresa tu código de empleado.";
-                EmployeeCodeInput.Focus();
+                SignInButton.Focus();
                 return;
             }
 
@@ -123,7 +124,7 @@ public partial class MainWindow : Window
         EmployeeCodeFeedback.Visibility = _managerMode ? Visibility.Collapsed : Visibility.Visible;
 
         if (_managerMode) UsernameBox.Focus();
-        else EmployeeCodeInput.Focus();
+        else SignInButton.Focus();
     }
 
     private void UsernameBox_PreviewKeyDown(object sender, KeyEventArgs e)

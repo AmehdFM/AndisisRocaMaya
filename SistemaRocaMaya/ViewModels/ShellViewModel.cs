@@ -16,7 +16,6 @@ Atributos:
 - _isFocusMode: Indica modo visual de caja.
 - _isSignedOut: Indica finalización de sesión actual.
 - Sections: Enumera secciones disponibles para navegación.
-- Dashboard: Proporciona presentación del resumen operativo.
 - Pos: Proporciona presentación para registrar ventas.
 - Customers: Proporciona presentación de clientes registrados.
 - Credits: Proporciona presentación de créditos pendientes.
@@ -61,7 +60,6 @@ public partial class ShellViewModel : ViewModelBase
     private bool _isSignedOut;
 
     public ObservableCollection<string> Sections { get; } = [];
-    public DashboardViewModel Dashboard { get; }
     public PosViewModel Pos { get; }
     public CustomersViewModel Customers { get; }
     public CreditsViewModel Credits { get; }
@@ -76,13 +74,12 @@ public partial class ShellViewModel : ViewModelBase
 
     /* Recibe servicios y pantallas disponibles. */
     public ShellViewModel(IAutenticacionService authentication, ICajaService cajaService,
-        DashboardViewModel dashboard, PosViewModel pos, CustomersViewModel customers,
+        PosViewModel pos, CustomersViewModel customers,
         CreditsViewModel credits, InventoryViewModel inventory, PurchasesViewModel purchases,
         SuppliersViewModel suppliers, SalesViewModel sales, AccountingViewModel accounting,
         SettingsViewModel settings) : base(authentication)
     {
         _cajaService = cajaService;
-        Dashboard = dashboard;
         Pos = pos;
         Customers = customers;
         Credits = credits;
@@ -103,11 +100,11 @@ public partial class ShellViewModel : ViewModelBase
         IsSignedOut = false;
         OnPropertyChanged(nameof(SessionLabel));
         var sections = IsManager
-            ? new[] { "Resumen", "Caja", "Ventas", "Clientes", "Crédito", "Inventario", "Compras", "Proveedores" }
+            ? new[] { "Ventas", "Clientes", "Crédito", "Inventario", "Compras", "Proveedores" }
                 .Concat(AccountingViewModel.Sections).Append("Kardex PEPS").Append("Configuración")
             : new[] { "Caja", "Clientes", "Crédito", "Inventario" };
         ReplaceItems(Sections, sections);
-        await ActivateSectionAsync(IsManager ? "Resumen" : "Caja");
+        await ActivateSectionAsync(IsManager ? "Ventas" : "Caja");
     });
 
     /* Cambia sección cuando está disponible. */
@@ -146,7 +143,7 @@ public partial class ShellViewModel : ViewModelBase
     {
         if (CurrentViewModel?.IsBusy == true)
             throw new InvalidOperationException("Espera a que termine la operación actual.");
-        if (await _cajaService.ObtenerSesionAbiertaAsync() is not null)
+        if (Authentication.EsModoEmpleado && await _cajaService.ObtenerSesionAbiertaAsync() is not null)
             throw new InvalidOperationException("Cierra la caja antes de cerrar sesión.");
         Pos.ClearCart();
         Authentication.CerrarSesion();
@@ -171,7 +168,6 @@ public partial class ShellViewModel : ViewModelBase
         {
             CurrentViewModel = section switch
             {
-                "Resumen" => Dashboard,
                 "Caja" => Pos,
                 "Ventas" => Sales,
                 "Clientes" => Customers,

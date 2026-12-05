@@ -1,6 +1,6 @@
 # Vistas conectadas a ViewModels
 
-Las vistas usan los modelos, comandos y resultados actuales. Se conservaron los recursos de color, tipografía, encabezados, tablas, tarjetas y diálogos del proyecto. No se ha comprobado visualmente la distribución mediante ejecución o renderizado en esta etapa.
+Las vistas usan los modelos, comandos y resultados actuales. Se conservan los recursos de color, tipografía, encabezados, tablas, tarjetas y diálogos del proyecto. El acceso de empleado y el reporte de ventas se comprobaron mediante ejecución y renderizado en diciembre de 2026.
 
 ## Arranque y sesión
 
@@ -14,7 +14,9 @@ El acceso espera a que DatabaseInitializer aplique las migraciones y cargue conf
 
 ShellWindow utiliza plantillas por tipo de ViewModel y ContentControl enlazado a CurrentViewModel. La barra lateral muestra Sections, conserva su paleta y selección y llama a NavigateAsync. Se mantienen la contracción animada, F11 para enfoque de caja y Esc para salir del enfoque.
 
-No se cambia de pantalla ni se cierra la sesión mientras una operación está en curso. Al cerrar la ventana o cerrar sesión, se consulta el estado de caja y, si está abierta, se solicita su conteo y cierre. Cancelar conserva la ventana y la sesión.
+Gerencia inicia en Ventas y no contiene Resumen ni Caja. Se eliminaron DashboardView y DashboardViewModel. El modo empleado conserva Caja, Clientes, Crédito e Inventario.
+
+No se cambia de pantalla ni se cierra la sesión mientras una operación está en curso. Al salir del modo empleado, se consulta el estado de caja y, si está abierta, se solicita su conteo y cierre. Cancelar conserva la ventana y la sesión. Gerencia sale sin abrir el conteo ni operar la caja.
 
 ## Enlaces y eventos
 
@@ -30,11 +32,13 @@ No se cambia de pantalla ni se cierra la sesión mientras una operación está e
 
 Clientes, proveedores e inventario mantienen sus listas y paneles de detalle con diálogos sobre los mismos ViewModels. El modo empleado consulta sin editar catálogos. Las selecciones consultan detalles con await y respetan IsBusy.
 
-Caja mantiene catálogo de tarjetas, carrito, selección de cliente y teclado de efectivo. El vencimiento y la tasa del crédito son entradas explícitas. El conteo de caja acepta fracciones y desplaza su lista de denominaciones. Las autorizaciones de apertura y abonos respetan las opciones configuradas.
+El acceso de empleado muestra `EJM: 0000` cuando el campo está vacío y sin foco. El botón recibe el foco al completar la preparación de la base y al validar un intento vacío. El acceso de gerencia conserva su formulario y validación.
+
+Caja es una pantalla de empleado y mantiene catálogo de tarjetas, carrito, selección de cliente y teclado de efectivo. El vencimiento y la tasa del crédito son entradas explícitas. El conteo de caja acepta fracciones y desplaza su lista de denominaciones. Las autorizaciones de apertura y abonos respetan las opciones configuradas.
 
 Compras conserva registro, compras recientes y reporte por proveedor. La entrada de cantidades, costo e impuesto genera filas de borrador; el servicio valida y registra la factura completa. El alta de productos navega a Inventario.
 
-Créditos muestra deudas por cliente, abonos del crédito seleccionado y antigüedad. Ventas muestra sesiones, facturas y detalles. Contabilidad utiliza los filtros y comandos genéricos de AccountingViewModel; el balance muestra solamente cuentas de activo, pasivo y patrimonio.
+Créditos muestra deudas por cliente, abonos del crédito seleccionado y antigüedad. Ventas filtra por mes y año, lista aperturas a la izquierda y muestra las facturas de la sesión a la derecha. Cada factura contiene productos y cantidades agrupados, total y forma de pago; debajo se muestran fondo inicial, ventas en efectivo, inicial más efectivo y contado al cierre. Una caja abierta muestra «En curso» y conteo «Pendiente». El PDF y la impresión usan la consulta mostrada. Contabilidad utiliza los filtros y comandos genéricos de AccountingViewModel; el balance muestra solamente cuentas de activo, pasivo y patrimonio.
 
 Configuración muestra datos de empresa, opciones de empleado y gestión de usuarios. El estado inicial se elige al crear; las cuentas existentes usan Activar/desactivar, conservando el bloqueo de la cuenta autenticada.
 

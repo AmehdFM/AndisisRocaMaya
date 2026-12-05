@@ -14,7 +14,7 @@ Métodos:
 - ReporteService(AppDbContext context): Inicializa contexto para consultar reportes.
 - ObtenerLibroDiarioAsync(DateOnly desde, DateOnly hasta): Construye diario contable del período.
 - ObtenerLibroMayorAsync(int cuentaId, DateOnly desde, DateOnly hasta): Construye mayor con saldos acumulados.
-- ObtenerVentasContadoAsync(int sesionCajaId): Lista ventas cobradas por sesión.
+- ObtenerVentasSesionAsync(int sesionCajaId): Lista facturas y productos de una sesión.
 - ObtenerKardexAsync(int productoId, DateOnly desde, DateOnly hasta): Construye movimientos valorizados del producto.
 - ObtenerEstadoResultadosAsync(DateOnly desde, DateOnly hasta): Calcula ingresos, costos y utilidad.
 - ObtenerSituacionFinancieraAsync(DateOnly fechaCorte): Calcula equilibrio patrimonial al corte.
@@ -68,15 +68,35 @@ public class ReporteService : IReporteService
         return filas;
     }
 
-    /* Lista ventas cobradas por sesión. */
-    public async Task<IReadOnlyList<FacturaVenta>> ObtenerVentasContadoAsync(int sesionCajaId)
+    /* Consulta contado por sus movimientos y crédito por el horario de la sesión. */
+    public async Task<IReadOnlyList<VentaSesion>> ObtenerVentasSesionAsync(int sesionCajaId)
     {
-        if (!await _context.SesionCaja.AnyAsync(s => s.SesionCajaID == sesionCajaId))
-            throw new InvalidOperationException("Sesión de caja no encontrada.");
-        return await _context.FacturaVenta.AsNoTracking()
+        var sesion = await _context.SesionCaja.AsNoTracking().SingleOrDefaultAsync(s => s.SesionCajaID == sesionCajaId)
+            ?? throw new InvalidOperationException("Sesión de caja no encontrada.");
+        if (sesion.Fecha is not DateOnly fecha || sesion.HoraApertura is not TimeOnly hora)
+            throw new InvalidOperationException("La sesión no tiene fecha y hora de apertura.");
+        var inicio = fecha.ToDateTime(hora);
+        var siguiente = await _context.SesionCaja.AsNoTracking()
+            .Where(s => s.Fecha > fecha || s.Fecha == fecha && s.HoraApertura > hora)
+            .OrderBy(s => s.Fecha).ThenBy(s => s.HoraApertura).FirstOrDefaultAsync();
+        var siguienteApertura = siguiente?.Fecha?.ToDateTime(siguiente.HoraApertura ?? TimeOnly.MinValue);
+        /* Toda venta exige caja abierta. La siguiente apertura también delimita sesiones de varios días. */
+        var facturas = await _context.FacturaVenta.AsNoTracking()
             .Where(f => f.TipoPago == TipoPago.Contado && _context.MovimientoCaja.Any(m =>
-                m.SesionCajaID == sesionCajaId && m.FacturaVentaID == f.FacturaVentaID && m.TipoMovimiento == TipoMovimientoCaja.Ingreso))
+                m.SesionCajaID == sesionCajaId && m.FacturaVentaID == f.FacturaVentaID && m.TipoMovimiento == TipoMovimientoCaja.Ingreso)
+                || f.TipoPago == TipoPago.Credito && f.Fecha >= inicio
+                    && (!siguienteApertura.HasValue || f.Fecha < siguienteApertura.Value))
             .OrderBy(f => f.Fecha).ThenBy(f => f.FacturaVentaID).ToListAsync();
+        var ids = facturas.Select(f => f.FacturaVentaID).ToArray();
+        var detalles = await (from d in _context.FacturaVentaDetalle.AsNoTracking()
+                              join p in _context.Producto on d.ProductoID equals p.ProductoID
+                              where ids.Contains(d.FacturaVentaID ?? 0)
+                              orderby d.FacturaVentaDetalleID
+                              select new { d.FacturaVentaID, d.ProductoID, p.Nombre, d.Cantidad }).ToListAsync();
+        var porFactura = detalles.ToLookup(d => d.FacturaVentaID);
+        return facturas.Select(f => new VentaSesion(f, string.Join("\n", porFactura[f.FacturaVentaID]
+            .GroupBy(d => new { d.ProductoID, d.Nombre })
+            .Select(producto => $"{producto.Sum(d => d.Cantidad ?? 0)} × {producto.Key.Nombre}")))).ToArray();
     }
 
     /* Construye movimientos valorizados del producto. */

@@ -19,7 +19,6 @@
         </Style>
     </Window.Style>
     <Window.Resources>
-        <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:PosViewModel}"><views:PosView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:CustomersViewModel}"><views:CustomersView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:CreditsViewModel}"><views:CreditsView /></DataTemplate>

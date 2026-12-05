@@ -10,7 +10,7 @@ Ninguno.
 Métodos:
 - ObtenerLibroDiarioAsync(DateOnly desde, DateOnly hasta): Construye diario contable del período.
 - ObtenerLibroMayorAsync(int cuentaId, DateOnly desde, DateOnly hasta): Construye mayor con saldos acumulados.
-- ObtenerVentasContadoAsync(int sesionCajaId): Lista ventas cobradas por sesión.
+- ObtenerVentasSesionAsync(int sesionCajaId): Lista facturas y productos de una sesión.
 - ObtenerKardexAsync(int productoId, DateOnly desde, DateOnly hasta): Construye movimientos valorizados del producto.
 - ObtenerEstadoResultadosAsync(DateOnly desde, DateOnly hasta): Calcula ingresos, costos y utilidad.
 - ObtenerSituacionFinancieraAsync(DateOnly fechaCorte): Calcula equilibrio patrimonial al corte.
@@ -24,8 +24,8 @@ public interface IReporteService
     Task<IReadOnlyList<FilaDiario>> ObtenerLibroDiarioAsync(DateOnly desde, DateOnly hasta);
     /* Construye mayor con saldos acumulados. */
     Task<IReadOnlyList<FilaMayor>> ObtenerLibroMayorAsync(int cuentaId, DateOnly desde, DateOnly hasta);
-    /* Lista ventas cobradas por sesión. */
-    Task<IReadOnlyList<FacturaVenta>> ObtenerVentasContadoAsync(int sesionCajaId);
+    /* Lista facturas y productos de una sesión. */
+    Task<IReadOnlyList<VentaSesion>> ObtenerVentasSesionAsync(int sesionCajaId);
     /* Construye movimientos valorizados del producto. */
     Task<IReadOnlyList<FilaKardex>> ObtenerKardexAsync(int productoId, DateOnly desde, DateOnly hasta);
     /* Calcula ingresos, costos y utilidad. */

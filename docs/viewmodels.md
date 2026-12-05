@@ -18,14 +18,13 @@ Los ViewModels usan los modelos actuales y reciben las interfaces de servicios p
 | --- | --- |
 | LoginViewModel | Acceso de usuario o empleado; borra contraseñas y códigos después del intento. |
 | ShellViewModel | Secciones permitidas, ViewModel activo, carga al navegar, barra lateral, enfoque de caja y cierre de sesión. |
-| DashboardViewModel | Resumen de ventas del día, caja, cuentas pendientes e inventario valorado mediante servicios. |
 | CustomersViewModel | Buscar, preparar formulario, crear y editar clientes. |
 | SuppliersViewModel | Buscar, crear y editar proveedores; consultar sus compras. |
 | InventoryViewModel | Buscar, crear y editar productos; consultar entradas y Kardex; exportar e imprimir Kardex. |
 | PosViewModel | Preparar carrito, elegir contado o crédito, recibir efectivo, mostrar cambio y llamar al servicio de ventas; abrir y cerrar caja. |
 | PurchasesViewModel | Preparar detalles y factura, registrar compra y consultar/exportar/imprimir historial por proveedor. |
 | CreditsViewModel | Consultar créditos por cliente y abonos por crédito, registrar abonos y consultar/exportar/imprimir antigüedad de saldos. |
-| SalesViewModel | Consultar sesiones de caja, ventas y sus detalles; exportar e imprimir ventas por turno. |
+| SalesViewModel | Filtrar aperturas por mes y año; mostrar facturas con productos, cantidades, pago y cuatro importes; exportar e imprimir la consulta mostrada. |
 | AccountingViewModel | Consultar indicadores, diario, mayor y estados financieros; exportar o imprimir la sección seleccionada. |
 | SettingsViewModel | Configuración de empresa, usuarios, contraseñas y códigos de autorización mediante servicios. |
 
@@ -37,15 +36,17 @@ FiadoViewModel y ClientesAbonosViewModel se eliminaron: el crédito de una venta
 
 ShellViewModel expone `Sections` y `CurrentViewModel`. La vista deberá usar un contenido enlazado al ViewModel activo, con plantillas para cada pantalla, en lugar de mantener un conjunto de propiedades Visibility. La sección Kardex PEPS utiliza InventoryViewModel.
 
-Las secciones de gerencia requieren un usuario activo autenticado. El modo empleado conserva Caja, Clientes, Crédito e Inventario. Las operaciones de creación/edición de catálogos requieren gerencia. La apertura de caja y el registro de abonos respetan las opciones de configuración o solicitan un código de autorización. Una venta a crédito de empleado requiere autorización por operación.
+Las secciones de gerencia requieren un usuario activo autenticado. Gerencia inicia en Ventas; Resumen se eliminó y Caja queda solo en el modo empleado. El modo empleado conserva Caja, Clientes, Crédito e Inventario. Las operaciones de creación/edición de catálogos requieren gerencia. La apertura de caja y el registro de abonos respetan las opciones de configuración o solicitan un código de autorización. Una venta a crédito de empleado requiere autorización por operación.
 
-No se permite cambiar el estado de la cuenta con sesión abierta. Para cerrar sesión debe haber terminado la operación de la pantalla y no existir una caja abierta. El formulario y los ViewModels deben pertenecer a la sesión: al iniciar otra sesión se crean instancias nuevas.
+No se permite cambiar el estado de la cuenta con sesión abierta. Para cerrar sesión debe haber terminado la operación de la pantalla. El empleado debe cerrar la caja; gerencia puede salir sin operar una caja abierta. El formulario y los ViewModels pertenecen a la sesión: al iniciar otra sesión se crean instancias nuevas.
 
 ## Reportes
 
 El comando consulta los datos, construye el documento y solicita guardar o imprimir. El diálogo de guardado está en ViewModelBase; PdfExportService recibe el documento y la ruta. Los errores de archivos o impresora se muestran mediante StatusMessage.
 
-AccountingViewModel tiene un único `ExportCommand` y un único `PrintCommand` que operan sobre `SelectedSection`. Inventario, compras, créditos y ventas tienen comandos específicos para sus reportes. Antes de cada exportación se vuelven a consultar los datos.
+AccountingViewModel tiene un único `ExportCommand` y un único `PrintCommand` que operan sobre `SelectedSection`. Inventario, compras, créditos y ventas tienen comandos específicos para sus reportes. Ventas exporta la sesión y las facturas mostradas para que coincidan con sus cuatro importes; los demás reportes vuelven a consultar sus datos al exportar.
+
+Las ventas al contado se asocian por MovimientoCaja y las de crédito por la secuencia de aperturas: VentaService exige una caja abierta al registrar cualquier factura. Esto contempla sesiones de varios días sin añadir una fecha de cierre ni cambiar el esquema. Las cantidades divididas por PEPS se agrupan por factura y producto.
 
 ## Integración con vistas
 

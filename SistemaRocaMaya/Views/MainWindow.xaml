@@ -136,10 +136,30 @@
                 <TextBlock x:Name="SecretLabel" Text="Código de empleado" Margin="0,0,0,5" FontSize="12"
                            Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
                 <local:FieldFeedback x:Name="EmployeeCodeFeedback">
-                    <TextBox x:Name="EmployeeCodeInput" Style="{StaticResource LoginTextBoxStyle}"
-                             AutomationProperties.Name="Código de empleado" AllowDrop="False"
-                             PreviewTextInput="EmployeeCodeInput_PreviewTextInput"
-                             TextChanged="EmployeeCodeInput_TextChanged" />
+                    <Grid>
+                        <TextBox x:Name="EmployeeCodeInput" Style="{StaticResource LoginTextBoxStyle}"
+                                 AutomationProperties.Name="Código de empleado" AllowDrop="False"
+                                 PreviewTextInput="EmployeeCodeInput_PreviewTextInput"
+                                 TextChanged="EmployeeCodeInput_TextChanged" />
+                        <TextBlock x:Name="EmployeeCodePlaceholder" Text="EJM: 0000" Margin="14,0"
+                                   VerticalAlignment="Center" FontSize="14" IsHitTestVisible="False"
+                                   Foreground="{StaticResource RocaMayaTextSecondaryBrush}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Text, ElementName=EmployeeCodeInput}" Value="" />
+                                                <Condition Binding="{Binding IsKeyboardFocusWithin, ElementName=EmployeeCodeInput}" Value="False" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
                 </local:FieldFeedback>
                 <Grid x:Name="ManagerPasswordFields" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
@@ -166,7 +186,7 @@
                     </Button>
                 </Grid>
 
-                <Button Margin="0,12,0,0" Style="{StaticResource LoginButtonStyle}" Content="Iniciar sesión"
+                <Button x:Name="SignInButton" Margin="0,12,0,0" Style="{StaticResource LoginButtonStyle}" Content="Iniciar sesión"
                         IsDefault="True" IsEnabled="{Binding IsDatabaseReady}" Click="SignIn_Click" />
 
                 <TextBlock HorizontalAlignment="Center" Margin="0,12,0,0">

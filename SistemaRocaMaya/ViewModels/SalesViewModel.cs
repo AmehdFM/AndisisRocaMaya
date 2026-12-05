@@ -4,144 +4,117 @@ using CommunityToolkit.Mvvm.Input;
 using SistemaRocaMaya.Models;
 using SistemaRocaMaya.Services.Interfaces;
 using SistemaRocaMaya.Services.Reports;
+using SistemaRocaMaya.Services.Resultados;
 
 namespace SistemaRocaMaya.ViewModels;
 
-/*
-Presenta sesiones de caja, ventas asociadas y sus detalles registrados.
-
-Atributos:
-- _cajaService: Accede al servicio de caja.
-- _ventaService: Accede al servicio de ventas.
-- _reporteService: Accede al servicio de reportes.
-- _configuracionService: Accede al servicio de configuración.
-- _sessionStartDate: Delimita inicio de sesiones consultadas.
-- _sessionEndDate: Delimita final de sesiones consultadas.
-- _selectedSession: Conserva sesión de caja seleccionada.
-- _selectedSale: Conserva la venta actualmente seleccionada.
-- CashSessions: Agrupa sesiones del período consultado.
-- SelectedCashSales: Agrupa ventas de sesión seleccionada.
-- SelectedSaleDetails: Agrupa detalles de venta seleccionada.
-
-Métodos:
-- SalesViewModel(): Recibe servicios para consultar ventas.
-- LoadAsync(): Carga sesiones del período seleccionado.
-- OnSelectedSessionChanged(): Limpia ventas al cambiar sesión.
-- OnSelectedSaleChanged(): Limpia detalles al cambiar venta.
-- LoadSessionSalesAsync(): Carga ventas de sesión seleccionada.
-- LoadSaleDetailsAsync(): Carga detalles de venta seleccionada.
-- ExportCashReportAsync(): Exporta ventas de sesión seleccionada.
-- PrintCashReportAsync(): Imprime ventas de sesión seleccionada.
-- CreateCashReportAsync(): Construye documento de sesión seleccionada.
-*/
+/* Presenta aperturas por mes, facturas de la sesión y su resumen de efectivo. */
 public partial class SalesViewModel : ViewModelBase
 {
     private readonly ICajaService _cajaService;
-    private readonly IVentaService _ventaService;
     private readonly IReporteService _reporteService;
     private readonly IConfiguracionService _configuracionService;
+    private IReadOnlyList<SesionCaja> _sessions = [];
 
     [ObservableProperty]
-    private DateTime _sessionStartDate = DateTime.Today.AddMonths(-1);
+    private DateTime? _selectedMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
 
     [ObservableProperty]
-    private DateTime _sessionEndDate = DateTime.Today;
-
-    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedSession))]
     private SesionCaja? _selectedSession;
 
-    [ObservableProperty]
-    private FacturaVenta? _selectedSale;
-
+    public ObservableCollection<DateTime> Months { get; } = [];
     public ObservableCollection<SesionCaja> CashSessions { get; } = [];
-    public ObservableCollection<FacturaVenta> SelectedCashSales { get; } = [];
-    public ObservableCollection<FacturaVentaDetalle> SelectedSaleDetails { get; } = [];
+    public ObservableCollection<VentaSesion> Sales { get; } = [];
+    public bool HasSelectedSession => SelectedSession is not null;
+    private decimal CashTotal => Sales.Where(s => s.Factura.TipoPago == TipoPago.Contado).Sum(s => s.Factura.Total ?? 0m);
+    public string InitialFundText => Money(SelectedSession?.MontoInicial ?? 0m);
+    public string CashTotalText => Money(CashTotal);
+    public string ExpectedText => Money((SelectedSession?.MontoInicial ?? 0m) + CashTotal);
+    public string CountedText => SelectedSession?.MontoRealContado is decimal counted ? Money(counted) : "Pendiente";
 
-    /* Recibe servicios para consultar ventas. */
-    public SalesViewModel(ICajaService cajaService, IVentaService ventaService,
-        IReporteService reporteService, IConfiguracionService configuracionService,
-        IAutenticacionService authentication) : base(authentication)
+    public SalesViewModel(ICajaService cajaService, IReporteService reporteService,
+        IConfiguracionService configuracionService, IAutenticacionService authentication) : base(authentication)
     {
         _cajaService = cajaService;
-        _ventaService = ventaService;
         _reporteService = reporteService;
         _configuracionService = configuracionService;
     }
 
-    /* Carga sesiones del período seleccionado. */
     [RelayCommand]
     public override Task LoadAsync() => RunAsync(async () =>
     {
         RequireManager();
-        var sessions = await _cajaService.ObtenerSesionesAsync(
-            DateOnly.FromDateTime(SessionStartDate), DateOnly.FromDateTime(SessionEndDate));
-        ReplaceItems(CashSessions, sessions);
-        SelectedSession = null;
+        _sessions = await _cajaService.ObtenerSesionesAsync(DateOnly.MinValue, DateOnly.MaxValue);
+        var currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        var selected = SelectedMonth ?? currentMonth;
+        var months = _sessions.Where(s => s.Fecha.HasValue)
+            .Select(s => new DateTime(s.Fecha!.Value.Year, s.Fecha.Value.Month, 1))
+            .Append(currentMonth).Distinct().OrderByDescending(month => month).ToArray();
+        ReplaceItems(Months, months);
+        SelectedMonth = months.Contains(selected) ? selected : currentMonth;
+        FilterSessions();
     });
 
-    /* Limpia ventas al cambiar sesión. */
+    partial void OnSelectedMonthChanged(DateTime? value) => FilterSessions();
+
     partial void OnSelectedSessionChanged(SesionCaja? value)
     {
-        SelectedCashSales.Clear();
-        SelectedSale = null;
+        Sales.Clear();
+        NotifySummary();
     }
 
-    /* Limpia detalles al cambiar venta. */
-    partial void OnSelectedSaleChanged(FacturaVenta? value) => SelectedSaleDetails.Clear();
+    private void FilterSessions()
+    {
+        SelectedSession = null;
+        ReplaceItems(CashSessions, _sessions.Where(s => s.Fecha is DateOnly date
+            && date.Year == SelectedMonth?.Year && date.Month == SelectedMonth?.Month)
+            .OrderByDescending(s => s.Fecha).ThenByDescending(s => s.HoraApertura));
+    }
 
-    /* Carga ventas de sesión seleccionada. */
     [RelayCommand]
     public Task LoadSessionSalesAsync() => RunAsync(async () =>
     {
         RequireManager();
         var session = SelectedSession ?? throw new InvalidOperationException("Selecciona una sesión de caja.");
-        var sales = await _reporteService.ObtenerVentasContadoAsync(session.SesionCajaID);
+        var sales = await _reporteService.ObtenerVentasSesionAsync(session.SesionCajaID);
         if (SelectedSession?.SesionCajaID != session.SesionCajaID) return;
-        ReplaceItems(SelectedCashSales, sales);
-        SelectedSale = null;
+        ReplaceItems(Sales, sales);
+        NotifySummary();
     });
 
-    /* Carga detalles de venta seleccionada. */
-    [RelayCommand]
-    public Task LoadSaleDetailsAsync() => RunAsync(async () =>
+    private void NotifySummary()
     {
-        RequireManager();
-        var sale = SelectedSale ?? throw new InvalidOperationException("Selecciona una venta.");
-        var details = await _ventaService.ObtenerDetalleAsync(sale.FacturaVentaID);
-        if (SelectedSale?.FacturaVentaID != sale.FacturaVentaID) return;
-        ReplaceItems(SelectedSaleDetails, details);
-    });
+        OnPropertyChanged(nameof(InitialFundText));
+        OnPropertyChanged(nameof(CashTotalText));
+        OnPropertyChanged(nameof(ExpectedText));
+        OnPropertyChanged(nameof(CountedText));
+    }
 
-    /* Exporta ventas de sesión seleccionada. */
     [RelayCommand]
     public Task ExportCashReportAsync() => RunAsync(async () =>
         ExportReport(await CreateCashReportAsync(), "Ventas_por_turno.pdf"));
 
-    /* Imprime ventas de sesión seleccionada. */
     [RelayCommand]
     public Task PrintCashReportAsync() => RunAsync(async () =>
         PrintReport(await CreateCashReportAsync()));
 
-    /* Construye documento de sesión seleccionada. */
     private async Task<TableReportDocument> CreateCashReportAsync()
     {
         RequireManager();
-        var selected = SelectedSession ?? throw new InvalidOperationException("Selecciona una sesión de caja.");
-        var sessions = await _cajaService.ObtenerSesionesAsync(
-            DateOnly.FromDateTime(SessionStartDate), DateOnly.FromDateTime(SessionEndDate));
-        var session = sessions.SingleOrDefault(item => item.SesionCajaID == selected.SesionCajaID)
-            ?? throw new InvalidOperationException("La sesión seleccionada no pertenece al período consultado.");
-        var sales = await _reporteService.ObtenerVentasContadoAsync(session.SesionCajaID);
+        var session = SelectedSession ?? throw new InvalidOperationException("Selecciona una sesión de caja.");
+        var sales = Sales.ToArray();
+        var initial = session.MontoInicial ?? 0m;
+        var cash = sales.Where(s => s.Factura.TipoPago == TipoPago.Contado).Sum(s => s.Factura.Total ?? 0m);
         return new TableReportDocument(await GetCompanyNameAsync(_configuracionService),
             "Ventas en efectivo por turno",
-            $"{session.SesionCajaCodigo} · {session.Fecha:dd/MM/yyyy} · {session.HoraApertura} – {session.HoraCierre}",
-            [new("Factura"), new("Fecha y hora", 2), new("Subtotal", Numeric: true),
-                new("Impuesto", Numeric: true), new("Total", Numeric: true)],
-            sales.Select(sale => new ReportRow([sale.FacturaVentaCodigo ?? "",
-                sale.Fecha?.ToString("dd/MM/yyyy HH:mm") ?? "", Money(sale.Subtotal ?? 0m),
-                Money(sale.Impuesto ?? 0m), Money(sale.Total ?? 0m)])).ToArray(),
-            notes: [$"Fondo inicial: {Money(session.MontoInicial ?? 0m)}",
-                $"Ventas: {Money(session.TotalVentasContado ?? 0m)} · Otros ingresos: {Money(session.TotalOtrosIngresos ?? 0m)} · Egresos: {Money(session.TotalEgresos ?? 0m)}",
-                $"Esperado: {Money(session.MontoEsperado ?? 0m)} · Contado: {(session.MontoRealContado.HasValue ? Money(session.MontoRealContado.Value) : "Pendiente")} · Diferencia: {(session.Diferencia.HasValue ? Money(session.Diferencia.Value) : "Pendiente")}"]);
+            $"{session.Fecha:dd/MM/yyyy} · {session.HoraApertura:HH:mm} – {(session.HoraCierre.HasValue ? session.HoraCierre.Value.ToString("HH:mm") : "En curso")}",
+            [new("Factura"), new("Hora"), new("Productos y cantidades", 3), new("Total venta", Numeric: true), new("Pago")],
+            sales.Select(sale => new ReportRow([sale.Factura.FacturaVentaCodigo ?? "",
+                sale.Factura.Fecha?.ToString("HH:mm") ?? "", sale.Productos, Money(sale.Factura.Total ?? 0m),
+                sale.Factura.TipoPago == TipoPago.Credito ? "Crédito" : "Contado"])).ToArray(),
+            notes: [$"Fondo inicial: {Money(initial)}", $"Total efectivo: {Money(cash)}",
+                $"Esperado: {Money(initial + cash)}",
+                $"Contado al cierre: {(session.MontoRealContado.HasValue ? Money(session.MontoRealContado.Value) : "Pendiente")}"]);
     }
 }

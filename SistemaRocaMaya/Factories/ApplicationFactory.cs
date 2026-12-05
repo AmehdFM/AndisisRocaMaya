@@ -75,14 +75,13 @@ public class ApplicationFactory : IDisposable
 
     /* Construye navegación y pantallas operativas. */
     public ShellViewModel CreateShellViewModel() => new(_authentication, _cash,
-        new DashboardViewModel(_sales, _cash, _credits, _inventory, _authentication),
         new PosViewModel(_products, _customers, _sales, _cash, _configuration, _authentication),
         new CustomersViewModel(_customers, _authentication),
         new CreditsViewModel(_customers, _credits, _reports, _configuration, _authentication),
         new InventoryViewModel(_products, _inventory, _reports, _configuration, _authentication),
         new PurchasesViewModel(_purchases, _products, _suppliers, _reports, _configuration, _authentication),
         new SuppliersViewModel(_suppliers, _purchases, _authentication),
-        new SalesViewModel(_cash, _sales, _reports, _configuration, _authentication),
+        new SalesViewModel(_cash, _reports, _configuration, _authentication),
         new AccountingViewModel(_accounting, _reports, _configuration, _authentication),
         new SettingsViewModel(_configuration, _users, _authentication));
 

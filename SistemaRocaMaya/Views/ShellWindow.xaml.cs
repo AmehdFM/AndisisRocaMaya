@@ -81,6 +81,11 @@ public partial class ShellWindow : Window
         IsEnabled = false;
         try
         {
+            if (_viewModel.IsManager)
+            {
+                await _viewModel.SignOutAsync();
+                return _viewModel.IsSignedOut;
+            }
             await _viewModel.Pos.LoadAsync();
             if (!_viewModel.Pos.LastOperationSucceeded)
             {

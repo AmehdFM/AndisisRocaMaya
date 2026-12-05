@@ -71,7 +71,6 @@ public class SectionIconConverter : IValueConverter
     /* Convierte secciones en símbolos visuales. */
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value?.ToString() switch
     {
-        "Resumen" => "▦",
         "Caja" or "Ventas" => "▣",
         "Clientes" or "Proveedores" => "♙",
         "Crédito" => "◷",
