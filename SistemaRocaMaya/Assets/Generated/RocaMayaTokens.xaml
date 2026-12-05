@@ -1,0 +1,525 @@
+<!-- Archivo generado por tools/generate_design_tokens.py. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:Double x:Key="RocaMaya.Button.Border">1</sys:Double>
+    <Thickness x:Key="RocaMaya.Button.Border.Thickness">1</Thickness>
+    <Color x:Key="RocaMaya.Button.PrimaryBackground">#193A52</Color>
+    <SolidColorBrush x:Key="RocaMaya.Button.PrimaryBackground.Brush" Color="{StaticResource RocaMaya.Button.PrimaryBackground}" />
+    <sys:Double x:Key="RocaMaya.Button.Radius">4</sys:Double>
+    <CornerRadius x:Key="RocaMaya.Button.Radius.CornerRadius">4</CornerRadius>
+    <Color x:Key="RocaMaya.Button.SecondaryBackground">#FFFFFF</Color>
+    <SolidColorBrush x:Key="RocaMaya.Button.SecondaryBackground.Brush" Color="{StaticResource RocaMaya.Button.SecondaryBackground}" />
+    <Color x:Key="RocaMaya.Button.SecondaryBorder">#8496A5</Color>
+    <SolidColorBrush x:Key="RocaMaya.Button.SecondaryBorder.Brush" Color="{StaticResource RocaMaya.Button.SecondaryBorder}" />
+    <sys:Double x:Key="RocaMaya.Button.Sizes.LG.FontSize">14</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.LG.IconSize">24</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.LG.MinHeight">40</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.LG.MinTextWidth">96</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.LG.PaddingHorizontal">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.MD.FontSize">13</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.MD.IconSize">20</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.MD.MinHeight">32</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.MD.MinTextWidth">72</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.MD.PaddingHorizontal">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.SM.FontSize">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.SM.IconSize">16</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.SM.MinHeight">28</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.SM.MinTextWidth">56</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.SM.PaddingHorizontal">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.XS.FontSize">11</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.XS.IconSize">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.XS.MinHeight">24</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.XS.MinTextWidth">48</sys:Double>
+    <sys:Double x:Key="RocaMaya.Button.Sizes.XS.PaddingHorizontal">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.AxisThickness">1</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.BarOutline">1</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.GridThickness">1</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.LineThickness">2</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.MarkerSize">5</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.LG.Height">320</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.LG.LabelFont">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.LG.LegendFont">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.LG.Padding">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.LG.TitleFont">16</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.LG.Width">480</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.MD.Height">240</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.MD.LabelFont">11</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.MD.LegendFont">11</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.MD.Padding">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.MD.TitleFont">14</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.MD.Width">320</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.SM.Height">160</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.SM.LabelFont">11</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.SM.LegendFont">11</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.SM.Padding">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.SM.TitleFont">13</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.SM.Width">240</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.XS.Height">48</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.XS.Padding">4</sys:Double>
+    <sys:Double x:Key="RocaMaya.Chart.Sizes.XS.Width">120</sys:Double>
+    <Color x:Key="RocaMaya.Color.Action.Danger.Foreground">#FFFFFF</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Danger.Foreground.Brush" Color="{StaticResource RocaMaya.Color.Action.Danger.Foreground}" />
+    <Color x:Key="RocaMaya.Color.Action.Danger.Hover">#AD383B</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Danger.Hover.Brush" Color="{StaticResource RocaMaya.Color.Action.Danger.Hover}" />
+    <Color x:Key="RocaMaya.Color.Action.Danger.Normal">#962D30</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Danger.Normal.Brush" Color="{StaticResource RocaMaya.Color.Action.Danger.Normal}" />
+    <Color x:Key="RocaMaya.Color.Action.Danger.Pressed">#762326</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Danger.Pressed.Brush" Color="{StaticResource RocaMaya.Color.Action.Danger.Pressed}" />
+    <Color x:Key="RocaMaya.Color.Action.Disabled.Background">#E7EDF2</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Disabled.Background.Brush" Color="{StaticResource RocaMaya.Color.Action.Disabled.Background}" />
+    <Color x:Key="RocaMaya.Color.Action.Disabled.Border">#D4DEE6</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Disabled.Border.Brush" Color="{StaticResource RocaMaya.Color.Action.Disabled.Border}" />
+    <Color x:Key="RocaMaya.Color.Action.Disabled.Foreground">#8999A6</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Disabled.Foreground.Brush" Color="{StaticResource RocaMaya.Color.Action.Disabled.Foreground}" />
+    <Color x:Key="RocaMaya.Color.Action.Primary.Foreground">#FFFFFF</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Primary.Foreground.Brush" Color="{StaticResource RocaMaya.Color.Action.Primary.Foreground}" />
+    <Color x:Key="RocaMaya.Color.Action.Primary.Hover">#254B66</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Primary.Hover.Brush" Color="{StaticResource RocaMaya.Color.Action.Primary.Hover}" />
+    <Color x:Key="RocaMaya.Color.Action.Primary.Normal">#193A52</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Primary.Normal.Brush" Color="{StaticResource RocaMaya.Color.Action.Primary.Normal}" />
+    <Color x:Key="RocaMaya.Color.Action.Primary.Pressed">#102B3E</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Primary.Pressed.Brush" Color="{StaticResource RocaMaya.Color.Action.Primary.Pressed}" />
+    <Color x:Key="RocaMaya.Color.Action.Secondary.Border">#D4DEE6</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Secondary.Border.Brush" Color="{StaticResource RocaMaya.Color.Action.Secondary.Border}" />
+    <Color x:Key="RocaMaya.Color.Action.Secondary.Hover">#EAF0F5</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Secondary.Hover.Brush" Color="{StaticResource RocaMaya.Color.Action.Secondary.Hover}" />
+    <Color x:Key="RocaMaya.Color.Action.Secondary.Normal">#FFFFFF</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Secondary.Normal.Brush" Color="{StaticResource RocaMaya.Color.Action.Secondary.Normal}" />
+    <Color x:Key="RocaMaya.Color.Action.Secondary.Pressed">#DCE6EE</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Secondary.Pressed.Brush" Color="{StaticResource RocaMaya.Color.Action.Secondary.Pressed}" />
+    <Color x:Key="RocaMaya.Color.Action.Secondary.PressedBorder">#C2D1DD</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Secondary.PressedBorder.Brush" Color="{StaticResource RocaMaya.Color.Action.Secondary.PressedBorder}" />
+    <Color x:Key="RocaMaya.Color.Action.Secondary.Selected">#DCEEF8</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Secondary.Selected.Brush" Color="{StaticResource RocaMaya.Color.Action.Secondary.Selected}" />
+    <Color x:Key="RocaMaya.Color.Action.Secondary.SelectedBorder">#3888C0</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.Secondary.SelectedBorder.Brush" Color="{StaticResource RocaMaya.Color.Action.Secondary.SelectedBorder}" />
+    <Color x:Key="RocaMaya.Color.Action.SecondaryDisabled.Background">#F0F3F6</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.SecondaryDisabled.Background.Brush" Color="{StaticResource RocaMaya.Color.Action.SecondaryDisabled.Background}" />
+    <Color x:Key="RocaMaya.Color.Action.SecondaryDisabled.Border">#D4DEE6</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Action.SecondaryDisabled.Border.Brush" Color="{StaticResource RocaMaya.Color.Action.SecondaryDisabled.Border}" />
+    <Color x:Key="RocaMaya.Color.Border.Control">#8496A5</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Border.Control.Brush" Color="{StaticResource RocaMaya.Color.Border.Control}" />
+    <Color x:Key="RocaMaya.Color.Border.Focus">#3888C0</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Border.Focus.Brush" Color="{StaticResource RocaMaya.Color.Border.Focus}" />
+    <Color x:Key="RocaMaya.Color.Border.Standard">#D4DEE6</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Border.Standard.Brush" Color="{StaticResource RocaMaya.Color.Border.Standard}" />
+    <Color x:Key="RocaMaya.Color.Border.Subtle">#E2E9EF</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Border.Subtle.Brush" Color="{StaticResource RocaMaya.Color.Border.Subtle}" />
+    <Color x:Key="RocaMaya.Color.Brand.BlackPrimary">#080818</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Brand.BlackPrimary.Brush" Color="{StaticResource RocaMaya.Color.Brand.BlackPrimary}" />
+    <Color x:Key="RocaMaya.Color.Brand.BlackPure">#080808</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Brand.BlackPure.Brush" Color="{StaticResource RocaMaya.Color.Brand.BlackPure}" />
+    <Color x:Key="RocaMaya.Color.Brand.Bright">#68C8E8</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Brand.Bright.Brush" Color="{StaticResource RocaMaya.Color.Brand.Bright}" />
+    <Color x:Key="RocaMaya.Color.Brand.Cream">#EFE5D0</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Brand.Cream.Brush" Color="{StaticResource RocaMaya.Color.Brand.Cream}" />
+    <Color x:Key="RocaMaya.Color.Brand.InstitutionalNavy">#1E3A5F</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Brand.InstitutionalNavy.Brush" Color="{StaticResource RocaMaya.Color.Brand.InstitutionalNavy}" />
+    <Color x:Key="RocaMaya.Color.Brand.Navigation">#193A52</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Brand.Navigation.Brush" Color="{StaticResource RocaMaya.Color.Brand.Navigation}" />
+    <Color x:Key="RocaMaya.Color.Brand.Primary">#58B8E8</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Brand.Primary.Brush" Color="{StaticResource RocaMaya.Color.Brand.Primary}" />
+    <Color x:Key="RocaMaya.Color.Brand.Secondary">#3888C0</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Brand.Secondary.Brush" Color="{StaticResource RocaMaya.Color.Brand.Secondary}" />
+    <Color x:Key="RocaMaya.Color.Chart.Financial.Assets">#B4C5E0</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Financial.Assets.Brush" Color="{StaticResource RocaMaya.Color.Chart.Financial.Assets}" />
+    <Color x:Key="RocaMaya.Color.Chart.Financial.CashIn">#AADBD9</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Financial.CashIn.Brush" Color="{StaticResource RocaMaya.Color.Chart.Financial.CashIn}" />
+    <Color x:Key="RocaMaya.Color.Chart.Financial.CashOut">#F1C4AE</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Financial.CashOut.Brush" Color="{StaticResource RocaMaya.Color.Chart.Financial.CashOut}" />
+    <Color x:Key="RocaMaya.Color.Chart.Financial.Cost">#DDCEB8</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Financial.Cost.Brush" Color="{StaticResource RocaMaya.Color.Chart.Financial.Cost}" />
+    <Color x:Key="RocaMaya.Color.Chart.Financial.Equity">#C6D9AC</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Financial.Equity.Brush" Color="{StaticResource RocaMaya.Color.Chart.Financial.Equity}" />
+    <Color x:Key="RocaMaya.Color.Chart.Financial.Expense">#F1C4AE</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Financial.Expense.Brush" Color="{StaticResource RocaMaya.Color.Chart.Financial.Expense}" />
+    <Color x:Key="RocaMaya.Color.Chart.Financial.Liabilities">#D8C9ED</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Financial.Liabilities.Brush" Color="{StaticResource RocaMaya.Color.Chart.Financial.Liabilities}" />
+    <Color x:Key="RocaMaya.Color.Chart.Financial.Loss">#EDB6B6</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Financial.Loss.Brush" Color="{StaticResource RocaMaya.Color.Chart.Financial.Loss}" />
+    <Color x:Key="RocaMaya.Color.Chart.Financial.Other">#CBD5E1</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Financial.Other.Brush" Color="{StaticResource RocaMaya.Color.Chart.Financial.Other}" />
+    <Color x:Key="RocaMaya.Color.Chart.Financial.Profit">#B8E0CE</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Financial.Profit.Brush" Color="{StaticResource RocaMaya.Color.Chart.Financial.Profit}" />
+    <Color x:Key="RocaMaya.Color.Chart.Financial.Revenue">#A8D4EC</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Financial.Revenue.Brush" Color="{StaticResource RocaMaya.Color.Chart.Financial.Revenue}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Coral.Base">#EDB6B6</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Coral.Base.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Coral.Base}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Coral.Soft">#F9E6E6</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Coral.Soft.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Coral.Soft}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Coral.Strong">#AD494D</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Coral.Strong.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Coral.Strong}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Lavender.Base">#D8C9ED</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Lavender.Base.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Lavender.Base}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Lavender.Soft">#F1EBF8</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Lavender.Soft.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Lavender.Soft}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Lavender.Strong">#7755A3</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Lavender.Strong.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Lavender.Strong}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Mint.Base">#B8E0CE</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Mint.Base.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Mint.Base}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Mint.Soft">#E6F4ED</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Mint.Soft.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Mint.Soft}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Mint.Strong">#337C60</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Mint.Strong.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Mint.Strong}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Peach.Base">#F1C4AE</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Peach.Base.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Peach.Base}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Peach.Soft">#FBEDE5</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Peach.Soft.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Peach.Soft}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Peach.Strong">#AD633D</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Peach.Strong.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Peach.Strong}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Rose.Base">#E8C3D9</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Rose.Base.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Rose.Base}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Rose.Soft">#F7E9F1</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Rose.Soft.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Rose.Soft}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Rose.Strong">#99577F</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Rose.Strong.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Rose.Strong}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Sage.Base">#C6D9AC</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Sage.Base.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Sage.Base}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Sage.Soft">#EDF3E4</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Sage.Soft.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Sage.Soft}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Sage.Strong">#617A38</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Sage.Strong.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Sage.Strong}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Sand.Base">#DDCEB8</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Sand.Base.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Sand.Base}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Sand.Soft">#F1EBE2</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Sand.Soft.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Sand.Soft}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Sand.Strong">#80674B</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Sand.Strong.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Sand.Strong}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Sky.Base">#A8D4EC</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Sky.Base.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Sky.Base}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Sky.Soft">#E1F1FA</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Sky.Soft.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Sky.Soft}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Sky.Strong">#367AA3</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Sky.Strong.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Sky.Strong}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Slate.Base">#CBD5E1</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Slate.Base.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Slate.Base}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Slate.Soft">#EDF1F5</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Slate.Soft.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Slate.Soft}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Slate.Strong">#52647B</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Slate.Strong.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Slate.Strong}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Steel.Base">#B4C5E0</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Steel.Base.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Steel.Base}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Steel.Soft">#E6EDF7</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Steel.Soft.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Steel.Soft}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Steel.Strong">#536D9B</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Steel.Strong.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Steel.Strong}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Turquoise.Base">#AADBD9</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Turquoise.Base.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Turquoise.Base}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Turquoise.Soft">#E3F3F2</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Turquoise.Soft.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Turquoise.Soft}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Turquoise.Strong">#327F7C</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Turquoise.Strong.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Turquoise.Strong}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Vanilla.Base">#F1E0AA</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Vanilla.Base.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Vanilla.Base}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Vanilla.Soft">#FAF4DF</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Vanilla.Soft.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Vanilla.Soft}" />
+    <Color x:Key="RocaMaya.Color.Chart.Palette.Vanilla.Strong">#92701D</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Palette.Vanilla.Strong.Brush" Color="{StaticResource RocaMaya.Color.Chart.Palette.Vanilla.Strong}" />
+    <Color x:Key="RocaMaya.Color.Chart.Structure.Axis">#8496A5</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Structure.Axis.Brush" Color="{StaticResource RocaMaya.Color.Chart.Structure.Axis}" />
+    <Color x:Key="RocaMaya.Color.Chart.Structure.Caption">#526A7A</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Structure.Caption.Brush" Color="{StaticResource RocaMaya.Color.Chart.Structure.Caption}" />
+    <Color x:Key="RocaMaya.Color.Chart.Structure.GridLine">#E2E9EF</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Structure.GridLine.Brush" Color="{StaticResource RocaMaya.Color.Chart.Structure.GridLine}" />
+    <Color x:Key="RocaMaya.Color.Chart.Structure.Label">#44596B</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Structure.Label.Brush" Color="{StaticResource RocaMaya.Color.Chart.Structure.Label}" />
+    <Color x:Key="RocaMaya.Color.Chart.Structure.ReferenceLine">#526A7A</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Structure.ReferenceLine.Brush" Color="{StaticResource RocaMaya.Color.Chart.Structure.ReferenceLine}" />
+    <Color x:Key="RocaMaya.Color.Chart.Structure.Surface">#FFFFFF</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Structure.Surface.Brush" Color="{StaticResource RocaMaya.Color.Chart.Structure.Surface}" />
+    <Color x:Key="RocaMaya.Color.Chart.Structure.Title">#193A52</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Structure.Title.Brush" Color="{StaticResource RocaMaya.Color.Chart.Structure.Title}" />
+    <Color x:Key="RocaMaya.Color.Chart.Structure.TooltipBackground">#193A52</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Structure.TooltipBackground.Brush" Color="{StaticResource RocaMaya.Color.Chart.Structure.TooltipBackground}" />
+    <Color x:Key="RocaMaya.Color.Chart.Structure.TooltipForeground">#FFFFFF</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Structure.TooltipForeground.Brush" Color="{StaticResource RocaMaya.Color.Chart.Structure.TooltipForeground}" />
+    <Color x:Key="RocaMaya.Color.Chart.Structure.Value">#080818</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Chart.Structure.Value.Brush" Color="{StaticResource RocaMaya.Color.Chart.Structure.Value}" />
+    <Color x:Key="RocaMaya.Color.Selection.Background">#DCEEF8</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Selection.Background.Brush" Color="{StaticResource RocaMaya.Color.Selection.Background}" />
+    <Color x:Key="RocaMaya.Color.Selection.Indicator">#3888C0</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Selection.Indicator.Brush" Color="{StaticResource RocaMaya.Color.Selection.Indicator}" />
+    <Color x:Key="RocaMaya.Color.Status.Error.Base">#C24141</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Error.Base.Brush" Color="{StaticResource RocaMaya.Color.Status.Error.Base}" />
+    <Color x:Key="RocaMaya.Color.Status.Error.Border">#E8B5B7</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Error.Border.Brush" Color="{StaticResource RocaMaya.Color.Status.Error.Border}" />
+    <Color x:Key="RocaMaya.Color.Status.Error.Foreground">#962D30</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Error.Foreground.Brush" Color="{StaticResource RocaMaya.Color.Status.Error.Foreground}" />
+    <Color x:Key="RocaMaya.Color.Status.Error.Soft">#FCEBEC</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Error.Soft.Brush" Color="{StaticResource RocaMaya.Color.Status.Error.Soft}" />
+    <Color x:Key="RocaMaya.Color.Status.Info.Base">#256C9E</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Info.Base.Brush" Color="{StaticResource RocaMaya.Color.Status.Info.Base}" />
+    <Color x:Key="RocaMaya.Color.Status.Info.Border">#ACCCE5</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Info.Border.Brush" Color="{StaticResource RocaMaya.Color.Status.Info.Border}" />
+    <Color x:Key="RocaMaya.Color.Status.Info.Foreground">#19557E</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Info.Foreground.Brush" Color="{StaticResource RocaMaya.Color.Status.Info.Foreground}" />
+    <Color x:Key="RocaMaya.Color.Status.Info.Soft">#E5F1FA</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Info.Soft.Brush" Color="{StaticResource RocaMaya.Color.Status.Info.Soft}" />
+    <Color x:Key="RocaMaya.Color.Status.Neutral.Base">#637789</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Neutral.Base.Brush" Color="{StaticResource RocaMaya.Color.Status.Neutral.Base}" />
+    <Color x:Key="RocaMaya.Color.Status.Neutral.Border">#D0DCE5</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Neutral.Border.Brush" Color="{StaticResource RocaMaya.Color.Status.Neutral.Border}" />
+    <Color x:Key="RocaMaya.Color.Status.Neutral.Foreground">#44596B</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Neutral.Foreground.Brush" Color="{StaticResource RocaMaya.Color.Status.Neutral.Foreground}" />
+    <Color x:Key="RocaMaya.Color.Status.Neutral.Soft">#EDF1F5</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Neutral.Soft.Brush" Color="{StaticResource RocaMaya.Color.Status.Neutral.Soft}" />
+    <Color x:Key="RocaMaya.Color.Status.Success.Base">#27845D</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Success.Base.Brush" Color="{StaticResource RocaMaya.Color.Status.Success.Base}" />
+    <Color x:Key="RocaMaya.Color.Status.Success.Border">#A8D3BA</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Success.Border.Brush" Color="{StaticResource RocaMaya.Color.Status.Success.Border}" />
+    <Color x:Key="RocaMaya.Color.Status.Success.Foreground">#17603E</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Success.Foreground.Brush" Color="{StaticResource RocaMaya.Color.Status.Success.Foreground}" />
+    <Color x:Key="RocaMaya.Color.Status.Success.Soft">#E5F3EB</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Success.Soft.Brush" Color="{StaticResource RocaMaya.Color.Status.Success.Soft}" />
+    <Color x:Key="RocaMaya.Color.Status.Warning.Base">#AD761C</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Warning.Base.Brush" Color="{StaticResource RocaMaya.Color.Status.Warning.Base}" />
+    <Color x:Key="RocaMaya.Color.Status.Warning.Border">#E8D099</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Warning.Border.Brush" Color="{StaticResource RocaMaya.Color.Status.Warning.Border}" />
+    <Color x:Key="RocaMaya.Color.Status.Warning.Foreground">#805500</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Warning.Foreground.Brush" Color="{StaticResource RocaMaya.Color.Status.Warning.Foreground}" />
+    <Color x:Key="RocaMaya.Color.Status.Warning.Soft">#FFF3D6</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Status.Warning.Soft.Brush" Color="{StaticResource RocaMaya.Color.Status.Warning.Soft}" />
+    <Color x:Key="RocaMaya.Color.Surface.Border">#D4DEE6</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Surface.Border.Brush" Color="{StaticResource RocaMaya.Color.Surface.Border}" />
+    <Color x:Key="RocaMaya.Color.Surface.Default">#FFFFFF</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Surface.Default.Brush" Color="{StaticResource RocaMaya.Color.Surface.Default}" />
+    <Color x:Key="RocaMaya.Color.Surface.Page">#F4F7FA</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Surface.Page.Brush" Color="{StaticResource RocaMaya.Color.Surface.Page}" />
+    <Color x:Key="RocaMaya.Color.Surface.Secondary">#EAF0F5</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Surface.Secondary.Brush" Color="{StaticResource RocaMaya.Color.Surface.Secondary}" />
+    <Color x:Key="RocaMaya.Color.Text.Disabled">#8999A6</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Text.Disabled.Brush" Color="{StaticResource RocaMaya.Color.Text.Disabled}" />
+    <Color x:Key="RocaMaya.Color.Text.Heading">#193A52</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Text.Heading.Brush" Color="{StaticResource RocaMaya.Color.Text.Heading}" />
+    <Color x:Key="RocaMaya.Color.Text.Inverse">#FFFFFF</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Text.Inverse.Brush" Color="{StaticResource RocaMaya.Color.Text.Inverse}" />
+    <Color x:Key="RocaMaya.Color.Text.Muted">#526A7A</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Text.Muted.Brush" Color="{StaticResource RocaMaya.Color.Text.Muted}" />
+    <Color x:Key="RocaMaya.Color.Text.Placeholder">#607585</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Text.Placeholder.Brush" Color="{StaticResource RocaMaya.Color.Text.Placeholder}" />
+    <Color x:Key="RocaMaya.Color.Text.Primary">#080818</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Text.Primary.Brush" Color="{StaticResource RocaMaya.Color.Text.Primary}" />
+    <Color x:Key="RocaMaya.Color.Text.Secondary">#44596B</Color>
+    <SolidColorBrush x:Key="RocaMaya.Color.Text.Secondary.Brush" Color="{StaticResource RocaMaya.Color.Text.Secondary}" />
+    <Color x:Key="RocaMaya.DataGrid.AlternateRowBackground">#F4F7FA</Color>
+    <SolidColorBrush x:Key="RocaMaya.DataGrid.AlternateRowBackground.Brush" Color="{StaticResource RocaMaya.DataGrid.AlternateRowBackground}" />
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Amount.Min">112</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Amount.Preferred">144</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Category.Min">100</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Check.Min">36</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Check.Preferred">36</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Code.Min">72</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Code.Preferred">96</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Date.Min">96</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Date.Preferred">112</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.DateTime.Min">144</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.DateTime.Preferred">160</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Description.Min">160</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Identifier.Min">112</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Identifier.Preferred">140</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Name.Min">120</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Percent.Min">64</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Percent.Preferred">80</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Quantity.Min">64</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Quantity.Preferred">88</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.RowNumber.Min">40</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.RowNumber.Preferred">48</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Status.Min">96</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.Status.Preferred">120</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.UnitPrice.Min">96</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Columns.UnitPrice.Preferred">112</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Comfortable.ActionButton">32</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Comfortable.ActionIcon">20</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Comfortable.FontSize">13</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Comfortable.HeaderFontSize">13</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Comfortable.HeaderMinHeight">36</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Comfortable.PaddingHorizontal">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Comfortable.PaddingVertical">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Comfortable.RowMinHeight">40</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Compact.ActionButton">24</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Compact.ActionIcon">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Compact.FontSize">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Compact.HeaderFontSize">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Compact.HeaderMinHeight">28</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Compact.PaddingHorizontal">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Compact.PaddingVertical">4</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Compact.RowMinHeight">28</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Normal.ActionButton">28</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Normal.ActionIcon">16</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Normal.FontSize">13</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Normal.HeaderFontSize">13</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Normal.HeaderMinHeight">32</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Normal.PaddingHorizontal">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Normal.PaddingVertical">4</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.Density.Normal.RowMinHeight">32</sys:Double>
+    <Color x:Key="RocaMaya.DataGrid.HeaderBackground">#193A52</Color>
+    <SolidColorBrush x:Key="RocaMaya.DataGrid.HeaderBackground.Brush" Color="{StaticResource RocaMaya.DataGrid.HeaderBackground}" />
+    <Color x:Key="RocaMaya.DataGrid.HeaderForeground">#FFFFFF</Color>
+    <SolidColorBrush x:Key="RocaMaya.DataGrid.HeaderForeground.Brush" Color="{StaticResource RocaMaya.DataGrid.HeaderForeground}" />
+    <Color x:Key="RocaMaya.DataGrid.RowBackground">#FFFFFF</Color>
+    <SolidColorBrush x:Key="RocaMaya.DataGrid.RowBackground.Brush" Color="{StaticResource RocaMaya.DataGrid.RowBackground}" />
+    <Color x:Key="RocaMaya.DataGrid.SelectedBackground">#DCEEF8</Color>
+    <SolidColorBrush x:Key="RocaMaya.DataGrid.SelectedBackground.Brush" Color="{StaticResource RocaMaya.DataGrid.SelectedBackground}" />
+    <sys:Double x:Key="RocaMaya.DataGrid.StatusLabel.FontSize">11</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.StatusLabel.MinHeight">20</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.StatusLabel.PaddingHorizontal">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.StatusLabel.Radius">4</sys:Double>
+    <FontWeight x:Key="RocaMaya.DataGrid.StatusLabel.Weight">Medium</FontWeight>
+    <sys:Double x:Key="RocaMaya.Dialog.ButtonHeight">32</sys:Double>
+    <sys:Double x:Key="RocaMaya.Dialog.Padding">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Dialog.Radius">8</sys:Double>
+    <CornerRadius x:Key="RocaMaya.Dialog.Radius.CornerRadius">8</CornerRadius>
+    <sys:Double x:Key="RocaMaya.Dialog.TitleFontSize">16</sys:Double>
+    <FontWeight x:Key="RocaMaya.Dialog.TitleWeight">SemiBold</FontWeight>
+    <sys:Double x:Key="RocaMaya.Elevation.Floating.Blur">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Elevation.Floating.Offset">2</sys:Double>
+    <sys:Double x:Key="RocaMaya.Elevation.None.Blur">0</sys:Double>
+    <sys:Double x:Key="RocaMaya.Elevation.None.Offset">0</sys:Double>
+    <sys:Double x:Key="RocaMaya.Elevation.Overlay.Blur">16</sys:Double>
+    <sys:Double x:Key="RocaMaya.Elevation.Overlay.Offset">4</sys:Double>
+    <sys:Double x:Key="RocaMaya.EmptyState.DescriptionFont">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.EmptyState.Gap">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.EmptyState.IconSize">48</sys:Double>
+    <sys:Double x:Key="RocaMaya.EmptyState.TitleFont">14</sys:Double>
+    <sys:Double x:Key="RocaMaya.Geometry.Border.Focus">2</sys:Double>
+    <Thickness x:Key="RocaMaya.Geometry.Border.Focus.Thickness">2</Thickness>
+    <sys:Double x:Key="RocaMaya.Geometry.Border.Selection">3</sys:Double>
+    <Thickness x:Key="RocaMaya.Geometry.Border.Selection.Thickness">3</Thickness>
+    <sys:Double x:Key="RocaMaya.Geometry.Border.Semantic">4</sys:Double>
+    <Thickness x:Key="RocaMaya.Geometry.Border.Semantic.Thickness">4</Thickness>
+    <sys:Double x:Key="RocaMaya.Geometry.Border.Standard">1</sys:Double>
+    <Thickness x:Key="RocaMaya.Geometry.Border.Standard.Thickness">1</Thickness>
+    <sys:Double x:Key="RocaMaya.Geometry.Radius.Card">6</sys:Double>
+    <CornerRadius x:Key="RocaMaya.Geometry.Radius.Card.CornerRadius">6</CornerRadius>
+    <sys:Double x:Key="RocaMaya.Geometry.Radius.Control">4</sys:Double>
+    <CornerRadius x:Key="RocaMaya.Geometry.Radius.Control.CornerRadius">4</CornerRadius>
+    <sys:Double x:Key="RocaMaya.Geometry.Radius.Dialog">8</sys:Double>
+    <CornerRadius x:Key="RocaMaya.Geometry.Radius.Dialog.CornerRadius">8</CornerRadius>
+    <sys:Double x:Key="RocaMaya.Geometry.Radius.Micro">2</sys:Double>
+    <CornerRadius x:Key="RocaMaya.Geometry.Radius.Micro.CornerRadius">2</CornerRadius>
+    <sys:Double x:Key="RocaMaya.Geometry.Radius.None">0</sys:Double>
+    <CornerRadius x:Key="RocaMaya.Geometry.Radius.None.CornerRadius">0</CornerRadius>
+    <sys:Double x:Key="RocaMaya.Icon.Size.2XL">48</sys:Double>
+    <sys:Double x:Key="RocaMaya.Icon.Size.LG">24</sys:Double>
+    <sys:Double x:Key="RocaMaya.Icon.Size.MD">20</sys:Double>
+    <sys:Double x:Key="RocaMaya.Icon.Size.SM">16</sys:Double>
+    <sys:Double x:Key="RocaMaya.Icon.Size.XL">32</sys:Double>
+    <sys:Double x:Key="RocaMaya.Icon.Size.XS">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Icon.StrokeReference">1.75</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.MultilineMinHeight">64</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Radius">4</sys:Double>
+    <CornerRadius x:Key="RocaMaya.Input.Radius.CornerRadius">4</CornerRadius>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.LG.FontSize">14</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.LG.IconSize">20</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.LG.MinHeight">40</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.LG.PaddingHorizontal">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.MD.FontSize">13</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.MD.IconSize">16</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.MD.MinHeight">32</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.MD.PaddingHorizontal">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.SM.FontSize">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.SM.IconSize">16</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.SM.MinHeight">28</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.SM.PaddingHorizontal">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.XS.FontSize">11</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.XS.IconSize">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.XS.MinHeight">24</sys:Double>
+    <sys:Double x:Key="RocaMaya.Input.Sizes.XS.PaddingHorizontal">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.LG.AuxFont">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.LG.LabelFont">13</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.LG.MinHeight">112</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.LG.Padding">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.LG.PreferredWidth">240</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.LG.ValueFont">28</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.MD.AuxFont">11</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.MD.LabelFont">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.MD.MinHeight">88</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.MD.Padding">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.MD.PreferredWidth">200</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.MD.ValueFont">22</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.SM.AuxFont">10</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.SM.LabelFont">11</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.SM.MinHeight">64</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.SM.Padding">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.SM.PreferredWidth">160</sys:Double>
+    <sys:Double x:Key="RocaMaya.Kpi.Sizes.SM.ValueFont">18</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Breakpoints.CollapseBelow">1000</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Breakpoints.IntermediateBelow">1200</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Breakpoints.WideFrom">1600</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.ContainerPadding">8</sys:Double>
+    <Thickness x:Key="RocaMaya.Layout.ContainerPadding.Thickness">8</Thickness>
+    <sys:Double x:Key="RocaMaya.Layout.Gaps.Cards">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Gaps.ConsecutiveFilters">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Gaps.FieldError">4</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Gaps.FieldHelp">4</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Gaps.FieldsSameRow">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Gaps.FormRows">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Gaps.IconText">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Gaps.LabelField">4</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Gaps.RelatedButtons">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Gaps.Sections">24</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Gaps.Subsections">16</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Gaps.TitleContent">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Gaps.TitleDescription">4</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.PageMargin">8</sys:Double>
+    <Thickness x:Key="RocaMaya.Layout.PageMargin.Thickness">8</Thickness>
+    <sys:Double x:Key="RocaMaya.Layout.Sidebar.Collapsed">48</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Sidebar.Expanded">184</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Sidebar.FontSize">13</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Sidebar.IconSize">20</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Sidebar.Intermediate">160</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Sidebar.ItemMinHeight">32</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Sidebar.PaddingCollapsed">4</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Sidebar.PaddingExpanded">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Layout.Sidebar.SubmenuIndent">16</sys:Double>
+    <Color x:Key="RocaMaya.Report.HeaderBackground">#193A52</Color>
+    <SolidColorBrush x:Key="RocaMaya.Report.HeaderBackground.Brush" Color="{StaticResource RocaMaya.Report.HeaderBackground}" />
+    <Color x:Key="RocaMaya.Report.HeaderForeground">#FFFFFF</Color>
+    <SolidColorBrush x:Key="RocaMaya.Report.HeaderForeground.Brush" Color="{StaticResource RocaMaya.Report.HeaderForeground}" />
+    <Color x:Key="RocaMaya.Report.Table.HeaderBackground">#EAF0F5</Color>
+    <SolidColorBrush x:Key="RocaMaya.Report.Table.HeaderBackground.Brush" Color="{StaticResource RocaMaya.Report.Table.HeaderBackground}" />
+    <Color x:Key="RocaMaya.Report.Table.HeaderForeground">#193A52</Color>
+    <SolidColorBrush x:Key="RocaMaya.Report.Table.HeaderForeground.Brush" Color="{StaticResource RocaMaya.Report.Table.HeaderForeground}" />
+    <sys:Double x:Key="RocaMaya.SelectionControl.FontSize">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.SelectionControl.LabelGap">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.SelectionControl.SegmentedMinHeight">28</sys:Double>
+    <sys:Double x:Key="RocaMaya.Spacing.2XL">24</sys:Double>
+    <sys:Double x:Key="RocaMaya.Spacing.3XL">32</sys:Double>
+    <sys:Double x:Key="RocaMaya.Spacing.4XL">40</sys:Double>
+    <sys:Double x:Key="RocaMaya.Spacing.5XL">48</sys:Double>
+    <sys:Double x:Key="RocaMaya.Spacing.6XL">64</sys:Double>
+    <sys:Double x:Key="RocaMaya.Spacing.LG">16</sys:Double>
+    <sys:Double x:Key="RocaMaya.Spacing.MD">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Spacing.Micro">2</sys:Double>
+    <sys:Double x:Key="RocaMaya.Spacing.None">0</sys:Double>
+    <sys:Double x:Key="RocaMaya.Spacing.SM">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Spacing.XL">20</sys:Double>
+    <sys:Double x:Key="RocaMaya.Spacing.XS">4</sys:Double>
+    <sys:Double x:Key="RocaMaya.Toast.Gap">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Toast.Margin">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Toast.MinHeight">56</sys:Double>
+    <sys:Double x:Key="RocaMaya.Toast.MinWidth">280</sys:Double>
+    <sys:Double x:Key="RocaMaya.Toast.Padding">8</sys:Double>
+    <sys:Double x:Key="RocaMaya.Toast.PreferredMaxWidth">360</sys:Double>
+    <sys:Double x:Key="RocaMaya.Toast.Radius">6</sys:Double>
+    <FontFamily x:Key="RocaMaya.Typography.Family">Segoe UI</FontFamily>
+    <sys:Double x:Key="RocaMaya.Typography.LineHeight.Body">16</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.LineHeight.BodySmall">15</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.LineHeight.Caption">14</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.LineHeight.Display">34</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.LineHeight.H1">27</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.LineHeight.H2">22</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.LineHeight.H3">20</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.LineHeight.H4">18</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.LineHeight.Micro">13</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.Size.Body">13</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.Size.BodySmall">12</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.Size.Caption">11</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.Size.Display">28</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.Size.H1">22</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.Size.H2">18</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.Size.H3">16</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.Size.H4">14</sys:Double>
+    <sys:Double x:Key="RocaMaya.Typography.Size.Micro">10</sys:Double>
+</ResourceDictionary>

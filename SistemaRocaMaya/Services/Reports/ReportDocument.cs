@@ -66,9 +66,9 @@ public abstract class ReportDocument : IDocument
         container.Page(page =>
         {
             page.Size(IsLandscape ? PageSizes.Letter.Landscape() : PageSizes.Letter);
-            page.PageColor(BrandPalette.Hex("White"));
+            page.PageColor(RocaMayaTokens.Color.Surface.Default);
             page.Margin(36);
-            page.DefaultTextStyle(style => style.FontSize(10).FontColor(BrandPalette.Hex("BlackPrimary")));
+            page.DefaultTextStyle(style => style.FontSize(10).FontColor(RocaMayaTokens.Color.Brand.BlackPrimary));
             page.Header().PaddingBottom(16).Column(column =>
             {
                 column.Item().Row(row =>
@@ -109,6 +109,6 @@ public abstract class ReportDocument : IDocument
             .GetManifestResourceStream("SistemaRocaMaya.Assets.ReportWordmark.svg")
             ?? throw new InvalidOperationException("No se encontró el logotipo del reporte.");
         using var reader = new StreamReader(stream);
-        return reader.ReadToEnd().Replace("currentColor", BrandPalette.Hex("BluePrimary"));
+        return reader.ReadToEnd().Replace("currentColor", RocaMayaTokens.Color.Brand.Primary);
     }
 }
