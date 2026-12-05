@@ -1,31 +1,17 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace SistemaRocaMaya.Views;
 
-/*
-Recibe efectivo y calcula diferencias para confirmar cobros de ventas.
-Atributos:
-- _total: Conserva total requerido para cobro.
-- ReceivedAmount: Expone efectivo recibido tras confirmación.
-- _amountInput: Almacena texto del importe ingresado.
-Métodos:
-- CashCheckoutWindow: Inicializa cobro según total recibido.
-- Key_Click: Procesa teclas del importe ingresado.
-- Exact_Click: Establece importe exacto del cobro.
-- UpdateAmounts: Actualiza importes y habilita confirmación.
-- Confirm_Click: Confirma efectivo suficiente para cobro.
-- Cancel_Click: Cancela diálogo sin confirmar datos.
-- FormatMoney: Formatea importes monetarios en lempiras.
-*/
+/* Recibe efectivo desde el teclado y calcula el cambio antes de confirmar el cobro. */
 public partial class CashCheckoutWindow : Window
 {
     private readonly decimal _total;
     public decimal ReceivedAmount { get; private set; }
-    private string _amountInput = "0";
 
-    /* Inicializa cobro según total recibido. */
+    /* Inicializa el cobro con el total de la venta. */
     public CashCheckoutWindow(decimal total)
     {
         InitializeComponent();
@@ -34,78 +20,90 @@ public partial class CashCheckoutWindow : Window
         UpdateAmounts();
     }
 
-    /* Procesa teclas del importe ingresado. */
-    private void Key_Click(object sender, RoutedEventArgs e)
+    /* Coloca el foco en el campo para comenzar a escribir. */
+    private void Window_Loaded(object sender, RoutedEventArgs e)
     {
-        if (sender is not Button { Tag: string key })
+        AmountBox.Focus();
+        AmountBox.SelectAll();
+    }
+
+    /* Permite borrar y escribir números decimales sin signos ni separadores de miles. */
+    private static bool IsValidInput(string text) => text is "" or "."
+        || decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out _);
+
+    /* Valida el texto que quedaría después de escribir o reemplazar una selección. */
+    private void Amount_PreviewTextInput(object sender, TextCompositionEventArgs e)
+    {
+        var proposed = AmountBox.Text.Remove(AmountBox.SelectionStart, AmountBox.SelectionLength)
+            .Insert(AmountBox.SelectionStart, e.Text);
+        e.Handled = !IsValidInput(proposed);
+    }
+
+    /* Impide introducir espacios en el importe. */
+    private void Amount_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Space) e.Handled = true;
+    }
+
+    /* Aplica las mismas restricciones al pegar desde el portapapeles. */
+    private void Amount_Pasting(object sender, DataObjectPastingEventArgs e)
+    {
+        if (e.DataObject.GetData(DataFormats.UnicodeText) is not string text)
         {
+            e.CancelCommand();
             return;
         }
-
-        if (key == "C")
-        {
-            _amountInput = "0";
-        }
-        else if (key == "⌫")
-        {
-            _amountInput = _amountInput.Length > 1 ? _amountInput[..^1] : "0";
-        }
-        else if (key == ".")
-        {
-            if (!_amountInput.Contains('.'))
-            {
-                _amountInput += ".";
-            }
-        }
-        else if (_amountInput.Length < 12)
-        {
-            var decimalIndex = _amountInput.IndexOf('.');
-            if (decimalIndex >= 0 && _amountInput.Length - decimalIndex > 2)
-            {
-                return;
-            }
-
-            _amountInput = _amountInput == "0" ? key : _amountInput + key;
-        }
-
-        UpdateAmounts();
+        var proposed = AmountBox.Text.Remove(AmountBox.SelectionStart, AmountBox.SelectionLength)
+            .Insert(AmountBox.SelectionStart, text);
+        if (!IsValidInput(proposed)) e.CancelCommand();
     }
 
-    /* Establece importe exacto del cobro. */
-    private void Exact_Click(object sender, RoutedEventArgs e)
+    /* Convierte el importe válido y lo redondea a dos decimales. */
+    private bool TryGetReceivedAmount(out decimal amount)
     {
-        _amountInput = _total.ToString("0.00", CultureInfo.InvariantCulture);
-        UpdateAmounts();
+        if (!decimal.TryParse(AmountBox.Text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out amount))
+            return false;
+        amount = decimal.Round(amount, 2, MidpointRounding.AwayFromZero);
+        return true;
     }
 
-    /* Actualiza importes y habilita confirmación. */
+    /* Actualiza el cambio mientras se escribe. */
+    private void Amount_TextChanged(object sender, TextChangedEventArgs e) => UpdateAmounts();
+
+    /* Presenta el importe con dos decimales al salir del campo. */
+    private void Amount_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (TryGetReceivedAmount(out var amount))
+            AmountBox.Text = amount.ToString("F2", CultureInfo.InvariantCulture);
+    }
+
+    /* Ajusta la cantidad recibida al total y devuelve el foco al campo. */
+    private void Adjust_Click(object sender, RoutedEventArgs e)
+    {
+        AmountBox.Text = _total.ToString("F2", CultureInfo.InvariantCulture);
+        AmountBox.Focus();
+        AmountBox.SelectAll();
+    }
+
+    /* Habilita el cobro solamente cuando la cantidad recibida cubre el total. */
     private void UpdateAmounts()
     {
-        AmountBox.Text = _amountInput;
-        decimal.TryParse(_amountInput, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var received);
-
-        var isEnough = received >= _total;
-        DifferenceLabel.Text = isEnough ? "Cambio a entregar" : "Falta por cobrar";
-        DifferenceText.Text = FormatMoney(Math.Abs(_total - received));
-        ConfirmButton.IsEnabled = _total > 0 && isEnough;
+        var isValid = TryGetReceivedAmount(out var received);
+        DifferenceText.Text = FormatMoney(isValid ? Math.Max(received - _total, 0m) : 0m);
+        ConfirmButton.IsEnabled = _total > 0 && isValid && received >= _total;
     }
 
-    /* Confirma efectivo suficiente para cobro. */
+    /* Confirma mediante Enter o clic únicamente un importe suficiente. */
     private void Confirm_Click(object sender, RoutedEventArgs e)
     {
-        if (ConfirmButton.IsEnabled)
-        {
-            ReceivedAmount = decimal.Parse(_amountInput, CultureInfo.InvariantCulture);
-            DialogResult = true;
-        }
+        if (_total <= 0 || !TryGetReceivedAmount(out var received) || received < _total) return;
+        ReceivedAmount = received;
+        DialogResult = true;
     }
 
-    /* Cancela diálogo sin confirmar datos. */
-    private void Cancel_Click(object sender, RoutedEventArgs e)
-    {
-        DialogResult = false;
-    }
+    /* Cancela el cobro sin registrar la venta. */
+    private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
 
-    /* Formatea importes monetarios en lempiras. */
+    /* Formatea los importes en lempiras. */
     private static string FormatMoney(decimal amount) => $"L {amount:0.00}";
 }
