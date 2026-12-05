@@ -11,6 +11,8 @@
     <PackageReference Include="QuestPDF" Version="2026.9.2" />
     <Compile Include="$(AppDirectory)/Assets/Generated/RocaMayaTokens.g.cs" />
     <Compile Include="$(AppDirectory)/Views/CatalogPager.cs" />
+    <Compile Include="$(AppDirectory)/ViewModels/CashCountViewModel.cs" />
+    <Compile Include="$(AppDirectory)/ViewModels/CashDenominationEntryViewModel.cs" />
     <Compile Include="$(AppDirectory)/Services/Reports/ReportAppearance.cs" />
     <Compile Include="$(AppDirectory)/Services/Reports/ReportChart.cs" />
     <Compile Include="$(AppDirectory)/Services/Reports/ReportDocument.cs" />

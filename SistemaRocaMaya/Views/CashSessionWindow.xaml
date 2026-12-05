@@ -18,7 +18,7 @@
         <Grid Grid.Row="1" Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
             <Border Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1" Padding="12,9"
-                    Visibility="{Binding ExpectedPanelVisibility}">
+                    Visibility="{Binding IsClosing, Converter={StaticResource BoolVisibility}}">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel>
@@ -46,6 +46,9 @@
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="75" /><ColumnDefinition Width="105" /></Grid.ColumnDefinitions>
                                     <TextBlock Text="{Binding DenominationText}" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
                                     <TextBox Grid.Column="1" Text="{Binding QuantityText, UpdateSourceTrigger=PropertyChanged}"
+                                             AllowDrop="False" PreviewTextInput="Quantity_PreviewTextInput"
+                                             PreviewKeyDown="Quantity_PreviewKeyDown" DataObject.Pasting="Quantity_Pasting"
+                                             AutomationProperties.Name="{Binding DenominationText, StringFormat='Cantidad de {0}'}"
                                              Height="29" Padding="4,0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
                                              Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}" />
                                     <TextBlock Grid.Column="2" Text="{Binding SubtotalText}" Margin="0,0,2,0" VerticalAlignment="Center"

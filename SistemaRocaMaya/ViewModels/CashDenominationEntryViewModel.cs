@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace SistemaRocaMaya.ViewModels;
@@ -22,9 +23,12 @@ public partial class CashDenominationEntryViewModel : ObservableObject
     private string _quantityText = "0";
 
     public decimal Denomination { get; }
-    public decimal Subtotal => int.TryParse(QuantityText, out var quantity) && quantity >= 0 ? Denomination * quantity : 0m;
-    public string DenominationText => $"L {Denomination:N2}";
-    public string SubtotalText => $"L {Subtotal:N2}";
+    public decimal Subtotal => TryParseQuantity(QuantityText, out var quantity) ? Denomination * quantity : 0m;
+    public string DenominationText => $"L {Denomination:N0}";
+    public string SubtotalText => $"L {Subtotal:N0}";
+
+    internal static bool TryParseQuantity(string text, out int quantity) =>
+        int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out quantity);
 
     /* Conserva denominación del efectivo contado. */
     public CashDenominationEntryViewModel(decimal denomination)

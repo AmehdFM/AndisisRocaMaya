@@ -5,9 +5,11 @@ using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
 using SistemaRocaMaya.Services.Reports;
 using SistemaRocaMaya.Views;
+using SistemaRocaMaya.ViewModels;
 
 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-HN");
 CheckCatalog();
+CheckCashCount();
 CheckReports();
 
 static void CheckCatalog()
@@ -49,6 +51,28 @@ static void CheckCatalog()
     pager.SetItems(new[] { 42 }, "");
     Require(pager.Items.Cast<int>().SequenceEqual([42]), "Una consulta nueva vuelve a la primera página.");
     Console.WriteLine($"Catálogo: 48 casos correctos ({elapsed.Elapsed.TotalMilliseconds:F0} ms en total).");
+}
+
+static void CheckCashCount()
+{
+    foreach (var isClosing in new[] { false, true })
+    {
+        var count = new CashCountViewModel(isClosing, expectedAmount: 125.35m);
+        Require(count.Rows.Select(row => row.Denomination).SequenceEqual([1m, 2m, 5m, 10m, 20m, 50m, 100m, 200m, 500m]),
+            "Solo denominaciones enteras en apertura y cierre.");
+        var fifty = count.Rows.Single(row => row.Denomination == 50m);
+        foreach (var invalid in new[] { "", "1.5", "1,5", "-1", "+1", " 1 ", "2147483648" })
+        {
+            fifty.QuantityText = invalid;
+            Require(!count.IsValid, $"La cantidad «{invalid}» impide confirmar.");
+        }
+        fifty.QuantityText = "3";
+        Require(count.IsValid && fifty.Subtotal == 150m && count.TotalAmount == 150m, "Conteo entero exacto.");
+        Require(fifty.DenominationText == "L 50" && fifty.SubtotalText == "L 150" && count.TotalText == "L 150",
+            "Denominaciones e importes contados sin decimales.");
+        Require(count.ExpectedAmountText == "L 125.35", "El importe esperado conserva centavos si existen.");
+    }
+    Console.WriteLine("Apertura y cierre de caja con cantidades enteras verificados.");
 }
 
 static void CheckReports()
