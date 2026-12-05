@@ -527,6 +527,7 @@
     <sys:Double x:Key="RocaMaya.Typography.Size.Micro">10</sys:Double>
     <Thickness x:Key="RocaMaya.Button.Sizes.MD.Padding">8,0</Thickness>
     <Thickness x:Key="RocaMaya.Input.Sizes.SM.Padding">8,0</Thickness>
+    <Thickness x:Key="RocaMaya.Input.Sizes.LG.Padding">8,0</Thickness>
     <Thickness x:Key="RocaMaya.DataGrid.Density.Compact.Padding">8,4</Thickness>
     <Thickness x:Key="RocaMaya.Geometry.Border.Selection.StartThickness">3,0,0,0</Thickness>
     <Thickness x:Key="RocaMaya.Geometry.Border.Semantic.StartThickness">4,0,0,0</Thickness>
@@ -539,6 +540,8 @@
     <Thickness x:Key="RocaMaya.Layout.Sidebar.PaddingExpanded.Thickness">8,4</Thickness>
     <Thickness x:Key="RocaMaya.Layout.Sidebar.PaddingCollapsed.Thickness">4,4</Thickness>
     <Thickness x:Key="RocaMaya.Layout.Gaps.IconText.StartThickness">8,0,0,0</Thickness>
+    <sys:Double x:Key="RocaMaya.Logo.WpfBoxes.LG.Width">144</sys:Double>
+    <sys:Double x:Key="RocaMaya.Logo.WpfBoxes.LG.Height">60</sys:Double>
     <sys:Double x:Key="RocaMaya.Logo.WpfBoxes.SM.Width">96</sys:Double>
     <sys:Double x:Key="RocaMaya.Logo.WpfBoxes.SM.Height">40</sys:Double>
     <sys:Double x:Key="RocaMaya.Logo.WpfBoxes.XS.Width">72</sys:Double>

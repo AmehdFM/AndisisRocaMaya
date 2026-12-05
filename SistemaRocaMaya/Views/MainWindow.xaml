@@ -13,70 +13,44 @@
         ResizeMode="NoResize"
         WindowState="Maximized"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource RocaMayaBlackPrimaryBrush}">
+        Background="{DynamicResource RocaMaya.Color.Brand.BlackPrimary.Brush}"
+        FontFamily="{DynamicResource RocaMaya.Typography.Family}">
     <Window.Resources>
-        <Style x:Key="LoginTextBoxStyle" TargetType="TextBox">
-            <Setter Property="Height" Value="44" />
-            <Setter Property="Padding" Value="14,0" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="Foreground" Value="{StaticResource RocaMayaBlackPrimaryBrush}" />
-            <Setter Property="CaretBrush" Value="{StaticResource RocaMayaBlackPrimaryBrush}" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="FieldBorder"
-                                Background="{StaticResource RocaMayaCreamBrush}"
-                                BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}"
-                                BorderThickness="1"
-                                CornerRadius="4">
-                            <ScrollViewer x:Name="PART_ContentHost"
-                                          Margin="13,0"
-                                          VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                <Setter TargetName="FieldBorder" Property="BorderBrush" Value="{StaticResource RocaMayaBluePrimaryBrush}" />
-                                <Setter TargetName="FieldBorder" Property="BorderThickness" Value="2" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="FieldBorder" Property="Opacity" Value="0.55" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <Style x:Key="LoginTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource CatalogSearchBox}">
+            <Setter Property="MinHeight" Value="{StaticResource RocaMaya.Input.Sizes.LG.MinHeight}" />
+            <Setter Property="FontSize" Value="{StaticResource RocaMaya.Input.Sizes.LG.FontSize}" />
+            <Setter Property="Padding" Value="{StaticResource RocaMaya.Input.Sizes.LG.Padding}" />
         </Style>
 
         <Style x:Key="LoginPasswordBoxStyle" TargetType="PasswordBox">
-            <Setter Property="Height" Value="44" />
-            <Setter Property="Padding" Value="14,0" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="Foreground" Value="{StaticResource RocaMayaBlackPrimaryBrush}" />
-            <Setter Property="CaretBrush" Value="{StaticResource RocaMayaBlackPrimaryBrush}" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="{StaticResource RocaMayaBluePrimaryBrush}" />
+            <Setter Property="MinHeight" Value="{StaticResource RocaMaya.Input.Sizes.LG.MinHeight}" />
+            <Setter Property="FontSize" Value="{StaticResource RocaMaya.Input.Sizes.LG.FontSize}" />
+            <Setter Property="Foreground" Value="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
+            <Setter Property="CaretBrush" Value="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
+            <Setter Property="Padding" Value="{StaticResource RocaMaya.Input.Sizes.LG.Padding}" />
+            <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Surface.Default.Brush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource RocaMaya.Color.Border.Control.Brush}" />
+            <Setter Property="BorderThickness" Value="{StaticResource RocaMaya.Geometry.Border.Standard.Thickness}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="PasswordBox">
-                        <Border x:Name="FieldBorder"
-                                Background="{StaticResource RocaMayaCreamBrush}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="4">
-                            <ScrollViewer x:Name="PART_ContentHost"
-                                          Margin="13,0"
-                                          VerticalAlignment="Center" />
-                        </Border>
+                        <Grid>
+                            <Border x:Name="FieldBorder" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{StaticResource RocaMaya.Input.Radius.CornerRadius}">
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="FocusRing" Visibility="Hidden" IsHitTestVisible="False"
+                                    CornerRadius="{StaticResource RocaMaya.Input.Radius.CornerRadius}"
+                                    BorderBrush="{StaticResource RocaMaya.Color.Border.Focus.Brush}"
+                                    BorderThickness="{StaticResource RocaMaya.Geometry.Border.Focus.Thickness}" />
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                <Setter TargetName="FieldBorder" Property="BorderThickness" Value="2" />
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="FieldBorder" Property="Opacity" Value="0.55" />
+                                <Setter TargetName="FieldBorder" Property="Background" Value="{StaticResource RocaMaya.Color.Action.Disabled.Background.Brush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -84,8 +58,10 @@
             </Setter>
         </Style>
 
-        <Style x:Key="LoginButtonStyle" TargetType="Button" BasedOn="{StaticResource AppPrimaryButton}">
-            <Setter Property="Height" Value="40" />
+        <Style x:Key="LoginButtonStyle" TargetType="Button" BasedOn="{StaticResource CatalogPrimaryButton}">
+            <Setter Property="MinHeight" Value="{StaticResource RocaMaya.Button.Sizes.LG.MinHeight}" />
+            <Setter Property="MinWidth" Value="{StaticResource RocaMaya.Button.Sizes.LG.MinTextWidth}" />
+            <Setter Property="FontSize" Value="{StaticResource RocaMaya.Button.Sizes.LG.FontSize}" />
         </Style>
     </Window.Resources>
 
@@ -98,9 +74,9 @@
 
         <Grid.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Color="{StaticResource RocaMayaBlackPrimary}" Offset="0" />
-                <GradientStop Color="{StaticResource RocaMayaBlueSecondary}" Offset="0.58" />
-                <GradientStop Color="{StaticResource RocaMayaBluePrimary}" Offset="1" />
+                <GradientStop Color="{StaticResource RocaMaya.Color.Brand.BlackPrimary}" Offset="0" />
+                <GradientStop Color="{StaticResource RocaMaya.Color.Brand.Secondary}" Offset="0.58" />
+                <GradientStop Color="{StaticResource RocaMaya.Color.Brand.Primary}" Offset="1" />
             </LinearGradientBrush>
         </Grid.Background>
 
@@ -110,8 +86,8 @@
                 Padding="34,16,34,16"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Background="{StaticResource RocaMayaCreamBrush}"
-                CornerRadius="10">
+                Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}"
+                CornerRadius="{StaticResource RocaMaya.Dialog.Radius.CornerRadius}">
             <Border.Effect>
                 <DropShadowEffect Color="{StaticResource RocaMayaBlackPure}"
                                   Opacity="0.28"
@@ -120,12 +96,16 @@
             </Border.Effect>
 
             <StackPanel>
-                <Image Source="{StaticResource ReportWordmark}" Width="160" Height="64" Stretch="Uniform"
-                       Margin="0,0,0,16" AutomationProperties.Name="Consul Farma Roca Maya" />
+                <Border Background="{StaticResource RocaMaya.Color.Brand.Cream.Brush}"
+                        Padding="{StaticResource RocaMaya.Layout.ContainerPadding.Thickness}"
+                        CornerRadius="{StaticResource RocaMaya.Geometry.Radius.Control.CornerRadius}" Margin="0,0,0,16">
+                    <Image Source="{StaticResource ReportWordmark}" Stretch="Uniform" AutomationProperties.Name="Consul Farma Roca Maya"
+                           Width="{StaticResource RocaMaya.Logo.WpfBoxes.LG.Width}" Height="{StaticResource RocaMaya.Logo.WpfBoxes.LG.Height}" />
+                </Border>
 
                 <StackPanel x:Name="ManagerFields" Visibility="Collapsed" Margin="0,0,0,15">
                     <TextBlock Text="Usuario" Margin="0,0,0,5" FontSize="12"
-                               Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
+                               Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
                     <local:FieldFeedback ErrorMessage="{Binding UsernameError}">
                         <TextBox x:Name="UsernameBox" Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{StaticResource LoginTextBoxStyle}" AutomationProperties.Name="Usuario"
@@ -134,7 +114,7 @@
                 </StackPanel>
 
                 <TextBlock x:Name="SecretLabel" Text="Código de empleado" Margin="0,0,0,5" FontSize="12"
-                           Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
+                           Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
                 <local:FieldFeedback x:Name="EmployeeCodeFeedback">
                     <Grid>
                         <TextBox x:Name="EmployeeCodeInput" Style="{StaticResource LoginTextBoxStyle}"
@@ -143,7 +123,7 @@
                                  TextChanged="EmployeeCodeInput_TextChanged" />
                         <TextBlock x:Name="EmployeeCodePlaceholder" Text="EJM: 0000" Margin="14,0"
                                    VerticalAlignment="Center" FontSize="14" IsHitTestVisible="False"
-                                   Foreground="{StaticResource RocaMayaTextSecondaryBrush}">
+                                   Foreground="{StaticResource RocaMaya.Color.Text.Placeholder.Brush}">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Collapsed" />
@@ -174,14 +154,14 @@
                                      AutomationProperties.Name="Contraseña visible" TextChanged="ManagerPassword_Changed" />
                         </Grid>
                     </local:FieldFeedback>
-                    <Button x:Name="PasswordVisibilityButton" Grid.Column="1" VerticalAlignment="Top" Height="44" Click="TogglePasswordVisibility_Click"
-                            Style="{StaticResource AppButton}" Padding="0" ToolTip="Mostrar contraseña"
+                    <Button x:Name="PasswordVisibilityButton" Grid.Column="1" VerticalAlignment="Top" MinHeight="{StaticResource RocaMaya.Input.Sizes.LG.MinHeight}" Click="TogglePasswordVisibility_Click"
+                            Style="{StaticResource CatalogButton}" MinWidth="0" Padding="0" ToolTip="Mostrar contraseña"
                             AutomationProperties.Name="Mostrar contraseña">
                         <Grid Width="20" Height="20">
                             <Path Data="M 1,10 Q 10,-1 19,10 Q 10,21 1,10 Z M 13,10 A 3,3 0 1 1 7,10 A 3,3 0 1 1 13,10"
-                                  Stroke="{StaticResource RocaMayaBlackPrimaryBrush}" StrokeThickness="1.5" />
+                                  Stroke="{StaticResource RocaMaya.Color.Text.Heading.Brush}" StrokeThickness="1.5" />
                             <Line x:Name="PasswordEyeSlash" X1="3" Y1="17" X2="17" Y2="3" Visibility="Collapsed"
-                                  Stroke="{StaticResource RocaMayaBlackPrimaryBrush}" StrokeThickness="1.5" />
+                                  Stroke="{StaticResource RocaMaya.Color.Text.Heading.Brush}" StrokeThickness="1.5" />
                         </Grid>
                     </Button>
                 </Grid>
@@ -190,11 +170,11 @@
                         IsDefault="True" IsEnabled="{Binding IsDatabaseReady}" Click="SignIn_Click" />
 
                 <Button x:Name="SwitchModeButton" Content="Entrar como gerente"
-                        Style="{StaticResource AppButton}" HorizontalAlignment="Center"
+                        Style="{StaticResource CatalogButton}" HorizontalAlignment="Center"
                         Margin="0,12,0,0" Click="SwitchMode_Click" />
                 <StackPanel>
                     <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Margin="0,8,0,0"
-                               Foreground="{StaticResource RocaMayaDangerBrush}" />
+                               Foreground="{StaticResource RocaMaya.Color.Status.Error.Foreground.Brush}" />
                     <Button Content="Reintentar preparación" Click="InitializeDatabase_Click" Margin="0,8,0,0">
                         <Button.Style><Style TargetType="Button" BasedOn="{StaticResource LoginButtonStyle}">
                             <Setter Property="Visibility" Value="Collapsed" />

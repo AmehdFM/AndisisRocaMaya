@@ -212,7 +212,7 @@ def render_xaml(tokens):
                 if path.startswith("Geometry.Border.") or path in {"Layout.PageMargin", "Layout.ContainerPadding", "Button.Border", "Dialog.Padding", "Toast.Padding"}:
                     add("Thickness", f"{path}.Thickness", numeric(value))
 
-    for path in ("Button.Sizes.MD", "Input.Sizes.SM", "DataGrid.Density.Compact"):
+    for path in ("Button.Sizes.MD", "Input.Sizes.SM", "Input.Sizes.LG", "DataGrid.Density.Compact"):
         horizontal = numeric(tokens[f"{path}.PaddingHorizontal"])
         vertical = numeric(tokens.get(f"{path}.PaddingVertical", 0))
         add("Thickness", f"{path}.Padding", f"{horizontal},{vertical}")
@@ -232,7 +232,7 @@ def render_xaml(tokens):
         vertical = numeric(tokens["Layout.Sidebar.PaddingCollapsed"])
         add("Thickness", f"Layout.Sidebar.Padding{width}.Thickness", f"{horizontal},{vertical}")
     add("Thickness", "Layout.Gaps.IconText.StartThickness", f"{numeric(tokens['Layout.Gaps.IconText'])},0,0,0")
-    for size in ("SM", "XS"):
+    for size in ("LG", "SM", "XS"):
         width, height = tokens[f"Logo.WpfBoxes.{size}"]
         add("sys:Double", f"Logo.WpfBoxes.{size}.Width", numeric(width))
         add("sys:Double", f"Logo.WpfBoxes.{size}.Height", numeric(height))

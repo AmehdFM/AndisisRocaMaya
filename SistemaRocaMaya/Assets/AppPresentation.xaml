@@ -192,27 +192,27 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style TargetType="ComboBox">
-        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="MinHeight" Value="{StaticResource RocaMaya.Input.Sizes.SM.MinHeight}" />
         <Setter Property="Padding" Value="8,3" />
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontSize" Value="{StaticResource RocaMaya.Typography.Size.BodySmall}" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="BorderBrush" Value="{StaticResource RocaMayaBorderBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RocaMaya.Color.Border.Control.Brush}" />
     </Style>
     <Style TargetType="DatePicker">
-        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="MinHeight" Value="{StaticResource RocaMaya.Input.Sizes.SM.MinHeight}" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="FontFamily" Value="Segoe UI" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Background" Value="{StaticResource RocaMayaWhiteBrush}" />
-        <Setter Property="Foreground" Value="{StaticResource RocaMayaBlackPrimaryBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource RocaMayaBorderBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource RocaMaya.Typography.Family}" />
+        <Setter Property="FontSize" Value="{StaticResource RocaMaya.Typography.Size.BodySmall}" />
+        <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Surface.Default.Brush}" />
+        <Setter Property="Foreground" Value="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RocaMaya.Color.Border.Control.Brush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="DatePicker">
                     <Border x:Name="Field" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4" SnapsToDevicePixels="True">
+                            CornerRadius="{StaticResource RocaMaya.Input.Radius.CornerRadius}" SnapsToDevicePixels="True">
                         <Grid x:Name="PART_Root">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -224,11 +224,11 @@
                                                VerticalContentAlignment="Center" />
                             <Button x:Name="PART_Button" Grid.Column="1" Style="{x:Null}"
                                     Focusable="False" Cursor="Hand" AutomationProperties.Name="Abrir calendario"
-                                    Foreground="{StaticResource RocaMayaActionBrush}">
+                                    Foreground="{StaticResource RocaMaya.Color.Text.Heading.Brush}">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
                                         <Border x:Name="CalendarButton" Background="Transparent"
-                                                BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1,0,0,0"
+                                                BorderBrush="{StaticResource RocaMaya.Color.Border.Control.Brush}" BorderThickness="1,0,0,0"
                                                 CornerRadius="0,3,3,0">
                                             <Path Width="14" Height="14" Stretch="Uniform" StrokeThickness="1.2"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -237,10 +237,10 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="CalendarButton" Property="Background" Value="{StaticResource RocaMayaBlueSurfaceBrush}" />
+                                                <Setter TargetName="CalendarButton" Property="Background" Value="{StaticResource RocaMaya.Color.Surface.Secondary.Brush}" />
                                             </Trigger>
                                             <Trigger Property="IsPressed" Value="True">
-                                                <Setter TargetName="CalendarButton" Property="Background" Value="{StaticResource RocaMayaBorderBrush}" />
+                                                <Setter TargetName="CalendarButton" Property="Background" Value="{StaticResource RocaMaya.Color.Border.Control.Brush}" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -252,7 +252,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Field" Property="BorderBrush" Value="{StaticResource RocaMayaBluePrimaryBrush}" />
+                            <Setter TargetName="Field" Property="BorderBrush" Value="{StaticResource RocaMaya.Color.Border.Focus.Brush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Field" Property="Opacity" Value="0.55" />
@@ -264,8 +264,8 @@
     </Style>
     <Style TargetType="TabItem">
         <Setter Property="Padding" Value="12,7" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{StaticResource RocaMayaTextSecondaryBrush}" />
+        <Setter Property="FontSize" Value="{StaticResource RocaMaya.Typography.Size.BodySmall}" />
+        <Setter Property="Foreground" Value="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
@@ -275,16 +275,16 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="TabSurface" Property="Background" Value="{StaticResource RocaMayaBlueSurfaceBrush}" />
+                            <Setter TargetName="TabSurface" Property="Background" Value="{StaticResource RocaMaya.Color.Surface.Secondary.Brush}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource RocaMayaActionBrush}" />
+                            <Setter Property="Foreground" Value="{StaticResource RocaMaya.Color.Text.Heading.Brush}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
-                            <Setter TargetName="TabSurface" Property="BorderBrush" Value="{StaticResource RocaMayaActionBrush}" />
-                            <Setter TargetName="TabSurface" Property="Background" Value="{StaticResource RocaMayaBlueSurfaceBrush}" />
+                            <Setter TargetName="TabSurface" Property="BorderBrush" Value="{StaticResource RocaMaya.Color.Text.Heading.Brush}" />
+                            <Setter TargetName="TabSurface" Property="Background" Value="{StaticResource RocaMaya.Color.Selection.Background.Brush}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="TabSurface" Property="BorderBrush" Value="{StaticResource RocaMayaBlackPrimaryBrush}" />
+                            <Setter TargetName="TabSurface" Property="BorderBrush" Value="{StaticResource RocaMaya.Color.Border.Focus.Brush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="TabSurface" Property="Opacity" Value="0.45" />

@@ -38,6 +38,8 @@ public partial class AccountingView : UserControl
     {
         var plot = control.Plot;
         plot.Clear();
+        foreach (var panel in plot.Axes.GetPanels().OfType<ScottPlot.Panels.LegendPanel>())
+            plot.Axes.Remove(panel);
         if (control.DataContext is not AccountingIndicatorViewModel indicator)
         {
             control.Refresh();
@@ -50,14 +52,18 @@ public partial class AccountingView : UserControl
         if (available.Count > 0)
         {
             var line = plot.Add.Scatter(positions, values);
-            line.Color = ScottPlot.Color.FromHex(BrandPalette.Hex("Action"));
-            line.LineWidth = 2;
-            line.MarkerSize = 5;
+            line.Color = ScottPlot.Color.FromHex(RocaMayaTokens.Color.Chart.Palette.Sky.Strong);
+            line.LineWidth = RocaMayaTokens.Chart.LineThickness;
+            line.MarkerSize = RocaMayaTokens.Chart.MarkerSize;
             if (indicator.Threshold is decimal threshold)
             {
                 var reference = plot.Add.HorizontalLine((double)threshold);
-                reference.Color = ScottPlot.Color.FromHex(BrandPalette.Hex("Warning"));
+                reference.Color = ScottPlot.Color.FromHex(RocaMayaTokens.Color.Chart.Structure.ReferenceLine);
                 reference.LinePattern = ScottPlot.LinePattern.Dashed;
+                line.LegendText = "Serie mensual";
+                reference.LegendText = "Umbral";
+                var legend = plot.ShowLegend(ScottPlot.Edge.Top);
+                legend.Padding = new ScottPlot.PixelPadding(RocaMayaTokens.Spacing.XS, RocaMayaTokens.Spacing.XS);
                 available.Add((double)threshold);
             }
         }
@@ -68,10 +74,10 @@ public partial class AccountingView : UserControl
         plot.Axes.SetLimits(-0.3, Math.Max(0.7, positions.Length - 0.7), minimum - padding, maximum + padding);
         plot.Axes.Bottom.SetTicks(positions, indicator.Months.Select(month => month.Label).ToArray());
         plot.YLabel(indicator.Unidad);
-        plot.FigureBackground.Color = ScottPlot.Color.FromHex(BrandPalette.Hex("White"));
-        plot.DataBackground.Color = ScottPlot.Color.FromHex(BrandPalette.Hex("White"));
-        plot.Axes.Color(ScottPlot.Color.FromHex(BrandPalette.Hex("ChartText")));
-        plot.Grid.MajorLineColor = ScottPlot.Color.FromHex(BrandPalette.Hex("Divider"));
+        plot.FigureBackground.Color = ScottPlot.Color.FromHex(RocaMayaTokens.Color.Chart.Structure.Surface);
+        plot.DataBackground.Color = ScottPlot.Color.FromHex(RocaMayaTokens.Color.Chart.Structure.Surface);
+        plot.Axes.Color(ScottPlot.Color.FromHex(RocaMayaTokens.Color.Chart.Structure.Label));
+        plot.Grid.MajorLineColor = ScottPlot.Color.FromHex(RocaMayaTokens.Color.Chart.Structure.GridLine);
         control.UserInputProcessor.Disable();
         control.Refresh();
     }

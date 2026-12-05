@@ -1,16 +1,16 @@
 <UserControl x:Class="SistemaRocaMaya.Views.InventoryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             FontFamily="Segoe UI">
+             FontFamily="{DynamicResource RocaMaya.Typography.Family}">
     <DockPanel>
-        <TextBlock DockPanel.Dock="Bottom" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" Text="{Binding StatusMessage}" MinHeight="22" Margin="14,6" TextWrapping="Wrap" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-        <Grid IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}" Background="{StaticResource RocaMayaSurfaceBrush}" Margin="{StaticResource AppPageMargin}">
+        <TextBlock DockPanel.Dock="Bottom" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" Text="{Binding StatusMessage}" MinHeight="22" Margin="14,6" TextWrapping="Wrap" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
+        <Grid IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}" Background="{StaticResource RocaMaya.Color.Surface.Page.Brush}" Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-            <Border Style="{StaticResource ReportHeadingSurface}" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}">
+            <Border Style="{StaticResource ModuleHeaderSurface}" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}">
                 <DockPanel>
-                    <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource ReportWordmarkImage}" Margin="12,0,0,0" />
-                    <Button Style="{StaticResource AppPrimaryButton}" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Crear producto" Click="CreateProduct_Click" />
-                    <TextBlock Text="Inventario" Style="{StaticResource ReportHeadingText}" VerticalAlignment="Center" />
+                    <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource CatalogWordmark}" Margin="12,0,0,0" />
+                    <Button Style="{StaticResource CatalogPrimaryButton}" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Crear producto" Click="CreateProduct_Click" />
+                    <TextBlock Text="Inventario" Style="{StaticResource CatalogTitle}" VerticalAlignment="Center" />
                 </DockPanel>
             </Border>
             <Grid Grid.Row="1" Margin="0,0,0,0">
@@ -27,15 +27,15 @@
                             </Style.Triggers>
                         </Style>
                     </Grid.Style>
-                    <Grid.RowDefinitions><RowDefinition Height="38" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                     <Grid>
-                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Height="34" Padding="10,0"
-                                 VerticalContentAlignment="Center" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}"
+                        <TextBox Style="{StaticResource CatalogSearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 VerticalContentAlignment="Center"
                                  ToolTip="Buscar por nombre o código (Enter)">
                             <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SearchCommand}" /></TextBox.InputBindings>
                         </TextBox>
                         <TextBlock Text="Ingrese nombre o código" IsHitTestVisible="False" Margin="10,0" VerticalAlignment="Center"
-                                   Foreground="{StaticResource RocaMayaTextSecondaryBrush}">
+                                   Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -52,32 +52,22 @@
                             </TextBlock.Style>
                         </TextBlock>
                     </Grid>
-                    <Border Grid.Row="1" Margin="0,10,0,0" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,1,0,0">
-                    <ListBox ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}" SelectionChanged="Product_SelectionChanged" Background="{StaticResource RocaMayaWhiteBrush}" BorderThickness="0">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                <Setter Property="Padding" Value="0" />
-                                <Setter Property="Background" Value="{StaticResource RocaMayaWhiteBrush}" />
-                                <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource RocaMayaBlueSurfaceBrush}" /></Trigger>
-                                    <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{StaticResource RocaMayaBlueSelectedBrush}" /></Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ListBox.ItemContainerStyle>
+                    <Border Grid.Row="1" Margin="0,10,0,0" Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}" BorderThickness="0,1,0,0">
+                    <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}" SelectionChanged="Product_SelectionChanged" Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderThickness="0">
+
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Padding="12,11" BorderBrush="{StaticResource RocaMayaDividerBrush}" BorderThickness="0,0,0,1"
+                                    <Border Padding="{StaticResource RocaMaya.Layout.ContainerPadding.Thickness}" BorderBrush="{StaticResource RocaMaya.Color.Border.Subtle.Brush}" BorderThickness="0,0,0,1"
                                             Background="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Background}">
                                         <Grid>
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Nombre}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                                                <TextBlock Text="{Binding ProductoCodigo, StringFormat='ID: {0}'}" Margin="0,3,0,0" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                                                <TextBlock Text="{Binding Nombre}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
+                                                <TextBlock Text="{Binding ProductoCodigo, StringFormat='ID: {0}'}" Margin="0,3,0,0" FontSize="10" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Cantidad}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource RocaMayaActionBrush}" HorizontalAlignment="Right" />
-                                                <TextBlock Text="unidades" FontSize="9" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" HorizontalAlignment="Right" />
+                                                <TextBlock Text="{Binding Cantidad}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource RocaMaya.Color.Text.Heading.Brush}" HorizontalAlignment="Right" />
+                                                <TextBlock Text="unidades" FontSize="9" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" HorizontalAlignment="Right" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -87,56 +77,51 @@
                     </Border>
                 </Grid>
                 <Grid Grid.Column="1" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="36" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                    <Border Background="{StaticResource RocaMayaBlueSurfaceBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}"
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                    <Border Background="{StaticResource RocaMaya.Color.Surface.Secondary.Brush}" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}"
                             BorderThickness="0,0,0,1" Padding="16,10">
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Text="{Binding SelectedProduct.Nombre, TargetNullValue='Selecciona un producto'}"
-                                           FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                                <TextBlock Text="{Binding SelectedProduct.ProductoCodigo, StringFormat='ID: {0}'}" Margin="0,4,0,0" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                                           FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
+                                <TextBlock Text="{Binding SelectedProduct.ProductoCodigo, StringFormat='ID: {0}'}" Margin="0,4,0,0" FontSize="10" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                <Button Content="Editar" Style="{StaticResource AppButton}" Click="EditProduct_Click" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" Margin="0,0,0,6" />
-                                <TextBlock Text="EXISTENCIA" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                                <TextBlock Text="{Binding SelectedProduct.Cantidad}" Margin="0,3,0,0" FontSize="20" FontWeight="Bold" Foreground="{StaticResource RocaMayaActionBrush}" />
+                                <Button Content="Editar" Style="{StaticResource CatalogButton}" Click="EditProduct_Click" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" Margin="0,0,0,6" />
+                                <TextBlock Text="EXISTENCIA" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
+                                <TextBlock Text="{Binding SelectedProduct.Cantidad}" Margin="0,3,0,0" FontSize="20" FontWeight="Bold" Foreground="{StaticResource RocaMaya.Color.Text.Heading.Brush}" />
                             </StackPanel>
                         </Grid>
                     </Border>
                     <WrapPanel Grid.Row="1" Margin="0,10,0,0" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}">
                         <DatePicker SelectedDate="{Binding StartDate}" Width="125" ToolTip="Desde" />
                         <DatePicker SelectedDate="{Binding EndDate}" Width="125" Margin="6,0" ToolTip="Hasta" />
-                        <Button Content="Consultar" Style="{StaticResource AppButton}" Command="{Binding LoadHistoryCommand}" />
-                        <Button Content="Exportar PDF" Style="{StaticResource AppButton}" Command="{Binding ExportKardexCommand}" Margin="6,0" />
-                        <Button Content="Imprimir" Style="{StaticResource AppButton}" Command="{Binding PrintKardexCommand}" />
+                        <Button Style="{StaticResource ModuleFilterButton}" Content="Consultar" Command="{Binding LoadHistoryCommand}" />
+                        <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportKardexCommand}" Margin="6,0" />
+                        <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintKardexCommand}" />
                     </WrapPanel>
-                    <Grid Grid.Row="2" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" Background="{StaticResource RocaMayaBlueSurfaceBrush}" Margin="0,10,0,0">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="1.2*" /></Grid.ColumnDefinitions>
-                        <TextBlock Text="FECHA" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                        <TextBlock Grid.Column="1" Text="ENTRADA" Margin="14,0,0,0" VerticalAlignment="Center" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                        <TextBlock Grid.Column="2" Text="SALIDA" Margin="0,0,12,0" VerticalAlignment="Center" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                        <TextBlock Grid.Column="3" Text="EXISTENCIA" Margin="0,0,12,0" VerticalAlignment="Center" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                        <TextBlock Grid.Column="4" Text="REFERENCIA" VerticalAlignment="Center" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                    </Grid>
-                    <Border Grid.Row="3" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,1,0,0">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
-                            <ItemsControl ItemsSource="{Binding SelectedProductHistory}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid MinHeight="42" Margin="12,0">
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="1.2*" /></Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding Fecha, StringFormat=dd/MM/yyyy}" VerticalAlignment="Center" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                                            <TextBlock Grid.Column="1" Text="{Binding Entrada}" Margin="14,0,0,0" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                                            <TextBlock Grid.Column="2" Text="{Binding Salida}" Margin="0,0,12,0" VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaActionBrush}" />
-                                            <TextBlock Grid.Column="3" Text="{Binding Existencia}" Margin="0,0,12,0" VerticalAlignment="Center" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                                            <TextBlock Grid.Column="4" Text="{Binding Referencia}" VerticalAlignment="Center" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </Border>
+                    <DataGrid Grid.Row="2" Style="{StaticResource ModuleDataGrid}"
+                              Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}"
+                              Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}"
+                              ItemsSource="{Binding SelectedProductHistory}"
+                              AutomationProperties.Name="Movimientos del producto"
+                              IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False"
+                              CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yyyy}"
+                                                Width="Auto" MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Date.Min}"
+                                                ElementStyle="{StaticResource ModuleCellText}" />
+                            <DataGridTextColumn Header="Entrada" Binding="{Binding Entrada}" Width="Auto"
+                                                HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
+                            <DataGridTextColumn Header="Salida" Binding="{Binding Salida}" Width="Auto"
+                                                HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
+                            <DataGridTextColumn Header="Existencia" Binding="{Binding Existencia}" Width="Auto"
+                                                HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
+                            <DataGridTextColumn Header="Referencia" Binding="{Binding Referencia}" Width="*"
+                                                MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Code.Min}" ElementStyle="{StaticResource ModuleCellText}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
                 </Grid>
             </Grid>
         </Grid>
