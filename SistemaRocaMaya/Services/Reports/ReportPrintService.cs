@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
+using Report = SistemaRocaMaya.Assets.RocaMayaTokens.Report;
 
 namespace SistemaRocaMaya.Services.Reports;
 
@@ -18,7 +19,8 @@ public static class ReportPrintService
     /* Imprime páginas según preferencias seleccionadas. */
     public static bool Print(ReportDocument document)
     {
-        var pages = document.GenerateImages(new ImageGenerationSettings { RasterDpi = 300 }).ToArray();
+        var settings = new ImageGenerationSettings { RasterDpi = Report.RasterDpiReference };
+        var pages = document.GenerateImages(settings).ToArray();
         if (pages.Length == 0) throw new InvalidOperationException("El reporte no contiene páginas.");
 
         var dialog = new PrintDialog
@@ -48,6 +50,9 @@ public static class ReportPrintService
             : new Rect(area.OriginWidth, area.OriginHeight, area.ExtentWidth, area.ExtentHeight);
         var range = dialog.PageRangeSelection == PageRangeSelection.UserPages
             ? dialog.PageRange : new PageRange(1, pages.Length);
+        if (dialog.PrintTicket.OutputColor is OutputColor.Grayscale or OutputColor.Monochrome)
+            pages = document.InEconomyMode().GenerateImages(settings).ToArray();
+
         var paginator = new ReportPaginator(pages, pageSize, printableArea, range);
         dialog.PrintDocument(paginator, document.Title);
         return true;

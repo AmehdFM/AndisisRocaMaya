@@ -46,7 +46,7 @@ Métodos:
 - RefreshCustomersAsync(): Actualiza clientes con créditos pendientes.
 - RefreshCreditsAsync(): Actualiza créditos y saldo seleccionado.
 - RefreshPaymentsAsync(): Actualiza abonos del crédito seleccionado.
-- GetAgingRowsAsync(): Consulta antigüedad filtrada por cliente.
+- QueryAgingAsync(): Consulta antigüedad filtrada por cliente.
 - CreateAgingReportAsync(): Construye documento de antigüedad crediticia.
 */
 public partial class CreditsViewModel : ViewModelBase
@@ -89,6 +89,8 @@ public partial class CreditsViewModel : ViewModelBase
     public ObservableCollection<Cliente> CustomersWithCredit { get; } = [];
     public ObservableCollection<Credito> CustomerCredits { get; } = [];
     public ObservableCollection<AbonoCredito> SelectedCreditPayments { get; } = [];
+    private ReportSnapshot<AntiguedadSaldo>? _appliedAging;
+
     public ObservableCollection<AntiguedadSaldo> AgingCustomers { get; } = [];
     public string SelectedCustomerBalanceText => Money(SelectedCustomerBalance);
 
@@ -170,12 +172,16 @@ public partial class CreditsViewModel : ViewModelBase
     /* Carga saldos clasificados por antigüedad. */
     [RelayCommand]
     public Task LoadAgingAsync() => RunAsync(async () =>
-        ReplaceItems(AgingCustomers, await GetAgingRowsAsync()));
+    {
+        var snapshot = await QueryAgingAsync();
+        ReplaceItems(AgingCustomers, snapshot.Rows);
+        _appliedAging = snapshot;
+    });
 
     /* Exporta antigüedad de saldos consultada. */
     [RelayCommand]
     public Task ExportAgingReportAsync() => RunAsync(async () =>
-        ExportReport(await CreateAgingReportAsync(), "Antiguedad_saldos.pdf"));
+        ExportReport(await CreateAgingReportAsync()));
 
     /* Imprime antigüedad de saldos consultada. */
     [RelayCommand]
@@ -236,20 +242,26 @@ public partial class CreditsViewModel : ViewModelBase
     }
 
     /* Consulta antigüedad filtrada por cliente. */
-    private async Task<IReadOnlyList<AntiguedadSaldo>> GetAgingRowsAsync()
+    private async Task<ReportSnapshot<AntiguedadSaldo>> QueryAgingAsync()
     {
         RequireManager();
-        var rows = await _reporteService.ObtenerAntiguedadSaldosAsync(DateOnly.FromDateTime(AgingAsOfDate));
+        var cutoff = DateOnly.FromDateTime(AgingAsOfDate);
         var search = AgingSearchText.Trim();
-        return rows.Where(row => row.ClienteNombre.Contains(search, StringComparison.OrdinalIgnoreCase)).ToArray();
+        var rows = await _reporteService.ObtenerAntiguedadSaldosAsync(cutoff);
+        var criteria = $"Saldos al {cutoff:dd/MM/yyyy}";
+        if (search.Length > 0) criteria += $" · Cliente: {search}";
+        return new(criteria, rows.Where(row =>
+            row.ClienteNombre.Contains(search, StringComparison.OrdinalIgnoreCase)).ToArray());
     }
 
     /* Construye documento de antigüedad crediticia. */
     private async Task<TableReportDocument> CreateAgingReportAsync()
     {
-        var rows = await GetAgingRowsAsync();
-        return new TableReportDocument(await GetCompanyNameAsync(_configuracionService),
-            "Antigüedad de cuentas por cobrar", $"Saldos al {AgingAsOfDate:dd/MM/yyyy}",
+        RequireManager();
+        var snapshot = _appliedAging ?? await QueryAgingAsync();
+        var rows = snapshot.Rows;
+        return new TableReportDocument(await GetReportIssuerAsync(_configuracionService),
+            "Antigüedad de cuentas por cobrar", snapshot.Criteria,
             [new("Cliente", 2), new("Vencimiento"), new("Saldo", Numeric: true), new("Días mora", Numeric: true),
                 new("Vigente", Numeric: true), new("1–30 días", Numeric: true), new("31–60 días", Numeric: true),
                 new("61–90 días", Numeric: true), new("Más de 90", Numeric: true)],

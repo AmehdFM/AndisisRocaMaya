@@ -49,7 +49,7 @@ Métodos:
 - ExportPurchaseReportAsync(): Exporta historial de compras seleccionado.
 - PrintPurchaseReportAsync(): Imprime historial de compras seleccionado.
 - RefreshPurchasesAsync(): Actualiza compras del período consultado.
-- GetReportRowsAsync(): Consulta compras filtradas por producto.
+- QueryPurchaseReportAsync(): Consulta compras filtradas por producto.
 - CreatePurchaseReportAsync(): Construye documento histórico del proveedor.
 */
 public partial class PurchasesViewModel : ViewModelBase
@@ -100,6 +100,8 @@ public partial class PurchasesViewModel : ViewModelBase
     public ObservableCollection<Producto> Products { get; } = [];
     public ObservableCollection<PurchaseEntryViewModel> ProductRows { get; } = [];
     public ObservableCollection<FacturaCompra> Purchases { get; } = [];
+    private ReportSnapshot<HistorialCompraProveedor>? _appliedPurchaseReport;
+
     public ObservableCollection<HistorialCompraProveedor> PurchaseCostRows { get; } = [];
     public IReadOnlyList<TipoPago> PaymentMethods { get; } = Enum.GetValues<TipoPago>();
     public string PurchaseTotalText => Money(ProductRows.Sum(row => row.LineTotal));
@@ -198,12 +200,16 @@ public partial class PurchasesViewModel : ViewModelBase
     /* Carga historial comparativo del proveedor. */
     [RelayCommand]
     public Task LoadReportAsync() => RunAsync(async () =>
-        ReplaceItems(PurchaseCostRows, await GetReportRowsAsync()));
+    {
+        var snapshot = await QueryPurchaseReportAsync();
+        ReplaceItems(PurchaseCostRows, snapshot.Rows);
+        _appliedPurchaseReport = snapshot;
+    });
 
     /* Exporta historial de compras seleccionado. */
     [RelayCommand]
     public Task ExportPurchaseReportAsync() => RunAsync(async () =>
-        ExportReport(await CreatePurchaseReportAsync(), "Compras_por_proveedor.pdf"));
+        ExportReport(await CreatePurchaseReportAsync()));
 
     /* Imprime historial de compras seleccionado. */
     [RelayCommand]
@@ -218,23 +224,28 @@ public partial class PurchasesViewModel : ViewModelBase
     }
 
     /* Consulta compras filtradas por producto. */
-    private async Task<IReadOnlyList<HistorialCompraProveedor>> GetReportRowsAsync()
+    private async Task<ReportSnapshot<HistorialCompraProveedor>> QueryPurchaseReportAsync()
     {
         RequireManager();
         var supplier = SelectedReportSupplier ?? throw new InvalidOperationException("Selecciona el proveedor del reporte.");
-        var rows = await _reporteService.ObtenerHistorialComprasProveedorAsync(supplier.ProveedorID,
-            DateOnly.FromDateTime(ReportStartDate), DateOnly.FromDateTime(ReportEndDate));
+        var from = DateOnly.FromDateTime(ReportStartDate);
+        var to = DateOnly.FromDateTime(ReportEndDate);
         var search = ReportProductSearchText.Trim();
-        return rows.Where(row => row.ProductoNombre.Contains(search, StringComparison.OrdinalIgnoreCase)).ToArray();
+        var criteria = $"{supplier.Nombre} · {from:dd/MM/yyyy} – {to:dd/MM/yyyy}";
+        if (search.Length > 0) criteria += $" · Producto: {search}";
+        var rows = await _reporteService.ObtenerHistorialComprasProveedorAsync(supplier.ProveedorID, from, to);
+        return new(criteria, rows.Where(row =>
+            row.ProductoNombre.Contains(search, StringComparison.OrdinalIgnoreCase)).ToArray());
     }
 
     /* Construye documento histórico del proveedor. */
     private async Task<TableReportDocument> CreatePurchaseReportAsync()
     {
-        var rows = await GetReportRowsAsync();
-        return new TableReportDocument(await GetCompanyNameAsync(_configuracionService),
-            "Historial de compras por proveedor",
-            $"{SelectedReportSupplier!.Nombre} · {ReportStartDate:dd/MM/yyyy} – {ReportEndDate:dd/MM/yyyy}",
+        RequireManager();
+        var snapshot = _appliedPurchaseReport ?? await QueryPurchaseReportAsync();
+        var rows = snapshot.Rows;
+        return new TableReportDocument(await GetReportIssuerAsync(_configuracionService),
+            "Historial de compras por proveedor", snapshot.Criteria,
             [new("Fecha"), new("Factura"), new("Producto", 2), new("Cantidad", Numeric: true),
                 new("Costo", Numeric: true), new("Anterior", Numeric: true),
                 new("Variación %", Numeric: true), new("Total", Numeric: true)],

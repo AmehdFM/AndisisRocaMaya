@@ -1,92 +1,126 @@
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
-using SistemaRocaMaya.Assets;
+using Report = SistemaRocaMaya.Assets.RocaMayaTokens.Report;
 
 namespace SistemaRocaMaya.Services.Reports;
 
-/*
-Define encabezado, ancho relativo y alineación numérica de columnas documentales.
-Atributos:
-- Title: Título visible del elemento documental.
-- Width: Ancho relativo de columna documental.
-- Numeric: Indica alineación derecha del contenido.
-Métodos:
-Ninguno.
-*/
 public sealed record ReportColumn(string Title, float Width = 1, bool Numeric = false);
-/*
-Representa celdas textuales y distinción visual de totales en tablas.
-Atributos:
-- Cells: Textos correspondientes a celdas documentales.
-- IsTotal: Indica fila destacada como total.
-Métodos:
-Ninguno.
-*/
 public sealed record ReportRow(IReadOnlyList<string> Cells, bool IsTotal = false);
 
-/*
-Compone documentos tabulares con columnas configurables, notas y gráficos opcionales.
-Atributos:
-- companyName: Nombre empresarial mostrado en documento.
-- title: Título visible del elemento documental.
-- period: Período consultado presentado en documento.
-- columns: Definiciones visuales de columnas tabulares.
-- rows: Filas textuales del reporte tabular.
-- landscape: Indica orientación horizontal del documento.
-- notes: Observaciones adicionales presentadas sobre tabla.
-- chart: Gráfico comparativo opcional del documento.
-Métodos:
-- TableReportDocument(string companyName, string title, string period, IReadOnlyList<ReportColumn> columns, IReadOnlyList<ReportRow> rows, bool landscape = false, IReadOnlyList<string>? notes = null, ReportChart? chart = null): Inicializa tablas con gráficos opcionales.
-- ComposeContent(IContainer container): Compone tablas, notas y gráficos.
-*/
-public class TableReportDocument(string companyName, string title, string period,
+/// <summary>Compone la tabla, los totales y el gráfico opcional de una consulta.</summary>
+public class TableReportDocument(ReportIssuer issuer, string title, string period,
     IReadOnlyList<ReportColumn> columns, IReadOnlyList<ReportRow> rows,
     bool landscape = false, IReadOnlyList<string>? notes = null, ReportChart? chart = null)
-    : ReportDocument(companyName, title, period, landscape)
+    : ReportDocument(issuer, title, period, landscape)
 {
-    /* Compone tablas, notas y gráficos. */
-    protected override void ComposeContent(IContainer container)
+    public TableReportDocument(string companyName, string title, string period,
+        IReadOnlyList<ReportColumn> columns, IReadOnlyList<ReportRow> rows,
+        bool landscape = false, IReadOnlyList<string>? notes = null, ReportChart? chart = null)
+        : this(new ReportIssuer(companyName), title, period, columns, rows, landscape, notes, chart) { }
+
+    protected override int? RecordCount => rows.Count(row => !row.IsTotal);
+
+    protected override void ComposeContent(IContainer container, ReportAppearance appearance)
     {
+        var compact = columns.Count > 6;
+        var rowHeight = compact ? Report.Table.Compact.RowMinMm : Report.Table.Normal.RowMinMm;
+        var headerHeight = compact ? Report.Table.Compact.HeaderMinMm : Report.Table.Normal.HeaderMinMm;
+        var padding = compact ? Report.Table.Compact.HorizontalPaddingMm : Report.Table.Normal.HorizontalPaddingMm;
+        var verticalPadding = compact ? (float)Report.Table.Compact.VerticalPaddingMm : Report.Table.Normal.VerticalPaddingMm;
+
+        var tailStart = rows.Count;
+        while (tailStart > 0 && rows[tailStart - 1].IsTotal)
+            tailStart--;
+        if (tailStart > 0 && (tailStart < rows.Count || notes is { Count: > 0 }))
+            tailStart--;
+
         container.Column(column =>
         {
-            foreach (var note in notes ?? [])
-                column.Item().PaddingBottom(6).Text(note);
-
             column.Item().Table(table =>
             {
-                table.ColumnsDefinition(definition =>
-                {
-                    foreach (var reportColumn in columns)
-                        definition.RelativeColumn(reportColumn.Width);
-                });
+                table.ColumnsDefinition(DefineColumns);
                 table.Header(header =>
                 {
                     foreach (var reportColumn in columns)
                     {
-                        var cell = header.Cell().Background(PaleBlue).Padding(6);
+                        var cell = header.Cell().Background(appearance.TableHeader)
+                            .MinHeight(headerHeight, Unit.Millimetre)
+                            .PaddingHorizontal(padding, Unit.Millimetre)
+                            .PaddingVertical(verticalPadding, Unit.Millimetre).AlignMiddle();
                         if (reportColumn.Numeric) cell = cell.AlignRight();
-                        cell.Text(reportColumn.Title).SemiBold();
+                        cell.Text(reportColumn.Title).FontSize(Report.Typography.TableHeader.SizePt)
+                            .FontColor(appearance.TableHeaderText).SemiBold();
                     }
                 });
-                foreach (var row in rows)
+                ComposeRows(table, 0, tailStart);
+                if (tailStart < rows.Count)
                 {
-                    for (var index = 0; index < columns.Count; index++)
+                    table.Cell().ColumnSpan((uint)columns.Count).PreventPageBreak().Column(tail =>
                     {
-                        var cell = table.Cell().Background(row.IsTotal ? PaleBlue : BrandPalette.Hex("White"))
-                            .BorderBottom(0.5f).BorderColor(Divider).Padding(6);
-                        if (columns[index].Numeric) cell = cell.AlignRight();
-                        var text = cell.Text(row.Cells[index]);
-                        if (row.IsTotal) text.SemiBold();
-                    }
+                        tail.Item().Table(details =>
+                        {
+                            details.ColumnsDefinition(DefineColumns);
+                            ComposeRows(details, tailStart, rows.Count);
+                        });
+                        if (notes is { Count: > 0 })
+                            tail.Item().Element(ComposeNotes);
+                    });
                 }
             });
 
             if (rows.Count == 0)
-                column.Item().PaddingTop(8).Text("Sin registros para los criterios seleccionados.");
+            {
+                column.Item().PaddingTop(Report.SectionGapMm, Unit.Millimetre)
+                    .Text("Sin registros para los criterios seleccionados.");
+                if (notes is { Count: > 0 })
+                    column.Item().Element(ComposeNotes);
+            }
 
             if (chart is not null)
-                foreach (var svg in chart.RenderPages())
-                    column.Item().PaddingTop(16).ShowEntire().Svg(svg).FitWidth();
+                foreach (var svg in chart.RenderPages(appearance))
+                    column.Item().PaddingTop(Report.SectionGapMm, Unit.Millimetre).ShowEntire()
+                        .AlignCenter().MaxWidth(Report.ChartSizesMm.Main[0], Unit.Millimetre)
+                        .Svg(svg).FitWidth();
         });
+
+        void DefineColumns(TableColumnsDefinitionDescriptor definition)
+        {
+            foreach (var reportColumn in columns)
+                definition.RelativeColumn(reportColumn.Width);
+        }
+
+        void ComposeRows(TableDescriptor table, int start, int end)
+        {
+            for (var rowIndex = start; rowIndex < end; rowIndex++)
+            {
+                var row = rows[rowIndex];
+                var background = row.IsTotal ? appearance.Total
+                    : rowIndex % 2 == 0 ? appearance.Paper : appearance.AlternateRow;
+                for (var index = 0; index < columns.Count; index++)
+                {
+                    var cell = table.Cell().PreventPageBreak().Background(background)
+                        .MinHeight(rowHeight, Unit.Millimetre)
+                        .BorderBottom((float)Report.Table.DividerPt).BorderColor(appearance.Divider)
+                        .PaddingHorizontal(padding, Unit.Millimetre)
+                        .PaddingVertical(verticalPadding, Unit.Millimetre).AlignMiddle();
+                    if (columns[index].Numeric)
+                        cell = cell.AlignRight().DefaultTextStyle(style => style.EnableFontFeature("tnum"));
+                    var text = cell.Text(row.Cells[index]).FontSize(compact
+                        ? Report.Typography.DenseTableCell.SizePt : Report.Typography.TableCell.SizePt);
+                    if (row.IsTotal) text.Bold();
+                }
+            }
+        }
+
+        void ComposeNotes(IContainer box)
+        {
+            box.Background(appearance.Total).PaddingVertical(2, Unit.Millimetre)
+                .PaddingHorizontal(Report.SectionGapMm, Unit.Millimetre)
+                .Column(summary =>
+                {
+                    foreach (var note in notes ?? [])
+                        summary.Item().Text(note).FontSize(Report.Typography.Subtotal.SizePt).SemiBold();
+                });
+        }
     }
 }

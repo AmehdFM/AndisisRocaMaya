@@ -9,21 +9,22 @@ Atributos:
 Ninguno.
 Métodos:
 - Generate(ReportDocument document): Genera documento portátil como bytes.
-- Save(ReportDocument document, string path): Guarda documento mediante reemplazo temporal.
+- Save(ReportDocument document, string path, bool economy = false): Guarda documento mediante reemplazo temporal.
 */
 public static class PdfExportService
 {
     /* Genera documento portátil como bytes. */
-    public static byte[] Generate(ReportDocument document) => document.GeneratePdf();
+    public static byte[] Generate(ReportDocument document, bool economy = false) =>
+        economy ? document.InEconomyMode().GeneratePdf() : document.GeneratePdf();
 
     /* Guarda documento mediante reemplazo temporal. */
-    public static void Save(ReportDocument document, string path)
+    public static void Save(ReportDocument document, string path, bool economy = false)
     {
         var destination = Path.GetFullPath(path);
         var temporaryPath = Path.Combine(Path.GetDirectoryName(destination)!, $".{Guid.NewGuid():N}.tmp");
         try
         {
-            File.WriteAllBytes(temporaryPath, Generate(document));
+            File.WriteAllBytes(temporaryPath, Generate(document, economy));
             File.Move(temporaryPath, destination, overwrite: true);
         }
         finally

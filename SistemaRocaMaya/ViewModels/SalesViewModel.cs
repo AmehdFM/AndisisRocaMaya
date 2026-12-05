@@ -93,7 +93,7 @@ public partial class SalesViewModel : ViewModelBase
 
     [RelayCommand]
     public Task ExportCashReportAsync() => RunAsync(async () =>
-        ExportReport(await CreateCashReportAsync(), "Ventas_por_turno.pdf"));
+        ExportReport(await CreateCashReportAsync()));
 
     [RelayCommand]
     public Task PrintCashReportAsync() => RunAsync(async () =>
@@ -106,7 +106,7 @@ public partial class SalesViewModel : ViewModelBase
         var sales = Sales.ToArray();
         var initial = session.MontoInicial ?? 0m;
 
-        return new TableReportDocument(await GetCompanyNameAsync(_configuracionService),
+        return new TableReportDocument(await GetReportIssuerAsync(_configuracionService),
             "Ventas y abonos por turno",
             $"{session.Fecha:dd/MM/yyyy} · {session.HoraApertura:HH:mm} – {(session.HoraCierre.HasValue ? session.HoraCierre.Value.ToString("HH:mm") : "En curso")}",
             [new("Factura", 1.5f), new("Hora", .6f), new("Cliente", 1.4f), new("Producto", 2),

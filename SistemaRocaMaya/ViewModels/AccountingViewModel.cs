@@ -73,6 +73,8 @@ public partial class AccountingViewModel : ViewModelBase
         .Where(account => account.TipoCuenta is TipoCuenta.Activo or TipoCuenta.Pasivo or TipoCuenta.Patrimonio)
         .ToArray() ?? [];
 
+    private (string Section, Func<ReportIssuer, ReportDocument> Build)? _appliedReport;
+
     public static IReadOnlyList<string> Sections { get; } =
     [
         "Resumen contable", "Libro diario", "Libro mayor",
@@ -125,7 +127,7 @@ public partial class AccountingViewModel : ViewModelBase
     public Task ExportAsync() => RunAsync(async () =>
     {
         var section = SelectedSection;
-        ExportReport(await CreateReportAsync(section), $"{section.Replace(' ', '_')}.pdf");
+        ExportReport(await CreateReportAsync(section));
     });
 
     /* Imprime reporte contable actualmente seleccionado. */
@@ -136,36 +138,13 @@ public partial class AccountingViewModel : ViewModelBase
     /* Actualiza datos según sección contable. */
     private async Task RefreshSectionAsync()
     {
-        RequireManager();
-        var from = DateOnly.FromDateTime(StartDate);
-        var to = DateOnly.FromDateTime(EndDate);
-        switch (SelectedSection)
-        {
-            case "Resumen contable":
-                await LoadIndicatorsAsync(from, to);
-                break;
-            case "Libro diario":
-                ReplaceItems(JournalEntries, await _reporteService.ObtenerLibroDiarioAsync(from, to));
-                break;
-            case "Libro mayor":
-                var account = SelectedAccount ?? throw new InvalidOperationException("Selecciona una cuenta contable.");
-                ReplaceItems(LedgerEntries, await _reporteService.ObtenerLibroMayorAsync(account.CuentaContableID, from, to));
-                break;
-            case "Estado de resultados":
-                IncomeStatement = await _reporteService.ObtenerEstadoResultadosAsync(from, to);
-                break;
-            case "Estado de situación financiera":
-                FinancialPosition = await _reporteService.ObtenerSituacionFinancieraAsync(DateOnly.FromDateTime(CutoffDate));
-                break;
-            default:
-                throw new InvalidOperationException("Selecciona una sección contable válida.");
-        }
+        var section = SelectedSection;
+        _appliedReport = (section, await QuerySectionAsync(section, refreshView: true));
     }
 
     /* Consulta resumen y seis mensualidades. */
-    private async Task LoadIndicatorsAsync(DateOnly from, DateOnly to)
+    private async Task LoadIndicatorsAsync(IReadOnlyList<IndicadorFinanciero> summary, DateOnly to)
     {
-        var summary = await _reporteService.ObtenerIndicadoresAsync(from, to);
         var lastMonth = new DateOnly(to.Year, to.Month, 1);
         var firstMonth = lastMonth.AddMonths(-5);
         var series = summary.ToDictionary(indicator => indicator.Nombre, _ => new List<IndicatorMonth>());
@@ -184,24 +163,35 @@ public partial class AccountingViewModel : ViewModelBase
             indicator.Nombre, indicator.Valor, indicator.Unidad, series[indicator.Nombre])));
     }
 
-    /* Construye documento contable actualmente seleccionado. */
+    /* Construye el documento con el resultado que se mostró para la sección activa. */
     private async Task<ReportDocument> CreateReportAsync(string section)
+    {
+        RequireManager();
+        var applied = _appliedReport;
+        var build = applied is { } snapshot && snapshot.Section == section
+            ? snapshot.Build
+            : await QuerySectionAsync(section, refreshView: false);
+        return build(await GetReportIssuerAsync(_configuracionService));
+    }
+
+    private async Task<Func<ReportIssuer, ReportDocument>> QuerySectionAsync(string section, bool refreshView)
     {
         RequireManager();
         var from = DateOnly.FromDateTime(StartDate);
         var to = DateOnly.FromDateTime(EndDate);
         var cutoff = DateOnly.FromDateTime(CutoffDate);
         var account = SelectedAccount;
-        var company = await GetCompanyNameAsync(_configuracionService);
         var period = $"{from:dd/MM/yyyy} – {to:dd/MM/yyyy}";
         switch (section)
         {
             case "Resumen contable":
                 var indicators = await _reporteService.ObtenerIndicadoresAsync(from, to);
-                return new FinancialIndicatorsDocument(company, from, to, indicators);
+                if (refreshView) await LoadIndicatorsAsync(indicators, to);
+                return issuer => new FinancialIndicatorsDocument(issuer, from, to, indicators);
             case "Libro diario":
                 var journal = await _reporteService.ObtenerLibroDiarioAsync(from, to);
-                return new TableReportDocument(company, "Libro diario", period,
+                if (refreshView) ReplaceItems(JournalEntries, journal);
+                return issuer => new TableReportDocument(issuer, "Libro diario", period,
                     [new("Fecha"), new("Asiento"), new("Descripción", 2), new("Cuenta", 2),
                         new("Debe", Numeric: true), new("Haber", Numeric: true)],
                     journal.Select(row => new ReportRow([row.Fecha.ToString("dd/MM/yyyy"), row.Codigo,
@@ -209,9 +199,10 @@ public partial class AccountingViewModel : ViewModelBase
                     landscape: true);
             case "Libro mayor":
                 if (account is null) throw new InvalidOperationException("Selecciona una cuenta contable.");
+                var accountCriteria = $"{account.CuentaContableCodigo} · {account.Nombre} · {period}";
                 var ledger = await _reporteService.ObtenerLibroMayorAsync(account.CuentaContableID, from, to);
-                return new TableReportDocument(company, "Libro mayor",
-                    $"{account.CuentaContableCodigo} · {account.Nombre} · {period}",
+                if (refreshView) ReplaceItems(LedgerEntries, ledger);
+                return issuer => new TableReportDocument(issuer, "Libro mayor", accountCriteria,
                     [new("Fecha"), new("Asiento"), new("Descripción", 2), new("Debe", Numeric: true),
                         new("Haber", Numeric: true), new("Saldo", Numeric: true)],
                     ledger.Select(row => new ReportRow([row.Fecha?.ToString("dd/MM/yyyy") ?? "", row.Codigo,
@@ -219,20 +210,27 @@ public partial class AccountingViewModel : ViewModelBase
                     landscape: true);
             case "Estado de resultados":
                 var income = await _reporteService.ObtenerEstadoResultadosAsync(from, to);
-                var rows = income.Cuentas.Select(row => new ReportRow(
-                    [row.Codigo, row.Nombre, Money(row.TipoCuenta == TipoCuenta.Ingreso
-                        ? row.Haber - row.Debe : row.Debe - row.Haber)])).ToList();
-                rows.Add(new(["", "Total ingresos", Money(income.Ingresos)], IsTotal: true));
-                rows.Add(new(["", "Total costos", Money(income.Costos)], IsTotal: true));
-                rows.Add(new(["", "Total gastos", Money(income.Gastos)], IsTotal: true));
-                rows.Add(new(["", "Utilidad neta", Money(income.UtilidadNeta)], IsTotal: true));
-                return new TableReportDocument(company, "Estado de resultados", period,
-                    [new("Código"), new("Cuenta", 2), new("Importe", Numeric: true)], rows);
+                if (refreshView) IncomeStatement = income;
+                return issuer => CreateIncomeStatement(issuer, period, income);
             case "Estado de situación financiera":
                 var position = await _reporteService.ObtenerSituacionFinancieraAsync(cutoff);
-                return new FinancialPositionDocument(company, cutoff, position);
+                if (refreshView) FinancialPosition = position;
+                return issuer => new FinancialPositionDocument(issuer, cutoff, position);
             default:
                 throw new InvalidOperationException("Selecciona una sección contable válida.");
         }
+    }
+
+    private static TableReportDocument CreateIncomeStatement(ReportIssuer issuer, string period, EstadoResultadosReporte income)
+    {
+        var rows = income.Cuentas.Select(row => new ReportRow(
+            [row.Codigo, row.Nombre, Money(row.TipoCuenta == TipoCuenta.Ingreso
+                ? row.Haber - row.Debe : row.Debe - row.Haber)])).ToList();
+        rows.Add(new(["", "Total ingresos", Money(income.Ingresos)], IsTotal: true));
+        rows.Add(new(["", "Total costos", Money(income.Costos)], IsTotal: true));
+        rows.Add(new(["", "Total gastos", Money(income.Gastos)], IsTotal: true));
+        rows.Add(new(["", "Utilidad neta", Money(income.UtilidadNeta)], IsTotal: true));
+        return new TableReportDocument(issuer, "Estado de resultados", period,
+            [new("Código"), new("Cuenta", 2), new("Importe", Numeric: true)], rows);
     }
 }

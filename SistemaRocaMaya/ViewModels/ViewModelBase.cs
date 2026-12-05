@@ -24,7 +24,7 @@ Métodos:
 - RequireManager(): Exige acceso autenticado de gerencia.
 - ReplaceItems(): Reemplaza contenido de colección observable.
 - Money(): Formatea importe monetario en lempiras.
-- GetCompanyNameAsync(): Obtiene nombre empresarial previamente configurado.
+- GetReportIssuerAsync(): Obtiene datos empresariales y el usuario emisor.
 - ExportReport(): Guarda documento mediante diálogo local.
 - PrintReport(): Imprime documento mediante diálogo local.
 */
@@ -92,28 +92,29 @@ public abstract partial class ViewModelBase : ObservableObject
         $"L {amount.ToString("N2", CultureInfo.GetCultureInfo("es-HN"))}";
 
     /* Obtiene nombre empresarial previamente configurado. */
-    protected static async Task<string> GetCompanyNameAsync(IConfiguracionService service)
+    protected async Task<ReportIssuer> GetReportIssuerAsync(IConfiguracionService service)
     {
         var company = await service.ObtenerAsync();
         if (string.IsNullOrWhiteSpace(company?.NombreEmpresa))
             throw new InvalidOperationException("Registra el nombre de la empresa en Configuración.");
-        return company.NombreEmpresa;
+        return new ReportIssuer(company.NombreEmpresa, company.RTN, company.Direccion, company.Telefono,
+            Authentication.UsuarioActual?.Nombre);
     }
 
     /* Guarda documento mediante diálogo local. */
-    protected void ExportReport(ReportDocument document, string fileName)
+    protected void ExportReport(ReportDocument document)
     {
         var dialog = new SaveFileDialog
         {
             Title = "Guardar reporte PDF",
-            Filter = "Documento PDF (*.pdf)|*.pdf",
+            Filter = "PDF institucional (*.pdf)|*.pdf|PDF económico en escala de grises (*.pdf)|*.pdf",
             DefaultExt = ".pdf",
             AddExtension = true,
             OverwritePrompt = true,
-            FileName = fileName
+            FileName = document.FileName
         };
         if (dialog.ShowDialog() != true) return;
-        PdfExportService.Save(document, dialog.FileName);
+        PdfExportService.Save(document, dialog.FileName, economy: dialog.FilterIndex == 2);
         StatusMessage = $"PDF guardado en {dialog.FileName}";
     }
 

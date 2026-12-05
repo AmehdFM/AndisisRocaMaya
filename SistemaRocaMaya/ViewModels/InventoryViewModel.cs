@@ -65,6 +65,8 @@ public partial class InventoryViewModel : ViewModelBase
 
     public ObservableCollection<Producto> Products { get; } = [];
     public ObservableCollection<FacturaCompraDetalle> AvailableEntries { get; } = [];
+    private ReportSnapshot<FilaKardex>? _appliedKardex;
+
     public ObservableCollection<FilaKardex> SelectedProductHistory { get; } = [];
 
     /* Recibe servicios para gestionar inventario. */
@@ -91,6 +93,7 @@ public partial class InventoryViewModel : ViewModelBase
     {
         AvailableEntries.Clear();
         SelectedProductHistory.Clear();
+        _appliedKardex = null;
     }
 
     /* Prepara formulario para nuevo producto. */
@@ -148,18 +151,20 @@ public partial class InventoryViewModel : ViewModelBase
     {
         RequireManager();
         var product = SelectedProduct ?? throw new InvalidOperationException("Selecciona un producto.");
+        var from = DateOnly.FromDateTime(StartDate);
+        var to = DateOnly.FromDateTime(EndDate);
         var entries = await _inventarioService.ObtenerEntradasDisponiblesAsync(product.ProductoID);
-        var history = await _reporteService.ObtenerKardexAsync(product.ProductoID,
-            DateOnly.FromDateTime(StartDate), DateOnly.FromDateTime(EndDate));
+        var snapshot = await QueryKardexAsync(product, from, to);
         if (SelectedProduct?.ProductoID != product.ProductoID) return;
         ReplaceItems(AvailableEntries, entries);
-        ReplaceItems(SelectedProductHistory, history);
+        ReplaceItems(SelectedProductHistory, snapshot.Rows);
+        _appliedKardex = snapshot;
     });
 
     /* Exporta movimientos del producto seleccionado. */
     [RelayCommand]
     public Task ExportKardexAsync() => RunAsync(async () =>
-        ExportReport(await CreateKardexAsync(), "Kardex.pdf"));
+        ExportReport(await CreateKardexAsync()));
 
     /* Imprime movimientos del producto seleccionado. */
     [RelayCommand]
@@ -171,15 +176,21 @@ public partial class InventoryViewModel : ViewModelBase
     {
         RequireManager();
         var product = SelectedProduct ?? throw new InvalidOperationException("Selecciona un producto.");
-        var rows = await _reporteService.ObtenerKardexAsync(product.ProductoID,
+        var snapshot = _appliedKardex ?? await QueryKardexAsync(product,
             DateOnly.FromDateTime(StartDate), DateOnly.FromDateTime(EndDate));
-        return new TableReportDocument(await GetCompanyNameAsync(_configuracionService), "Kardex PEPS",
-            $"{product.ProductoCodigo} · {product.Nombre} · {StartDate:dd/MM/yyyy} – {EndDate:dd/MM/yyyy}",
+        return new TableReportDocument(await GetReportIssuerAsync(_configuracionService), "Kardex PEPS", snapshot.Criteria,
             [new("Fecha"), new("Referencia"), new("Entrada", Numeric: true), new("Salida", Numeric: true),
                 new("Costo", Numeric: true), new("Existencia", Numeric: true), new("Valor", Numeric: true)],
-            rows.Select(row => new ReportRow([row.Fecha.ToString("dd/MM/yyyy"), row.Referencia,
+            snapshot.Rows.Select(row => new ReportRow([row.Fecha.ToString("dd/MM/yyyy"), row.Referencia,
                 row.Entrada.ToString(), row.Salida.ToString(), Money(row.CostoUnitario),
                 row.Existencia.ToString(), Money(row.ValorExistencia)])).ToArray(), landscape: true);
+    }
+
+    private async Task<ReportSnapshot<FilaKardex>> QueryKardexAsync(Producto product, DateOnly from, DateOnly to)
+    {
+        var criteria = $"{product.ProductoCodigo} · {product.Nombre} · {from:dd/MM/yyyy} – {to:dd/MM/yyyy}";
+        var rows = await _reporteService.ObtenerKardexAsync(product.ProductoID, from, to);
+        return new(criteria, rows.ToArray());
     }
 
     /* Actualiza productos usando filtro actual. */
@@ -189,5 +200,6 @@ public partial class InventoryViewModel : ViewModelBase
         SelectedProduct = null;
         AvailableEntries.Clear();
         SelectedProductHistory.Clear();
+        _appliedKardex = null;
     }
 }
