@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using SistemaRocaMaya.Assets;
 
 namespace SistemaRocaMaya.Views;
 
@@ -12,11 +14,10 @@ Atributos:
 - PaymentAmount: Expone abono confirmado del cliente.
 Métodos:
 - CreditPaymentWindow: Inicializa abono mostrando cliente seleccionado.
-- Key_Click: Procesa teclas del importe ingresado.
+- ApplyInput: Procesa teclas del importe ingresado.
 - FullBalance_Click: Establece saldo completo como abono.
 - UpdateAmounts: Actualiza importes y habilita confirmación.
 - Confirm_Click: Confirma abono válido del cliente.
-- Cancel_Click: Cancela diálogo sin confirmar datos.
 */
 public partial class CreditPaymentWindow : Window
 {
@@ -29,20 +30,44 @@ public partial class CreditPaymentWindow : Window
     public CreditPaymentWindow(string customerName, decimal balance)
     {
         InitializeComponent();
+        var size = RocaMayaTokens.Dialog.Sizes.MD;
+        Width = size[0];
+        Height = size[1];
         _balance = balance;
         CustomerNameText.Text = customerName;
         BalanceText.Text = $"L {balance:N2}";
         UpdateAmounts();
+        Loaded += (_, _) => AmountBox.Focus();
+    }
+
+    private void Key_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string key }) ApplyInput(key);
+    }
+
+    protected override void OnPreviewTextInput(TextCompositionEventArgs e)
+    {
+        base.OnPreviewTextInput(e);
+        if (e.Text.Length == 1 && (char.IsAsciiDigit(e.Text[0]) || e.Text is "." or ","))
+        {
+            ApplyInput(e.Text == "," ? "." : e.Text);
+            e.Handled = true;
+        }
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+        if (e.Key is Key.Back or Key.Delete)
+        {
+            ApplyInput(e.Key == Key.Back ? "⌫" : "C");
+            e.Handled = true;
+        }
     }
 
     /* Procesa teclas del importe ingresado. */
-    private void Key_Click(object sender, RoutedEventArgs e)
+    private void ApplyInput(string key)
     {
-        if (sender is not Button { Tag: string key })
-        {
-            return;
-        }
-
         if (key == "C")
         {
             _amountInput = "0";
@@ -100,11 +125,5 @@ public partial class CreditPaymentWindow : Window
 
         PaymentAmount = amount;
         DialogResult = true;
-    }
-
-    /* Cancela diálogo sin confirmar datos. */
-    private void Cancel_Click(object sender, RoutedEventArgs e)
-    {
-        DialogResult = false;
     }
 }

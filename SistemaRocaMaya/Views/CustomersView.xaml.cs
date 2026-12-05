@@ -16,8 +16,18 @@ public partial class CustomersView : UserControl
     private void Add_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not CustomersViewModel { IsManager: true, IsBusy: false } viewModel) return;
+
+        var draft = Editor.IsVisible ? viewModel.EditedCustomer : null;
         viewModel.New();
-        ShowEditor(viewModel);
+        try
+        {
+            var dialog = new CustomerEditWindow(viewModel, confirm: true) { Owner = Window.GetWindow(this) };
+            if (dialog.ShowDialog() == true) ShowSavedStatus(viewModel);
+        }
+        finally
+        {
+            if (draft is not null) viewModel.EditedCustomer = draft;
+        }
     }
 
     private void Edit_Click(object sender, RoutedEventArgs e)
@@ -39,10 +49,13 @@ public partial class CustomersView : UserControl
     {
         CloseEditor(sender, e);
         if (DataContext is CustomersViewModel viewModel)
-        {
-            Status.Visibility = Visibility.Collapsed;
-            CustomerSavedToast.Show(viewModel.StatusMessage);
-        }
+            ShowSavedStatus(viewModel);
+    }
+
+    private void ShowSavedStatus(CustomersViewModel viewModel)
+    {
+        Status.Visibility = Visibility.Collapsed;
+        CustomerSavedToast.Show(viewModel.StatusMessage);
     }
 
     private void CloseEditor(object? sender, EventArgs e) => Editor.Visibility = Visibility.Collapsed;

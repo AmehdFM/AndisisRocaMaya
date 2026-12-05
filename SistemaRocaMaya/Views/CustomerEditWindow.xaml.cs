@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
+using SistemaRocaMaya.Assets;
 using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
@@ -9,11 +10,16 @@ public partial class CustomerEditWindow : Window
 {
     private readonly ViewModelBase _viewModel;
 
-    public CustomerEditWindow(CustomersViewModel viewModel, bool readOnly = false)
+    public CustomerEditWindow(CustomersViewModel viewModel, bool readOnly = false, bool confirm = false)
     {
         InitializeComponent();
         _viewModel = viewModel;
-        Editor.Prepare(viewModel, readOnly);
+        var size = RocaMayaTokens.Dialog.Sizes.MD;
+        Width = size[0];
+        Height = size[1];
+        Title = viewModel.EditedCustomer.ClienteID == 0 ? "Crear cliente" : "Cliente";
+        Editor.Prepare(viewModel, readOnly, confirm);
+        if (!readOnly) Loaded += (_, _) => Editor.FocusName();
         Editor.Saved += (_, _) => DialogResult = true;
         Editor.Cancelled += (_, _) => DialogResult = false;
     }
