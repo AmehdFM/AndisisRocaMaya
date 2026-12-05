@@ -84,8 +84,8 @@ public partial class PosView : UserControl
     private void ClearCart_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not PosViewModel viewModel || viewModel.IsBusy || viewModel.CartItems.Count == 0) return;
-        if (ConfirmationWindow.Ask(Window.GetWindow(this), "Vaciar venta",
-            "¿Deseas quitar todos los productos de la venta actual?", "Vaciar venta", destructive: true))
+        if (ConfirmationWindow.AskDestructive(Window.GetWindow(this), "Vaciar venta",
+            "¿Deseas quitar todos los productos de la venta actual?", "Vaciar venta"))
             viewModel.ClearCart();
     }
 
@@ -131,12 +131,6 @@ public partial class PosView : UserControl
                 var authorization = new AuthorizationCodeWindow("registrar la venta a crédito") { Owner = Window.GetWindow(this) };
                 if (authorization.ShowDialog() != true) return;
                 viewModel.AuthorizationCode = authorization.AuthorizationCode;
-            }
-            if (!ConfirmationWindow.Ask(Window.GetWindow(this), "Confirmar crédito",
-                $"¿Registrar L {viewModel.TotalAmount:N2} a crédito para {viewModel.SelectedCustomer.Nombre}?", "Registrar crédito"))
-            {
-                viewModel.AuthorizationCode = "";
-                return;
             }
         }
         await viewModel.CheckoutAsync();

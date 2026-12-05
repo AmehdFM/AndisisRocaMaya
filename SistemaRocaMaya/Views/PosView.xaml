@@ -7,6 +7,12 @@
         <Style x:Key="ProductAddButtonStyle" TargetType="Button" BasedOn="{StaticResource CatalogPrimaryButton}" />
         <Style x:Key="CheckoutButtonStyle" TargetType="Button" BasedOn="{StaticResource CatalogPrimaryButton}">
             <Setter Property="MinHeight" Value="40" />
+            <Setter Property="Content" Value="Cobrar" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedPaymentMethod}" Value="{x:Static models:TipoPago.Credito}">
+                    <Setter Property="Content" Value="Registrar venta a crédito" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
     </UserControl.Resources>
 
@@ -197,7 +203,7 @@
                                         Click="CreateCustomer_Click" />
                             </Grid>
                         </StackPanel>
-                        <Button Style="{StaticResource CheckoutButtonStyle}" Content="Cobrar" Margin="0,12,0,0"
+                        <Button Style="{StaticResource CheckoutButtonStyle}" Margin="0,12,0,0"
                                 IsEnabled="{Binding IsCashOpen}"
                                 Click="Checkout_Click" />
                     </StackPanel>

@@ -10,14 +10,14 @@ public partial class CustomerEditWindow : Window
 {
     private readonly ViewModelBase _viewModel;
 
-    public CustomerEditWindow(CustomersViewModel viewModel, bool readOnly = false, bool confirm = false)
+    public CustomerEditWindow(CustomersViewModel viewModel, bool readOnly = false)
     {
         InitializeComponent();
         _viewModel = viewModel;
         var size = RocaMayaTokens.Dialog.Sizes.MD;
         Width = size[0];
         Height = size[1];
-        Editor.Prepare(viewModel, readOnly, confirm);
+        Editor.Prepare(viewModel, readOnly);
         Title = Editor.Title;
         if (!readOnly) Loaded += (_, _) => Editor.FocusName();
         Editor.Saved += (_, _) => DialogResult = true;

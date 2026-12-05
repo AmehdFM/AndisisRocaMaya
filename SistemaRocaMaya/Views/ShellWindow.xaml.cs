@@ -115,8 +115,6 @@ public partial class ShellWindow : Window
             }
             if (_viewModel.Pos.ActiveCashSession is { } session)
             {
-                if (!ConfirmationWindow.Ask(this, "Caja abierta",
-                    "Hay una caja abierta. ¿Deseas contarla y cerrarla antes de salir?", "Contar caja")) return false;
                 var dialog = new CashSessionWindow(true, session.MontoEsperado ?? 0m) { Owner = this };
                 if (dialog.ShowDialog() != true) return false;
                 _viewModel.Pos.ClosingAmount = dialog.TotalAmount;

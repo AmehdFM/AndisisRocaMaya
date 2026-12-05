@@ -22,7 +22,7 @@
                 <Button x:Name="CancelButton" Content="Cancelar" IsCancel="True" IsDefault="True"
                         Style="{StaticResource ModalSecondaryButton}"
                         Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
-                <Button x:Name="ConfirmButton" Click="Confirm_Click" />
+                <Button x:Name="ConfirmButton" Style="{StaticResource ModalDangerButton}" Click="Confirm_Click" />
             </WrapPanel>
         </Border>
     </Grid>

@@ -9,7 +9,6 @@ namespace SistemaRocaMaya.Views;
 
 public partial class CustomerEditForm : UserControl
 {
-    private bool _confirm;
     public event EventHandler? Saved;
     public event EventHandler? Cancelled;
 
@@ -24,9 +23,8 @@ public partial class CustomerEditForm : UserControl
             ? null : CustomerFields.IdentificationError(IdentificationBox.Text, CompanyCheckBox.IsChecked == true);
     }
 
-    public void Prepare(CustomersViewModel viewModel, bool readOnly = false, bool confirm = false)
+    public void Prepare(CustomersViewModel viewModel, bool readOnly = false)
     {
-        _confirm = confirm;
         DataContext = viewModel;
         NameFeedback.ErrorMessage = PhoneFeedback.ErrorMessage = IdentificationFeedback.ErrorMessage = null;
         TitleText.Text = viewModel.EditedCustomer.ClienteID == 0 ? "Crear cliente" : readOnly ? "Cliente" : "Editar cliente";
@@ -71,8 +69,6 @@ public partial class CustomerEditForm : UserControl
         if (NameFeedback.ErrorMessage is not null || PhoneFeedback.ErrorMessage is not null ||
             IdentificationFeedback.ErrorMessage is not null) return;
 
-        if (_confirm && !ConfirmationWindow.Ask(Window.GetWindow(this), "Guardar cliente",
-            "¿Deseas guardar los datos de este cliente?", "Guardar")) return;
         await viewModel.SaveAsync();
         if (viewModel.LastOperationSucceeded) Saved?.Invoke(this, EventArgs.Empty);
     }

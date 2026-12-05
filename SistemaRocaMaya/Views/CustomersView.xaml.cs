@@ -31,7 +31,7 @@ public partial class CustomersView : UserControl
 
     private void ShowEditor(CustomersViewModel viewModel)
     {
-        var dialog = new CustomerEditWindow(viewModel, confirm: true) { Owner = Window.GetWindow(this) };
+        var dialog = new CustomerEditWindow(viewModel) { Owner = Window.GetWindow(this) };
         if (dialog.ShowDialog() != true) return;
         Status.Visibility = Visibility.Collapsed;
         CustomerSavedToast.Show(viewModel.StatusMessage);

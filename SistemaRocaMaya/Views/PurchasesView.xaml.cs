@@ -62,15 +62,13 @@ public partial class PurchasesView : UserControl
     private async void Buy_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not PurchasesViewModel { IsManager: true, IsBusy: false } viewModel) return;
-        if (viewModel.SelectedSupplier is not { } supplier || viewModel.ProductRows.Count == 0)
+        if (viewModel.SelectedSupplier is null || viewModel.ProductRows.Count == 0)
         {
             MessageBox.Show(Window.GetWindow(this), "Selecciona el proveedor y agrega productos al carrito.",
                 "Registrar compra", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
-        if (ConfirmationWindow.Ask(Window.GetWindow(this), "Registrar compra",
-            $"¿Deseas registrar la compra a {supplier.Nombre} por {viewModel.PurchaseTotalText}?", "Comprar"))
-            await viewModel.RegisterPurchaseAsync();
+        await viewModel.RegisterPurchaseAsync();
     }
 }

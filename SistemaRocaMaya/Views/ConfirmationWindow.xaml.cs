@@ -5,7 +5,7 @@ namespace SistemaRocaMaya.Views;
 
 public partial class ConfirmationWindow : Window
 {
-    private ConfirmationWindow(string title, string message, string action, bool destructive)
+    private ConfirmationWindow(string title, string message, string action)
     {
         InitializeComponent();
         DialogLayout.Width = RocaMayaTokens.Dialog.Sizes.SM[0];
@@ -14,12 +14,11 @@ public partial class ConfirmationWindow : Window
         Heading.Text = title;
         Message.Text = message;
         ConfirmButton.Content = action;
-        ConfirmButton.Style = (Style)FindResource(destructive ? "ModalDangerButton" : "ModalPrimaryButton");
     }
 
-    internal static bool Ask(Window? owner, string title, string message, string action, bool destructive = false)
+    internal static bool AskDestructive(Window? owner, string title, string message, string action)
     {
-        var dialog = new ConfirmationWindow(title, message, action, destructive);
+        var dialog = new ConfirmationWindow(title, message, action);
         if (owner is null)
             dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         else
