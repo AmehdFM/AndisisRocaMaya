@@ -532,6 +532,9 @@
     <Thickness x:Key="RocaMaya.Spacing.SM.TopThickness">0,8,0,0</Thickness>
     <Thickness x:Key="RocaMaya.Spacing.SM.EndThickness">0,0,8,0</Thickness>
     <Thickness x:Key="RocaMaya.Spacing.SM.BottomThickness">0,0,0,8</Thickness>
+    <Thickness x:Key="RocaMaya.Layout.Sidebar.PaddingExpanded.Thickness">8,4</Thickness>
+    <Thickness x:Key="RocaMaya.Layout.Sidebar.PaddingCollapsed.Thickness">4,4</Thickness>
+    <Thickness x:Key="RocaMaya.Layout.Gaps.IconText.StartThickness">8,0,0,0</Thickness>
     <sys:Double x:Key="RocaMaya.Logo.WpfBoxes.SM.Width">96</sys:Double>
     <sys:Double x:Key="RocaMaya.Logo.WpfBoxes.SM.Height">40</sys:Double>
     <sys:Double x:Key="RocaMaya.DataGrid.ActionColumnWidths.One">40</sys:Double>

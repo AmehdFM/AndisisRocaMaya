@@ -226,6 +226,11 @@ def render_xaml(tokens):
         for direction in directions:
             thickness = ",".join(numeric(tokens[path]) if side == direction else "0" for side in sides)
             add("Thickness", f"{path}.{direction}Thickness", thickness)
+    for width in ("Expanded", "Collapsed"):
+        horizontal = numeric(tokens[f"Layout.Sidebar.Padding{width}"])
+        vertical = numeric(tokens["Layout.Sidebar.PaddingCollapsed"])
+        add("Thickness", f"Layout.Sidebar.Padding{width}.Thickness", f"{horizontal},{vertical}")
+    add("Thickness", "Layout.Gaps.IconText.StartThickness", f"{numeric(tokens['Layout.Gaps.IconText'])},0,0,0")
     width, height = tokens["Logo.WpfBoxes.SM"]
     add("sys:Double", "Logo.WpfBoxes.SM.Width", numeric(width))
     add("sys:Double", "Logo.WpfBoxes.SM.Height", numeric(height))

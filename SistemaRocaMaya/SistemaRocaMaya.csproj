@@ -23,5 +23,6 @@
   <ItemGroup>
     <EmbeddedResource Include="Assets/ReportWordmark.svg" />
     <Resource Include="Assets/ConsulfarmaRocaMaya_Icon.ico" />
+    <None Update="Assets/Licenses/Lucide.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

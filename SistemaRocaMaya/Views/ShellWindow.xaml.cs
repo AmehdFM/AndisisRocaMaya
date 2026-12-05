@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media.Animation;
 using SistemaRocaMaya.Factories;
 using SistemaRocaMaya.ViewModels;
 
@@ -23,7 +22,7 @@ Métodos:
 - ShellWindow_Closing: Controla salida verificando cierre operativo.
 - TryEndSessionAsync: Cierra caja y finaliza sesión.
 - ShellWindow_Closed: Libera recursos compartidos del sistema.
-- ToggleSidebar_Click: Alterna anchura lateral mediante animación.
+- ShellLayout_SizeChanged: Adapta el menú al ancho disponible en DIP.
 - Window_PreviewKeyDown: Gestiona atajos del modo enfocado.
 */
 public partial class ShellWindow : Window
@@ -43,7 +42,17 @@ public partial class ShellWindow : Window
     }
 
     /* Carga datos iniciales del sistema. */
-    private async void ShellWindow_Loaded(object sender, RoutedEventArgs e) => await _viewModel.LoadAsync();
+    private async void ShellWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        _viewModel.UpdateSidebarViewport(ShellLayout.ActualWidth);
+        await _viewModel.LoadAsync();
+    }
+
+    private void ShellLayout_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (e.WidthChanged && DataContext is ShellViewModel viewModel)
+            viewModel.UpdateSidebarViewport(e.NewSize.Width);
+    }
 
     /* Navega y sincroniza sección seleccionada. */
     private async void Navigation_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -119,15 +128,6 @@ public partial class ShellWindow : Window
 
     /* Libera recursos compartidos del sistema. */
     private void ShellWindow_Closed(object? sender, EventArgs e) => _factory.Dispose();
-
-    /* Alterna anchura lateral mediante animación. */
-    private void ToggleSidebar_Click(object sender, RoutedEventArgs e)
-    {
-        var width = SidebarSurface.ActualWidth;
-        _viewModel.ToggleSidebar();
-        SidebarSurface.BeginAnimation(WidthProperty, new DoubleAnimation(width, _viewModel.SidebarWidth,
-            TimeSpan.FromMilliseconds(240)) { FillBehavior = FillBehavior.Stop });
-    }
 
     /* Gestiona atajos del modo enfocado. */
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)

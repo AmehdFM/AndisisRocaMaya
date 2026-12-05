@@ -3,11 +3,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:SistemaRocaMaya.Views"
         xmlns:vm="clr-namespace:SistemaRocaMaya.ViewModels"
-        Title="RocaMaya" Width="1360" Height="820" MinWidth="1024" MinHeight="640"
+        Title="RocaMaya" Width="1360" Height="820" MinWidth="840" MinHeight="640"
         WindowStartupLocation="CenterScreen" WindowState="Maximized"
         Loaded="ShellWindow_Loaded" Closing="ShellWindow_Closing" Closed="ShellWindow_Closed"
         PreviewKeyDown="Window_PreviewKeyDown"
-        Background="{StaticResource RocaMayaSurfaceBrush}" FontFamily="Segoe UI">
+        Background="{DynamicResource RocaMaya.Color.Surface.Page.Brush}"
+        FontFamily="{DynamicResource RocaMaya.Typography.Family}">
     <Window.Style>
         <Style TargetType="Window">
             <Setter Property="WindowStyle" Value="SingleBorderWindow" />
@@ -19,80 +20,96 @@
         </Style>
     </Window.Style>
     <Window.Resources>
-        <DataTemplate DataType="{x:Type vm:PosViewModel}"><views:PosView /></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:CustomersViewModel}"><views:CustomersView /></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:CreditsViewModel}"><views:CreditsView /></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:InventoryViewModel}"><views:InventoryView /></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:PurchasesViewModel}"><views:PurchasesView /></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SuppliersViewModel}"><views:SuppliersView /></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SalesViewModel}"><views:SalesView /></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:AccountingViewModel}"><views:AccountingView /></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Assets/ShellPresentation.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <DataTemplate DataType="{x:Type vm:PosViewModel}"><views:PosView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:CustomersViewModel}"><views:CustomersView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:CreditsViewModel}"><views:CreditsView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:InventoryViewModel}"><views:InventoryView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:PurchasesViewModel}"><views:PurchasesView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SuppliersViewModel}"><views:SuppliersView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SalesViewModel}"><views:SalesView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AccountingViewModel}"><views:AccountingView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+        </ResourceDictionary>
     </Window.Resources>
-    <Grid>
+    <Grid x:Name="ShellLayout" SizeChanged="ShellLayout_SizeChanged">
         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-        <Border x:Name="SidebarSurface" ClipToBounds="True" Width="{Binding SidebarWidth}" Background="{StaticResource RocaMayaNavigationBrush}">
+        <Border Width="{Binding SidebarWidth}" UseLayoutRounding="True" Background="{StaticResource RocaMaya.Color.Brand.Navigation.Brush}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsFocusMode}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="68" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <Grid Margin="8,0">
-                    <Border Margin="4,10,36,10" Padding="10,5" CornerRadius="7"
-                            Background="{StaticResource RocaMayaNavigationBadgeBrush}"
-                            Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolVisibility}}">
-                        <StackPanel>
-                            <TextBlock Text="SESIÓN" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaNavigationMutedBrush}" />
-                            <TextBlock Text="{Binding SessionLabel}" Foreground="{StaticResource RocaMayaWhiteBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,3,0,0" />
-                        </StackPanel>
-                    </Border>
-                    <Button Content="☰" FontSize="18" Width="32" HorizontalAlignment="Right"
-                            Style="{StaticResource AppNavigationButton}" Click="ToggleSidebar_Click"
-                            ToolTip="Contraer o desplegar la barra lateral" />
-                </Grid>
-                <ListBox x:Name="NavigationList" Grid.Row="1" ItemsSource="{Binding Sections}"
-                         SelectedItem="{Binding CurrentSectionTitle, Mode=OneWay}"
-                         SelectionChanged="Navigation_SelectionChanged" BorderThickness="0" Background="Transparent"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            <Setter Property="Margin" Value="8,1" />
-                            <Setter Property="Padding" Value="10,10" />
-                            <Setter Property="Background" Value="Transparent" />
-                            <Setter Property="Template">
-                                <Setter.Value><ControlTemplate TargetType="ListBoxItem">
-                                    <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
-                                        <ContentPresenter />
-                                    </Border>
-                                </ControlTemplate></Setter.Value>
-                            </Setter>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Button Command="{Binding ToggleSidebarCommand}" IsEnabled="{Binding CanExpandSidebar}" ToolTipService.ShowOnDisabled="True"
+                        AutomationProperties.HelpText="{Binding SessionLabel}"
+                        Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource ShellNavigationButton}">
+                            <Setter Property="ToolTip" Value="Desplegar menú lateral" />
+                            <Setter Property="AutomationProperties.Name" Value="Desplegar menú lateral" />
                             <Style.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource RocaMayaNavigationHoverBrush}" /></Trigger>
-                                <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{StaticResource RocaMayaActionBrush}" /></Trigger>
+                                <DataTrigger Binding="{Binding ShowSidebarLabels}" Value="True">
+                                    <Setter Property="ToolTip" Value="Contraer menú lateral" />
+                                    <Setter Property="AutomationProperties.Name" Value="Contraer menú lateral" />
+                                </DataTrigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="ToolTip" Value="El menú se contrae cuando falta espacio" />
+                                </Trigger>
                             </Style.Triggers>
                         </Style>
-                    </ListBox.ItemContainerStyle>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <Grid ToolTip="{Binding}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="28" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding Converter={StaticResource SectionIcon}}" FontSize="15" HorizontalAlignment="Center"
-                                           Foreground="{StaticResource RocaMayaNavigationTextBrush}" />
-                                <TextBlock Grid.Column="1" Text="{Binding}" Margin="8,0,0,0" FontSize="13"
-                                           Foreground="{StaticResource RocaMayaNavigationTextBrush}"
-                                           Visibility="{Binding DataContext.IsSidebarExpanded, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolVisibility}}" />
-                            </Grid>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-                <Button Grid.Row="2" Content="↪  Cerrar sesión" Style="{StaticResource AppNavigationButton}"
-                        HorizontalContentAlignment="Left" Click="SignOut_Click" />
+                    </Button.Style>
+                    <Grid Style="{StaticResource ShellNavigationContent}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <ContentControl Style="{StaticResource ShellNavigationIcon}" Content="{StaticResource ShellIconMenu}" />
+                        <TextBlock Grid.Column="1" Text="{Binding SessionLabel}" Style="{StaticResource ShellNavigationLabel}"
+                                   FontWeight="SemiBold" />
+                    </Grid>
+                </Button>
+                <ListBox x:Name="NavigationList" Grid.Row="1" ItemsSource="{Binding Sections}"
+                         SelectedItem="{Binding CurrentSectionTitle, Mode=OneWay}" SelectionMode="Single"
+                         SelectionChanged="Navigation_SelectionChanged"
+                         ItemContainerStyle="{StaticResource ShellNavigationItem}" ItemTemplate="{StaticResource ShellNavigationItemContent}"
+                         AutomationProperties.Name="Módulos"
+                         Background="Transparent" BorderThickness="0" Padding="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                <Button Grid.Row="2" Style="{StaticResource ShellNavigationButton}"
+                        Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}"
+                        Click="SignOut_Click" AutomationProperties.Name="Cerrar sesión" ToolTip="Cerrar sesión">
+                    <Grid Style="{StaticResource ShellNavigationContent}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <ContentControl Style="{StaticResource ShellNavigationIcon}" Content="{StaticResource ShellIconLogOut}" />
+                        <TextBlock Grid.Column="1" Text="Cerrar sesión" Style="{StaticResource ShellNavigationLabel}" />
+                    </Grid>
+                </Button>
             </Grid>
         </Border>
         <Grid Grid.Column="1">
             <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
             <ContentControl Content="{Binding CurrentViewModel}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                             IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}" />
-            <TextBlock Grid.Row="1" Text="{Binding StatusMessage}" Margin="16,4" TextWrapping="Wrap"
-                       Foreground="{StaticResource RocaMayaDangerBrush}" />
+            <TextBlock Grid.Row="1" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                       Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}"
+                       Foreground="{StaticResource RocaMaya.Color.Status.Error.Foreground.Brush}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Text" Value="{Binding StatusMessage}" />
+                        <Style.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
         </Grid>
     </Grid>
 </Window>

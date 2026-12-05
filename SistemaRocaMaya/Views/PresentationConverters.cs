@@ -57,28 +57,3 @@ public class EnumLabelConverter : IValueConverter
     /* Impide modificar valores del origen. */
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
 }
-
-/*
-Asigna símbolos visuales correspondientes a las secciones disponibles del sistema.
-Atributos:
-Ninguno.
-Métodos:
-- Convert: Convierte secciones en símbolos visuales.
-- ConvertBack: Impide modificar valores del origen.
-*/
-public class SectionIconConverter : IValueConverter
-{
-    /* Convierte secciones en símbolos visuales. */
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value?.ToString() switch
-    {
-        "Caja" or "Ventas" => "▣",
-        "Clientes" or "Proveedores" => "♙",
-        "Crédito" => "◷",
-        "Inventario" or "Kardex PEPS" => "▤",
-        "Compras" => "＋",
-        "Configuración" => "⚙",
-        _ => "≡"
-    };
-    /* Impide modificar valores del origen. */
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
-}

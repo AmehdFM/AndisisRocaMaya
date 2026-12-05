@@ -16,7 +16,6 @@
             <views:InverseBooleanConverter x:Key="NotBusy" />
             <views:SectionVisibilityConverter x:Key="SectionVisibility" />
             <views:EnumLabelConverter x:Key="EnumLabel" />
-            <views:SectionIconConverter x:Key="SectionIcon" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

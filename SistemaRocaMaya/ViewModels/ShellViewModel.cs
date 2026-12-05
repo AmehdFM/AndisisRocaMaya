@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SistemaRocaMaya.Assets;
 using SistemaRocaMaya.Services.Interfaces;
 
 namespace SistemaRocaMaya.ViewModels;
@@ -12,7 +13,8 @@ Atributos:
 - _cajaService: Accede al servicio de caja.
 - _currentSectionTitle: Conserva título de sección activa.
 - _currentViewModel: Conserva presentación visual actualmente activa.
-- _isSidebarExpanded: Indica expansión del menú lateral.
+- _isSidebarExpanded: Conserva la preferencia de expansión del menú lateral.
+- _availableSidebarWidth: Conserva el ancho de menú que admite la ventana.
 - _isFocusMode: Indica modo visual de caja.
 - _isSignedOut: Indica finalización de sesión actual.
 - Sections: Enumera secciones disponibles para navegación.
@@ -41,6 +43,7 @@ Métodos:
 public partial class ShellViewModel : ViewModelBase
 {
     private readonly ICajaService _cajaService;
+    private int _availableSidebarWidth = RocaMayaTokens.Layout.Sidebar.Expanded;
 
     [ObservableProperty]
     private string _currentSectionTitle = "";
@@ -49,11 +52,11 @@ public partial class ShellViewModel : ViewModelBase
     private ViewModelBase? _currentViewModel;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SidebarWidth))]
+    [NotifyPropertyChangedFor(nameof(SidebarWidth), nameof(ShowSidebarLabels))]
     private bool _isSidebarExpanded = true;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SidebarWidth))]
+    [NotifyPropertyChangedFor(nameof(SidebarWidth), nameof(ShowSidebarLabels))]
     private bool _isFocusMode;
 
     [ObservableProperty]
@@ -69,7 +72,11 @@ public partial class ShellViewModel : ViewModelBase
     public SalesViewModel Sales { get; }
     public AccountingViewModel Accounting { get; }
     public SettingsViewModel Settings { get; }
-    public double SidebarWidth => IsFocusMode ? 0 : IsSidebarExpanded ? 232 : 64;
+    public bool CanExpandSidebar => _availableSidebarWidth > RocaMayaTokens.Layout.Sidebar.Collapsed;
+    public bool ShowSidebarLabels => !IsFocusMode && IsSidebarExpanded && CanExpandSidebar;
+    public double SidebarWidth => IsFocusMode
+        ? 0
+        : ShowSidebarLabels ? _availableSidebarWidth : RocaMayaTokens.Layout.Sidebar.Collapsed;
     public string SessionLabel => Authentication.EsModoEmpleado ? "Empleado" : Authentication.UsuarioActual?.Nombre ?? "";
 
     /* Recibe servicios y pantallas disponibles. */
@@ -116,11 +123,27 @@ public partial class ShellViewModel : ViewModelBase
         await ActivateSectionAsync(section ?? "");
     });
 
-    /* Alterna expansión del menú lateral. */
+    internal void UpdateSidebarViewport(double widthInDip)
+    {
+        var width = widthInDip switch
+        {
+            < RocaMayaTokens.Layout.Breakpoints.CollapseBelow => RocaMayaTokens.Layout.Sidebar.Collapsed,
+            < RocaMayaTokens.Layout.Breakpoints.IntermediateBelow => RocaMayaTokens.Layout.Sidebar.Intermediate,
+            _ => RocaMayaTokens.Layout.Sidebar.Expanded
+        };
+
+        if (width == _availableSidebarWidth) return;
+        _availableSidebarWidth = width;
+        OnPropertyChanged(nameof(CanExpandSidebar));
+        OnPropertyChanged(nameof(ShowSidebarLabels));
+        OnPropertyChanged(nameof(SidebarWidth));
+    }
+
+    /* Alterna la preferencia de expansión cuando hay espacio. */
     [RelayCommand]
     public void ToggleSidebar()
     {
-        IsSidebarExpanded = !IsSidebarExpanded;
+        if (CanExpandSidebar) IsSidebarExpanded = !IsSidebarExpanded;
     }
 
     /* Alterna enfoque exclusivo de caja. */
