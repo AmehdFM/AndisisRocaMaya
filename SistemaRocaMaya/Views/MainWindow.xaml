@@ -96,12 +96,9 @@
             </Border.Effect>
 
             <StackPanel>
-                <Border Background="{StaticResource RocaMaya.Color.Brand.Cream.Brush}"
-                        Padding="{StaticResource RocaMaya.Layout.ContainerPadding.Thickness}"
-                        CornerRadius="{StaticResource RocaMaya.Geometry.Radius.Control.CornerRadius}" Margin="0,0,0,16">
-                    <Image Source="{StaticResource ReportWordmark}" Stretch="Uniform" AutomationProperties.Name="Consul Farma Roca Maya"
-                           Width="{StaticResource RocaMaya.Logo.WpfBoxes.LG.Width}" Height="{StaticResource RocaMaya.Logo.WpfBoxes.LG.Height}" />
-                </Border>
+                <Image Source="{StaticResource ReportWordmark}" Stretch="Uniform" AutomationProperties.Name="Consul Farma Roca Maya"
+                       HorizontalAlignment="Center" Margin="0,0,0,16"
+                       Width="{StaticResource RocaMaya.Logo.WpfBoxes.LG.Width}" Height="{StaticResource RocaMaya.Logo.WpfBoxes.LG.Height}" />
 
                 <StackPanel x:Name="ManagerFields" Visibility="Collapsed" Margin="0,0,0,15">
                     <TextBlock Text="Usuario" Margin="0,0,0,5" FontSize="12"
