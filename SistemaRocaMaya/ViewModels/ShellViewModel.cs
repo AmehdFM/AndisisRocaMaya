@@ -42,6 +42,8 @@ Métodos:
 */
 public partial class ShellViewModel : ViewModelBase
 {
+    internal const string SettingsSection = "Configuración";
+
     private readonly ICajaService _cajaService;
     private int _availableSidebarWidth = RocaMayaTokens.Layout.Sidebar.Expanded;
 
@@ -108,7 +110,7 @@ public partial class ShellViewModel : ViewModelBase
         OnPropertyChanged(nameof(SessionLabel));
         var sections = IsManager
             ? new[] { "Ventas", "Clientes", "Crédito", "Inventario", "Compras", "Proveedores" }
-                .Concat(AccountingViewModel.Sections).Append("Kardex PEPS").Append("Configuración")
+                .Concat(AccountingViewModel.Sections).Append("Kardex PEPS")
             : new[] { "Caja", "Crédito", "Inventario" };
         ReplaceItems(Sections, sections);
         await ActivateSectionAsync(IsManager ? "Ventas" : "Caja");
@@ -181,7 +183,8 @@ public partial class ShellViewModel : ViewModelBase
     /* Selecciona pantalla y carga datos. */
     private async Task ActivateSectionAsync(string section)
     {
-        if (!Sections.Contains(section)) throw new InvalidOperationException("No tienes acceso a esta sección.");
+        if (section == SettingsSection ? !IsManager : !Sections.Contains(section))
+            throw new InvalidOperationException("No tienes acceso a esta sección.");
         if (AccountingViewModel.Sections.Contains(section))
         {
             Accounting.SelectSection(section);
@@ -198,7 +201,7 @@ public partial class ShellViewModel : ViewModelBase
                 "Inventario" or "Kardex PEPS" => Inventory,
                 "Compras" => Purchases,
                 "Proveedores" => Suppliers,
-                "Configuración" => Settings,
+                SettingsSection => Settings,
                 _ => throw new InvalidOperationException("Sección no encontrada.")
             };
         }

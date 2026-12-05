@@ -63,6 +63,18 @@ public partial class ShellWindow : Window
         NavigationList.SetCurrentValue(ListBox.SelectedItemProperty, _viewModel.CurrentSectionTitle);
     }
 
+    private void SessionMenu_Click(object sender, RoutedEventArgs e)
+    {
+        SessionMenu.PlacementTarget = SessionButton;
+        SessionMenu.IsOpen = true;
+    }
+
+    private async void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.CurrentSectionTitle != ShellViewModel.SettingsSection)
+            await _viewModel.NavigateAsync(ShellViewModel.SettingsSection);
+    }
+
     /* Cierra sesión y muestra acceso. */
     private async void SignOut_Click(object sender, RoutedEventArgs e)
     {
@@ -131,6 +143,7 @@ public partial class ShellWindow : Window
     /* Gestiona atajos del modo enfocado. */
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Escape && SessionMenu.IsOpen) return;
         if (e.Key == Key.Escape) _viewModel.ExitFocus();
         else if (e.Key == Key.F11 && _viewModel.CurrentViewModel == _viewModel.Pos) _viewModel.ToggleFocus();
         else return;

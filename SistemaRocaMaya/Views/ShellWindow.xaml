@@ -50,7 +50,6 @@
             <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <Button Command="{Binding ToggleSidebarCommand}" IsEnabled="{Binding CanExpandSidebar}" ToolTipService.ShowOnDisabled="True"
-                        AutomationProperties.HelpText="{Binding SessionLabel}"
                         Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource ShellNavigationButton}">
@@ -70,7 +69,7 @@
                     <Grid Style="{StaticResource ShellNavigationContent}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                         <ContentControl Style="{StaticResource ShellNavigationIcon}" Content="{StaticResource ShellIconMenu}" />
-                        <TextBlock Grid.Column="1" Text="{Binding SessionLabel}" Style="{StaticResource ShellNavigationLabel}"
+                        <TextBlock Grid.Column="1" Text="Menú" Style="{StaticResource ShellNavigationLabel}"
                                    FontWeight="SemiBold" />
                     </Grid>
                 </Button>
@@ -81,13 +80,27 @@
                          AutomationProperties.Name="Módulos"
                          Background="Transparent" BorderThickness="0" Padding="0"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" />
-                <Button Grid.Row="2" Style="{StaticResource ShellNavigationButton}"
-                        Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}"
-                        Click="SignOut_Click" AutomationProperties.Name="Cerrar sesión" ToolTip="Cerrar sesión">
+                <Button x:Name="SessionButton" Grid.Row="2" Style="{StaticResource ShellNavigationButton}"
+                        Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" Click="SessionMenu_Click"
+                        AutomationProperties.Name="{Binding SessionLabel, StringFormat='Menú de sesión de {0}'}"
+                        ToolTip="{Binding SessionLabel, StringFormat='Menú de sesión de {0}'}">
+                    <Button.ContextMenu>
+                        <ContextMenu x:Name="SessionMenu" Placement="Top"
+                                     DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"
+                                     AutomationProperties.Name="Menú de sesión"
+                                     Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}"
+                                     Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}"
+                                     BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}"
+                                     FontFamily="{StaticResource RocaMaya.Typography.Family}">
+                            <MenuItem Header="Configuración" IsEnabled="{Binding IsManager}" Click="Settings_Click" />
+                            <MenuItem Header="Cerrar sesión" Click="SignOut_Click" />
+                        </ContextMenu>
+                    </Button.ContextMenu>
                     <Grid Style="{StaticResource ShellNavigationContent}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <ContentControl Style="{StaticResource ShellNavigationIcon}" Content="{StaticResource ShellIconLogOut}" />
-                        <TextBlock Grid.Column="1" Text="Cerrar sesión" Style="{StaticResource ShellNavigationLabel}" />
+                        <ContentControl Style="{StaticResource ShellNavigationIcon}" Content="{StaticResource ShellIconUsers}" />
+                        <TextBlock Grid.Column="1" Text="{Binding SessionLabel}" Style="{StaticResource ShellNavigationLabel}"
+                                   FontWeight="SemiBold" />
                     </Grid>
                 </Button>
             </Grid>
