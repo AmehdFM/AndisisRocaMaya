@@ -14,6 +14,7 @@
         <Style x:Key="SummaryLabel" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource RocaMayaTextSecondaryBrush}" />
             <Setter Property="FontSize" Value="10" />
+            <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style x:Key="SummaryValue" TargetType="TextBlock">
@@ -21,6 +22,21 @@
             <Setter Property="FontSize" Value="18" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="0,5,0,0" />
+        </Style>
+        <Style x:Key="DetailCell" TargetType="TextBlock">
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="DetailTextCell" TargetType="TextBlock" BasedOn="{StaticResource DetailCell}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="DetailNumberCell" TargetType="TextBlock" BasedOn="{StaticResource DetailCell}">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="TextAlignment" Value="Right" />
+        </Style>
+        <Style x:Key="DetailCenteredCell" TargetType="TextBlock" BasedOn="{StaticResource DetailCell}">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="TextAlignment" Value="Center" />
         </Style>
     </UserControl.Resources>
     <DockPanel>
@@ -43,9 +59,17 @@
                               ItemStringFormat="{}{0:MMMM yyyy}" Width="200" Margin="8,0,0,0" />
                 </StackPanel>
             </DockPanel>
-            <Grid Grid.Row="2">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="240" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <Grid>
+            <Grid Grid.Row="2" SizeChanged="DetailLayout_SizeChanged">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="SessionColumn" Width="208" />
+                    <ColumnDefinition x:Name="SessionGap" Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid x:Name="SessionPanel" Grid.RowSpan="2">
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                     <TextBlock Text="Aperturas de caja" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"
                                Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
@@ -110,7 +134,7 @@
                         </Style></TextBlock.Style>
                     </TextBlock>
                 </Grid>
-                <Grid Grid.Column="2" Visibility="{Binding HasSelectedSession, Converter={StaticResource BoolVisibility}}">
+                <Grid Grid.Row="1" Grid.Column="2" Visibility="{Binding HasSelectedSession, Converter={StaticResource BoolVisibility}}">
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <TextBlock Text="Ventas y abonos de la sesión" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"
                                Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
@@ -118,22 +142,22 @@
                               CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" GridLinesVisibility="Horizontal"
                               ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="FACTURA" Binding="{Binding Factura}" Width="95">
-                                <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock">
-                                    <Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Padding" Value="4,6" />
-                                </Style></DataGridTextColumn.ElementStyle>
-                            </DataGridTextColumn>
-                            <DataGridTextColumn Header="HORA" Binding="{Binding Fecha, StringFormat=HH:mm}" Width="55" />
-                            <DataGridTextColumn Header="CLIENTE" Binding="{Binding Cliente}" Width="115" />
-                            <DataGridTextColumn Header="PRODUCTO" Binding="{Binding Producto}" Width="*" MinWidth="125">
-                                <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock">
-                                    <Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Padding" Value="4,6" />
-                                </Style></DataGridTextColumn.ElementStyle>
-                            </DataGridTextColumn>
-                            <DataGridTextColumn Header="CANTIDAD" Binding="{Binding Cantidad, TargetNullValue=—}" Width="75" />
-                            <DataGridTextColumn Header="PRECIO" Binding="{Binding Precio, StringFormat='L {0:N2}', TargetNullValue=—}" Width="85" />
-                            <DataGridTextColumn Header="TOTAL" Binding="{Binding Total, StringFormat='L {0:N2}'}" Width="95" />
-                            <DataGridTextColumn Header="TIPO DE PAGO" Binding="{Binding TipoPago}" Width="100" />
+                            <DataGridTextColumn Header="Factura" Binding="{Binding Factura}" Width="1.1*" MinWidth="94"
+                                                ElementStyle="{StaticResource DetailTextCell}" />
+                            <DataGridTextColumn Header="Hora" Binding="{Binding Fecha, StringFormat=HH:mm}" Width="55"
+                                                ElementStyle="{StaticResource DetailCenteredCell}" HeaderStyle="{StaticResource AppCenteredTableHeader}" />
+                            <DataGridTextColumn Header="Cliente" Binding="{Binding Cliente}" Width="1.25*" MinWidth="96"
+                                                ElementStyle="{StaticResource DetailTextCell}" />
+                            <DataGridTextColumn Header="Producto" Binding="{Binding Producto}" Width="1.7*" MinWidth="120"
+                                                ElementStyle="{StaticResource DetailTextCell}" />
+                            <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad, TargetNullValue=—}" Width="66"
+                                                ElementStyle="{StaticResource DetailNumberCell}" HeaderStyle="{StaticResource AppRightTableHeader}" />
+                            <DataGridTextColumn Header="Precio" Binding="{Binding Precio, StringFormat='L {0:N2}', TargetNullValue=—}" Width="85"
+                                                ElementStyle="{StaticResource DetailNumberCell}" HeaderStyle="{StaticResource AppRightTableHeader}" />
+                            <DataGridTextColumn Header="Total" Binding="{Binding Total, StringFormat='L {0:N2}'}" Width="90"
+                                                ElementStyle="{StaticResource DetailNumberCell}" HeaderStyle="{StaticResource AppRightTableHeader}" />
+                            <DataGridTextColumn Header="Tipo de pago" Binding="{Binding TipoPago}" Width="87"
+                                                ElementStyle="{StaticResource DetailCell}" />
                         </DataGrid.Columns>
                     </DataGrid>
                     <TextBlock Grid.Row="1" Text="No hay ventas ni abonos en esta sesión." HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -143,7 +167,7 @@
                             <Style.Triggers><DataTrigger Binding="{Binding Sales.Count}" Value="0"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
                         </Style></TextBlock.Style>
                     </TextBlock>
-                    <UniformGrid Grid.Row="2" Columns="2" Margin="-4,8,-4,-4">
+                    <UniformGrid Grid.Row="2" Columns="4" Margin="-4,8,-4,-4">
                         <Border Style="{StaticResource SummaryCard}"><StackPanel>
                             <TextBlock Text="FONDO INICIAL" Style="{StaticResource SummaryLabel}" />
                             <TextBlock Text="{Binding InitialFundText}" Style="{StaticResource SummaryValue}" />
@@ -162,7 +186,7 @@
                         </StackPanel></Border>
                     </UniformGrid>
                 </Grid>
-                <TextBlock Grid.Column="2" Text="Selecciona una apertura de caja para consultar sus ventas."
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="Selecciona una apertura de caja para consultar sus ventas."
                            TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20"
                            Foreground="{StaticResource RocaMayaTextSecondaryBrush}">
                     <TextBlock.Style><Style TargetType="TextBlock">
