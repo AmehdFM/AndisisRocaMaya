@@ -54,7 +54,7 @@ public class ClienteService : IClienteService
         cliente.Nombre = cliente.Nombre?.Trim();
         cliente.ClienteCodigo = string.IsNullOrWhiteSpace(cliente.ClienteCodigo)
             ? $"CLI-{Guid.NewGuid():N}" : cliente.ClienteCodigo.Trim();
-        cliente.Identificacion = cliente.Identificacion?.Trim();
+        cliente.Identificacion = string.IsNullOrEmpty(cliente.Identificacion) ? null : cliente.Identificacion;
         await ValidarAsync(cliente);
         _context.Cliente.Add(cliente);
         await _context.SaveChangesAsync();
@@ -66,7 +66,7 @@ public class ClienteService : IClienteService
     {
         cliente.Nombre = cliente.Nombre?.Trim();
         cliente.ClienteCodigo = cliente.ClienteCodigo?.Trim();
-        cliente.Identificacion = cliente.Identificacion?.Trim();
+        cliente.Identificacion = string.IsNullOrEmpty(cliente.Identificacion) ? null : cliente.Identificacion;
         await ValidarAsync(cliente);
         var actual = await _context.Cliente.FindAsync(cliente.ClienteID)
             ?? throw new InvalidOperationException("Cliente no encontrado.");
@@ -82,11 +82,16 @@ public class ClienteService : IClienteService
     /* Valida datos obligatorios de clientes. */
     private async Task ValidarAsync(Cliente cliente)
     {
-        if (string.IsNullOrWhiteSpace(cliente.Nombre) || string.IsNullOrWhiteSpace(cliente.Identificacion))
-            throw new ArgumentException("El nombre y la identificación son obligatorios.");
         if (cliente.TipoCliente is not TipoCliente tipo || !Enum.IsDefined(tipo))
             throw new ArgumentException("Selecciona un tipo de cliente válido.");
-        if (await _context.Cliente.AnyAsync(c => c.ClienteID != cliente.ClienteID && c.Identificacion == cliente.Identificacion))
+        var isCompany = tipo == TipoCliente.Empresa;
+        var error = CustomerFields.NameError(cliente.Nombre, isCompany)
+            ?? CustomerFields.PhoneError(cliente.Telefono)
+            ?? CustomerFields.IdentificationError(cliente.Identificacion, isCompany);
+        if (error is not null) throw new ArgumentException(error);
+
+        if (cliente.Identificacion is not null && await _context.Cliente.AnyAsync(c =>
+            c.ClienteID != cliente.ClienteID && c.Identificacion == cliente.Identificacion))
             throw new InvalidOperationException("Ya existe un cliente con esa identificación.");
         if (string.IsNullOrWhiteSpace(cliente.ClienteCodigo))
             throw new ArgumentException("El código es obligatorio.");

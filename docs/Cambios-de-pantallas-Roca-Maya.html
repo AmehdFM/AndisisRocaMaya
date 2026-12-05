@@ -93,6 +93,28 @@ a { color: #16577a; }
 </div>
 <p><a href="../SistemaRocaMaya/Views/CashSessionWindow.xaml">Diálogo</a> · <a href="../SistemaRocaMaya/ViewModels/CashCountViewModel.cs">Denominaciones y cálculo</a></p>
 </section>
+<section id="caja-productos">
+<h2>Caja · Productos y confirmación de venta</h2>
+<p>Cada tarjeta muestra nombre, código y cantidad en inventario en ese orden, seguidos del precio y la acción <strong>Agregar</strong>. El botón se deshabilita cuando el producto tiene cero existencias. Tras registrar la venta, el mensaje inferior dice «Venta realizada con éxito».</p>
+<p><a href="../SistemaRocaMaya/Views/PosView.xaml">Tarjetas de productos</a> · <a href="../SistemaRocaMaya/ViewModels/PosViewModel.cs">Registro de venta</a></p>
+</section>
+<section id="crear-cliente">
+<h2>Caja · Crear cliente para una venta a crédito</h2>
+<p>El formulario compartido de clientes usa un encabezado con título. Los errores de formato aparecen en rojo junto al campo correspondiente.</p>
+<div class="table">
+<table>
+<thead><tr><th scope="col">Campo</th><th scope="col">Validación</th><th scope="col">Retroalimentación</th></tr></thead>
+<tbody>
+<tr><td>Empresa / Persona jurídica</td><td>Al marcarlo, el formulario cambia de Nombre completo e Identidad a Razón social y RTN.</td><td>Las etiquetas cambian según el tipo de cliente.</td></tr>
+<tr><td>Nombre completo / Razón social</td><td>Obligatorio.</td><td>«Ingrese el nombre completo.» o «Ingrese la razón social.»</td></tr>
+<tr><td>Teléfono</td><td>Opcional. Solo admite dígitos.</td><td>«El teléfono solo admite números.»</td></tr>
+<tr><td>Identidad (opcional)</td><td>Para personas naturales. Solo admite dígitos, hasta 13.</td><td>«El campo identidad solo admite números.» o «El campo identidad admite hasta 13 dígitos.»</td></tr>
+<tr><td>RTN</td><td>Obligatorio para empresas. Solo admite dígitos, hasta 14.</td><td>«Ingrese el RTN.», «El campo RTN solo admite números.» o «El campo RTN admite hasta 14 dígitos.»</td></tr>
+</tbody>
+</table>
+</div>
+<p><a href="../SistemaRocaMaya/Views/CustomerEditWindow.xaml">Formulario</a> · <a href="../SistemaRocaMaya/Services/ClienteService.cs">Validación al guardar</a></p>
+</section>
 </main>
 </body>
 </html>

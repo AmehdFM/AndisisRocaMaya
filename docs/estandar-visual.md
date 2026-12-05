@@ -69,7 +69,7 @@ Segoe UI. Título de pantalla 21 px seminegrita; botones y campos 12 px; encabez
 - Botones de icono 28–32 px con descripción accesible. Los botones que representan filas completas conservan su selección y ancho.
 - Estados comunes de hover, pulsación, foco de teclado y deshabilitado. No depender del estilo predeterminado de Windows.
 - Acciones secundarias: hover `BlueSurface` y pulsación `BlueSelected`; las destructivas pasan a rojo `Danger` con texto blanco. El foco usa un borde del color del texto para mantener contraste en fondos claros y oscuros.
-- Formularios modales: título y logo arriba, contenido debajo, cancelar a la izquierda de confirmar en el pie derecho.
+- Formularios de captura nuevos o actualizados: título arriba, campos debajo y acciones al pie. Omitir el logotipo en los encabezados de captura.
 
 ## Aplicación y verificación
 

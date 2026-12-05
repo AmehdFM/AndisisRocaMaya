@@ -233,7 +233,7 @@ public partial class PosViewModel : ViewModelBase
         await _ventaService.RegistrarAsync(invoice, lines, credit);
         ResetCart();
         await RefreshAsync();
-        StatusMessage = $"Venta registrada: {invoice.FacturaVentaCodigo}";
+        StatusMessage = "Venta realizada con éxito";
     });
 
     /* Abre caja verificando autorización requerida. */

@@ -96,18 +96,22 @@
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="*" />
                                             <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
-                                        <TextBlock Text="{Binding Nombre}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Top"
-                                                   Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" MaxHeight="38" ToolTip="{Binding Nombre}" />
-                                        <TextBlock Grid.Row="1" Text="{Binding ProductoCodigo}" FontSize="10" Margin="0,4,0,0" Opacity="0.8"
-                                                   Foreground="{StaticResource RocaMayaTextSecondaryBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding ProductoCodigo}" />
-                                        <Grid Grid.Row="2" Margin="0,10,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Nombre}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                       Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" MaxHeight="38" ToolTip="{Binding Nombre}" />
+                                            <TextBlock Text="{Binding ProductoCodigo}" FontSize="10" Margin="0,4,0,0"
+                                                       Foreground="{StaticResource RocaMayaTextSecondaryBrush}" TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding ProductoCodigo}" />
+                                            <TextBlock Text="{Binding Cantidad, StringFormat='En inventario: {0}', TargetNullValue='En inventario: 0'}"
+                                                       FontSize="10" Margin="0,2,0,0" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                                        </StackPanel>
+                                        <Grid Grid.Row="1" Margin="0,10,0,0">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                             <TextBlock Text="{Binding PrecioVenta, StringFormat='L {0:N2}'}" FontSize="16" VerticalAlignment="Center"
                                                        FontWeight="Bold" Foreground="{StaticResource RocaMayaSuccessBrush}" />
                                             <Button Grid.Column="1" Width="90" Margin="8,0,0,0" Style="{StaticResource ProductAddButtonStyle}" Content="Agregar"
-                                                Click="AddProduct_Click" Tag="{Binding}" />
+                                                Click="AddProduct_Click" Tag="{Binding}" IsEnabled="{Binding TieneExistencias}" />
                                         </Grid>
                                     </Grid>
                                 </Border>
