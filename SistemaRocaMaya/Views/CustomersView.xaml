@@ -16,62 +16,42 @@
                 <DockPanel.Style>
                     <Style TargetType="DockPanel">
                         <Style.Triggers>
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding IsSelected, ElementName=CustomerTableTab}" Value="True" />
-                                    <Condition Binding="{Binding Visibility, ElementName=Editor}" Value="Collapsed" />
-                                </MultiDataTrigger.Conditions>
+                            <DataTrigger Binding="{Binding Visibility, ElementName=Editor}" Value="Collapsed">
                                 <Setter Property="Grid.ColumnSpan" Value="2" />
-                            </MultiDataTrigger>
+                            </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </DockPanel.Style>
                 <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre, código, teléfono o identidad/RTN" />
                 <Button DockPanel.Dock="Bottom" Style="{StaticResource CatalogPrimaryButton}" Content="+ Agregar cliente"
                         HorizontalAlignment="Right" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" Click="Add_Click" />
-                <TabControl>
-                    <TabItem Header="Tarjetas">
-                        <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding Customers}">
-                            <ListBox.ItemTemplate>
+                <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding Customers}"
+                          AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                          HeadersVisibility="Column" AutomationProperties.Name="Clientes">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Cliente" Binding="{Binding Nombre}" Width="*" MinWidth="95" ElementStyle="{StaticResource ModuleCellText}" />
+                        <DataGridTextColumn Header="Código" Binding="{Binding ClienteCodigo}" Width="*" MaxWidth="180">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource CatalogCellText}">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    <Setter Property="ToolTip" Value="{Binding ClienteCodigo}" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Tipo" Binding="{Binding TipoCliente, Converter={StaticResource EnumLabel}}"
+                                            Width="Auto" ElementStyle="{StaticResource ModuleCellText}" />
+                        <DataGridTextColumn Header="Identidad / RTN" Binding="{Binding Identificacion}" Width="Auto" ElementStyle="{StaticResource ModuleCellText}" />
+                        <DataGridTextColumn Header="Teléfono" Binding="{Binding Telefono}" Width="Auto" ElementStyle="{StaticResource ModuleCellText}" />
+                        <DataGridTemplateColumn Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Border Style="{StaticResource ModuleRecordCard}">
-                                        <DockPanel>
-                                            <Button DockPanel.Dock="Right" Style="{StaticResource ModuleFilterButton}" Content="Editar"
-                                                    Tag="{Binding}" Click="Edit_Click" VerticalAlignment="Center"
-                                                    AutomationProperties.Name="{Binding Nombre, StringFormat='Editar cliente {0}'}" />
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                                <TextBlock Text="{Binding ClienteCodigo}" TextTrimming="CharacterEllipsis" ToolTip="{Binding ClienteCodigo}" />
-                                                <TextBlock Text="{Binding Telefono}" />
-                                            </StackPanel>
-                                        </DockPanel>
-                                    </Border>
+                                    <Button Content="Editar" Style="{StaticResource ModuleFilterButton}" Tag="{Binding}" Click="Edit_Click"
+                                            AutomationProperties.Name="{Binding Nombre, StringFormat='Editar cliente {0}'}" />
                                 </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </TabItem>
-                    <TabItem x:Name="CustomerTableTab" Header="Tabla">
-                        <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding Customers}"
-                                  AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
-                                  HeadersVisibility="Column" AutomationProperties.Name="Clientes">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Cliente" Binding="{Binding Nombre}" Width="*" MinWidth="95" ElementStyle="{StaticResource ModuleCellText}" />
-                                <DataGridTextColumn Header="Tipo" Binding="{Binding TipoCliente, Converter={StaticResource EnumLabel}}"
-                                                    Width="Auto" ElementStyle="{StaticResource ModuleCellText}" />
-                                <DataGridTextColumn Header="Identidad / RTN" Binding="{Binding Identificacion}" Width="Auto" ElementStyle="{StaticResource ModuleCellText}" />
-                                <DataGridTextColumn Header="Teléfono" Binding="{Binding Telefono}" Width="Auto" ElementStyle="{StaticResource ModuleCellText}" />
-                                <DataGridTemplateColumn Width="Auto">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Button Content="Editar" Style="{StaticResource ModuleFilterButton}" Tag="{Binding}" Click="Edit_Click"
-                                                    AutomationProperties.Name="{Binding Nombre, StringFormat='Editar cliente {0}'}" />
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </TabItem>
-                </TabControl>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
             </DockPanel>
             <views:CustomerEditForm Grid.Column="1" x:Name="Editor" Visibility="Collapsed"
                                     Saved="Editor_Saved" Cancelled="CloseEditor" />

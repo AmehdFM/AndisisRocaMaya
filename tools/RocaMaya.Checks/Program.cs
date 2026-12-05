@@ -50,6 +50,16 @@ static void CheckCatalog()
     }
     pager.SetItems(new[] { 42 }, "");
     Require(pager.Items.Cast<int>().SequenceEqual([42]), "Una consulta nueva vuelve a la primera página.");
+    var agingPager = new CatalogPager(fixedPageSize: 5);
+    agingPager.SetItems(Enumerable.Range(1, 5).ToArray(), "");
+    Require(!agingPager.HasMultiplePages && !agingPager.Next.CanExecute(null), "Cinco clientes caben en una página.");
+    agingPager.SetItems(Enumerable.Range(1, 6).ToArray(), "");
+    Require(agingPager.HasMultiplePages && agingPager.Next.CanExecute(null), "El sexto cliente activa la paginación.");
+    agingPager.Next.Execute(null);
+    Require(agingPager.Items.Cast<int>().SequenceEqual([6]), "La segunda página conserva los clientes restantes.");
+    agingPager.SetItems(new[] { 42 }, "");
+    Require(!agingPager.HasMultiplePages && agingPager.Items.Cast<int>().SequenceEqual([42]),
+        "Un filtro nuevo restablece la página y oculta la navegación cuando deja de hacer falta.");
     Console.WriteLine($"Catálogo: 48 casos correctos ({elapsed.Elapsed.TotalMilliseconds:F0} ms en total).");
 }
 

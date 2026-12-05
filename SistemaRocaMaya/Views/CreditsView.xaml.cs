@@ -30,9 +30,9 @@ public partial class CreditsView : UserControl
     private async void AgingDetails_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not CreditsViewModel { IsManager: true, IsBusy: false } viewModel ||
-            sender is not Button { Tag: AgingCustomerCard customer }) return;
+            sender is not Button { DataContext: AntiguedadSaldo row }) return;
         CreditTabs.SelectedItem = MovementsTab;
-        await viewModel.OpenAgingCustomerAsync(customer.Id);
+        await viewModel.OpenAgingCustomerAsync(row.ClienteID);
     }
 
     private void ShowCustomers_Click(object sender, RoutedEventArgs e)

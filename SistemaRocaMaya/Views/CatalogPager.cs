@@ -10,19 +10,24 @@ public sealed class CatalogPager : ObservableObject
 {
     private IList _source = Array.Empty<object>();
     private int _page;
-    private int _pageSize = RocaMayaTokens.DataGrid.PageSizeDefault;
+    private int _pageSize;
     private object[] _items = [];
     private string _emptyMessage = "";
 
-    public CatalogPager()
+    public CatalogPager(int? fixedPageSize = null)
     {
+        if (fixedPageSize is <= 0) throw new ArgumentOutOfRangeException(nameof(fixedPageSize));
+        _pageSize = fixedPageSize ?? RocaMayaTokens.DataGrid.PageSizeDefault;
+        PageSizes = fixedPageSize is int size ? [size] : RocaMayaTokens.DataGrid.PageSizes;
         First = new RelayCommand(() => ShowPage(0), () => _page > 0);
         Previous = new RelayCommand(() => ShowPage(_page - 1), () => _page > 0);
         Next = new RelayCommand(() => ShowPage(_page + 1), () => _page < LastPage);
         Last = new RelayCommand(() => ShowPage(LastPage), () => _page < LastPage);
     }
 
-    public IReadOnlyList<int> PageSizes => RocaMayaTokens.DataGrid.PageSizes;
+    public IReadOnlyList<int> PageSizes { get; }
+
+    public bool HasMultiplePages => LastPage > 0;
 
     public int PageSize
     {
@@ -74,6 +79,7 @@ public sealed class CatalogPager : ObservableObject
 
         Items = slice;
         OnPropertyChanged(nameof(RangeLabel));
+        OnPropertyChanged(nameof(HasMultiplePages));
         First.NotifyCanExecuteChanged();
         Previous.NotifyCanExecuteChanged();
         Next.NotifyCanExecuteChanged();

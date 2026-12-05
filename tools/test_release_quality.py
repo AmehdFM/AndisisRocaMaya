@@ -53,7 +53,8 @@ class ReleaseQualityTests(unittest.TestCase):
         view = Xml.parse(VIEWS / "CustomersView.xaml")
         table = next(node for node in view.iter(WPF + "DataGrid") if node.get("ItemsSource") == "{Binding Customers}")
         self.assertCountEqual([node.get("Header") for node in table.iter(WPF + "DataGridTextColumn")],
-                              ["Cliente", "Tipo", "Identidad / RTN", "Teléfono"])
+                              ["Cliente", "Código", "Tipo", "Identidad / RTN", "Teléfono"])
+        self.assertIsNone(view.find(".//" + WPF + "TabControl"))
 
     def test_brand_assets_match_approved_origins(self):
         branding = SOURCE.parent / "Branding"
@@ -104,12 +105,17 @@ class ReleaseQualityTests(unittest.TestCase):
         view = Xml.parse(ROOT / "SistemaRocaMaya/Views/CreditsView.xaml").getroot()
         parents = {child: parent for parent in view.iter() for child in parent}
         table = next(node for node in view.iter(WPF + "DataGrid")
-                     if node.get("ItemsSource") == "{Binding AgingCustomers}")
+                     if node.get("ItemsSource") == "{Binding AgingPageRows}")
         aging_tab = next(node for node in view.iter(WPF + "TabItem")
                          if node.get("Header") == "Antigüedad de saldos")
         section = next(iter(aging_tab))
         self.assertIn(table, list(section.iter()))
         filters = next(node for node in section if node.tag == WPF + "WrapPanel")
+        self.assertIsNone(aging_tab.find(".//" + WPF + "TabControl"))
+        self.assertEqual([node.get("SelectedItem") for node in filters.iter(WPF + "ComboBox")],
+                         ["{Binding AgingOrder}"])
+        self.assertCountEqual([node.get("ItemsSource") for node in section.iter(WPF + "ItemsControl")],
+                              ["{Binding BalanceBars}", "{Binding OverdueBars}"])
         self.assertCountEqual(
             [node.get("Command") for node in filters.iter(WPF + "Button")],
             ["{Binding LoadAgingCommand}", "{Binding ExportAgingReportCommand}", "{Binding PrintAgingReportCommand}"],
