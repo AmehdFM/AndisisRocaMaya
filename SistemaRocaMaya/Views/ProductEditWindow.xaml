@@ -4,57 +4,53 @@
         xmlns:views="clr-namespace:SistemaRocaMaya.Views"
         Title="Producto · Roca Maya" Width="500" Height="400"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
-        Background="{StaticResource RocaMayaSurfaceBrush}" FontFamily="Segoe UI">
+        Style="{StaticResource ModalWindow}">
     <Window.Resources>
-        <Style TargetType="TextBox" BasedOn="{StaticResource AppTextBox}">
-            <Setter Property="Height" Value="34" />
-            <Setter Property="Padding" Value="10,0" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Background" Value="{StaticResource RocaMayaWhiteBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource RocaMayaBluePrimaryBrush}" />
-        </Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource ModalField}" />
         <Style TargetType="Button" BasedOn="{StaticResource AppButton}" />
     </Window.Resources>
     <Grid x:Name="FormRoot" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
         <Grid.BindingGroup><BindingGroup /></Grid.BindingGroup>
-        <Grid.RowDefinitions><RowDefinition Height="56" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <Border Background="{StaticResource RocaMayaBlueSurfaceBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,0,0,1" Padding="16,6">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <Border Style="{StaticResource ModalHeader}">
             <DockPanel>
-                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Width="86" Height="36" Stretch="Uniform" Margin="12,0,0,0" AutomationProperties.Name="Consul Farma Roca Maya" />
-                <TextBlock Text="Producto" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" VerticalAlignment="Center" />
+                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource ModalWordmark}" />
+                <TextBlock Text="Producto" Style="{StaticResource ModalTitle}" />
             </DockPanel>
         </Border>
-        <StackPanel Grid.Row="1" Margin="22,16">
-            <TextBlock Text="Nombre" Margin="0,0,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-            <views:FieldFeedback x:Name="NameFeedback">
-                <TextBox Text="{Binding EditedProduct.Nombre, UpdateSourceTrigger=PropertyChanged}"
-                         AutomationProperties.Name="Nombre" />
-            </views:FieldFeedback>
-            <StackPanel x:Name="CodeFields">
-                <TextBlock Text="Código" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                <views:FieldFeedback x:Name="CodeFeedback">
-                    <TextBox Text="{Binding EditedProduct.ProductoCodigo, UpdateSourceTrigger=PropertyChanged}"
-                             AutomationProperties.Name="Código" />
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
+                <TextBlock Text="Nombre" Margin="0,0,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                <views:FieldFeedback x:Name="NameFeedback">
+                    <TextBox Text="{Binding EditedProduct.Nombre, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="Nombre" />
                 </views:FieldFeedback>
-            </StackPanel>
-            <StackPanel x:Name="CostFields">
-                <TextBlock Text="Costo de compra" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                <views:FieldFeedback x:Name="CostFeedback">
-                    <TextBox x:Name="CostInput" AutomationProperties.Name="Costo de compra" LostKeyboardFocus="Amount_LostKeyboardFocus" />
+                <StackPanel x:Name="CodeFields">
+                    <TextBlock Text="Código" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                    <views:FieldFeedback x:Name="CodeFeedback">
+                        <TextBox Text="{Binding EditedProduct.ProductoCodigo, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Código" />
+                    </views:FieldFeedback>
+                </StackPanel>
+                <StackPanel x:Name="CostFields">
+                    <TextBlock Text="Costo de compra" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                    <views:FieldFeedback x:Name="CostFeedback">
+                        <TextBox x:Name="CostInput" AutomationProperties.Name="Costo de compra" LostKeyboardFocus="Amount_LostKeyboardFocus" />
+                    </views:FieldFeedback>
+                </StackPanel>
+                <TextBlock Text="Precio de venta" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                <views:FieldFeedback x:Name="PriceFeedback">
+                    <TextBox x:Name="PriceInput" AutomationProperties.Name="Precio de venta" LostKeyboardFocus="Amount_LostKeyboardFocus" />
                 </views:FieldFeedback>
+                <TextBox x:Name="EditPriceInput" Visibility="Collapsed" AutomationProperties.Name="Precio de venta"
+                         Text="{Binding EditedProduct.PrecioVenta, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
+                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource InlineErrorStatus}" />
             </StackPanel>
-            <TextBlock Text="Precio de venta" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-            <views:FieldFeedback x:Name="PriceFeedback">
-                <TextBox x:Name="PriceInput" AutomationProperties.Name="Precio de venta" LostKeyboardFocus="Amount_LostKeyboardFocus" />
-            </views:FieldFeedback>
-            <TextBox x:Name="EditPriceInput" Visibility="Collapsed" AutomationProperties.Name="Precio de venta"
-                     Text="{Binding EditedProduct.PrecioVenta, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
-            <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource RocaMayaDangerBrush}" TextWrapping="Wrap" Margin="0,10,0,0" />
-        </StackPanel>
-        <Border Grid.Row="2" Background="{StaticResource RocaMayaWhiteBrush}" Padding="20,12">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <Button Style="{StaticResource AppButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click" Margin="0,0,8,0" />
-                <Button Style="{StaticResource AppPrimaryButton}" Content="Guardar producto" Click="Create_Click" />
+        </ScrollViewer>
+        <Border Grid.Row="2" Style="{StaticResource ModalFooter}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource ModalSecondaryButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                <Button Style="{StaticResource ModalPrimaryButton}" Content="Guardar producto" Click="Create_Click" />
             </StackPanel>
         </Border>
     </Grid>

@@ -15,11 +15,14 @@
                     <StackPanel>
                         <Grid>
                             <ContentPresenter />
-                            <Border x:Name="ErrorOutline" BorderBrush="{StaticResource RocaMayaDangerBrush}"
-                                    BorderThickness="2" CornerRadius="4" IsHitTestVisible="False" />
+                            <Border x:Name="ErrorOutline" BorderBrush="{StaticResource RocaMaya.Color.Status.Error.Foreground.Brush}"
+                                    BorderThickness="{StaticResource RocaMaya.Geometry.Border.Focus.Thickness}"
+                                    CornerRadius="{StaticResource RocaMaya.Geometry.Radius.Control.CornerRadius}" IsHitTestVisible="False" />
                         </Grid>
                         <TextBlock x:Name="ErrorText" Text="{TemplateBinding ErrorMessage}" TextWrapping="Wrap"
-                                   Margin="0,5,0,0" Foreground="{StaticResource RocaMayaDangerBrush}"
+                                   Margin="{StaticResource RocaMaya.Spacing.XS.TopThickness}"
+                                   Foreground="{StaticResource RocaMaya.Color.Status.Error.Foreground.Brush}"
+                                   FontSize="{StaticResource RocaMaya.Typography.Size.Caption}" FontWeight="Medium"
                                    AutomationProperties.LiveSetting="Polite" />
                     </StackPanel>
                     <ControlTemplate.Triggers>

@@ -3,19 +3,19 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Caja · Roca Maya" Width="430" Height="610"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
-        Background="{StaticResource RocaMayaSurfaceBrush}" FontFamily="Segoe UI">
+        Style="{StaticResource ModalWindow}">
     <Window.Resources>
         <Style TargetType="Button" BasedOn="{StaticResource AppButton}" />
     </Window.Resources>
     <Grid>
-        <Grid.RowDefinitions><RowDefinition Height="54" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <Border Background="{StaticResource RocaMayaBlueSurfaceBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,0,0,1" Padding="16,6">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <Border Style="{StaticResource ModalHeader}">
             <DockPanel>
-                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Width="86" Height="36" Stretch="Uniform" Margin="12,0,0,0" AutomationProperties.Name="Consul Farma Roca Maya" />
-                <TextBlock Text="{Binding TitleText}" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" VerticalAlignment="Center" />
+                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource ModalWordmark}" />
+                <TextBlock Text="{Binding TitleText}" Style="{StaticResource ModalTitle}" />
             </DockPanel>
         </Border>
-        <Grid Grid.Row="1" Margin="18,14">
+        <Grid Grid.Row="1" Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
             <Border Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1" Padding="12,9"
                     Visibility="{Binding ExpectedPanelVisibility}">
@@ -65,10 +65,10 @@
                 </Grid>
             </Border>
         </Grid>
-        <Border Grid.Row="2" Background="{StaticResource RocaMayaWhiteBrush}" Padding="18,10">
+        <Border Grid.Row="2" Style="{StaticResource ModalFooter}">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Style="{StaticResource AppButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click" Margin="0,0,8,0" />
-                <Button Style="{StaticResource AppPrimaryButton}" Content="{Binding ActionLabel}" Click="Confirm_Click" IsEnabled="{Binding IsValid}" />
+                <Button Style="{StaticResource ModalSecondaryButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                <Button Style="{StaticResource ModalPrimaryButton}" Content="{Binding ActionLabel}" Click="Confirm_Click" IsEnabled="{Binding IsValid}" />
             </StackPanel>
         </Border>
     </Grid>

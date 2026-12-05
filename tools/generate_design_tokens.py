@@ -209,7 +209,7 @@ def render_xaml(tokens):
                 add("sys:Double", path, numeric(value))
                 if path.startswith("Geometry.Radius.") or path in {"Button.Radius", "Input.Radius", "Dialog.Radius"}:
                     add("CornerRadius", f"{path}.CornerRadius", numeric(value))
-                if path.startswith("Geometry.Border.") or path in {"Layout.PageMargin", "Layout.ContainerPadding", "Button.Border"}:
+                if path.startswith("Geometry.Border.") or path in {"Layout.PageMargin", "Layout.ContainerPadding", "Button.Border", "Dialog.Padding", "Toast.Padding"}:
                     add("Thickness", f"{path}.Thickness", numeric(value))
 
     for path in ("Button.Sizes.MD", "Input.Sizes.SM", "DataGrid.Density.Compact"):
@@ -218,7 +218,8 @@ def render_xaml(tokens):
         add("Thickness", f"{path}.Padding", f"{horizontal},{vertical}")
     directional_thicknesses = {
         "Geometry.Border.Selection": ("Start",),
-        "Spacing.XS": ("End",),
+        "Geometry.Border.Semantic": ("Start",),
+        "Spacing.XS": ("End", "Top"),
         "Spacing.SM": ("Start", "Top", "End", "Bottom"),
     }
     sides = ("Start", "Top", "End", "Bottom")
@@ -231,9 +232,12 @@ def render_xaml(tokens):
         vertical = numeric(tokens["Layout.Sidebar.PaddingCollapsed"])
         add("Thickness", f"Layout.Sidebar.Padding{width}.Thickness", f"{horizontal},{vertical}")
     add("Thickness", "Layout.Gaps.IconText.StartThickness", f"{numeric(tokens['Layout.Gaps.IconText'])},0,0,0")
-    width, height = tokens["Logo.WpfBoxes.SM"]
-    add("sys:Double", "Logo.WpfBoxes.SM.Width", numeric(width))
-    add("sys:Double", "Logo.WpfBoxes.SM.Height", numeric(height))
+    for size in ("SM", "XS"):
+        width, height = tokens[f"Logo.WpfBoxes.{size}"]
+        add("sys:Double", f"Logo.WpfBoxes.{size}.Width", numeric(width))
+        add("sys:Double", f"Logo.WpfBoxes.{size}.Height", numeric(height))
+    add("CornerRadius", "Toast.Radius.CornerRadius", numeric(tokens["Toast.Radius"]))
+    add("sys:Double", "Dialog.OverlayOpacity", numeric(tokens["Dialog.OverlayOpacity"]))
     add("sys:Double", "DataGrid.ActionColumnWidths.One", numeric(tokens["DataGrid.ActionColumnWidths"][0]))
 
     lines.append("</ResourceDictionary>")

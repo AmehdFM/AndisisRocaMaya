@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Clientes · Roca Maya" Width="480" Height="520"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
-        Background="{StaticResource RocaMayaSurfaceBrush}" FontFamily="Segoe UI">
+        Style="{StaticResource ModalWindow}">
     <Window.Resources>
         <Style TargetType="Button" BasedOn="{StaticResource AppButton}" />
         <Style TargetType="ListBoxItem">
@@ -36,20 +36,19 @@
     <Grid x:Name="FormRoot" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
         <Grid.BindingGroup><BindingGroup /></Grid.BindingGroup>
         <Grid.RowDefinitions>
-            <RowDefinition Height="58" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Border Background="{StaticResource RocaMayaBlueSurfaceBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,0,0,1" Padding="16,6">
+        <Border Style="{StaticResource ModalHeader}">
             <DockPanel>
-                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Width="86" Height="36" Stretch="Uniform" Margin="12,0,0,0" AutomationProperties.Name="Consul Farma Roca Maya" />
-                <TextBlock Text="Clientes" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" FontSize="17" FontWeight="SemiBold"
-                       VerticalAlignment="Center" />
+                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource ModalWordmark}" />
+                <TextBlock Text="Clientes" Style="{StaticResource ModalTitle}" />
             </DockPanel>
         </Border>
 
-        <Grid Grid.Row="1" Margin="20,18">
+        <Grid Grid.Row="1" Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
             <Grid x:Name="BrowsePanel">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="38" />
@@ -89,22 +88,22 @@
                            Margin="0,12,0,4" />
                 <TextBox x:Name="IdentificationBox" Text="{Binding EditedCustomer.Identificacion, UpdateSourceTrigger=PropertyChanged}" Height="38" Padding="10,0" VerticalContentAlignment="Center"
                          Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}" />
-                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Foreground="{StaticResource RocaMayaDangerBrush}" Margin="0,10,0,0" />
+                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource InlineErrorStatus}" />
             </StackPanel>
         </Grid>
 
-        <Border Grid.Row="2" Background="{StaticResource RocaMayaBlueSurfaceBrush}" Padding="20,12">
+        <Border Grid.Row="2" Style="{StaticResource ModalFooter}">
             <Grid>
                 <StackPanel x:Name="BrowseActions" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Style="{StaticResource AppButton}" Content="Cancelar" Margin="0,0,8,0" IsCancel="True" Click="Cancel_Click" />
-                    <Button Style="{StaticResource AppButton}" Content="Crear cliente" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" Margin="0,0,8,0" Click="ShowCreate_Click" />
-                    <Button Style="{StaticResource AppPrimaryButton}" Content="Seleccionar" Click="Select_Click" />
+                    <Button Style="{StaticResource ModalSecondaryButton}" Content="Cancelar" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" IsCancel="True" Click="Cancel_Click" />
+                    <Button Style="{StaticResource ModalSecondaryButton}" Content="Crear cliente" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" Click="ShowCreate_Click" />
+                    <Button Style="{StaticResource ModalPrimaryButton}" Content="Seleccionar" Click="Select_Click" />
                 </StackPanel>
                 <StackPanel x:Name="CreateActions" Orientation="Horizontal" HorizontalAlignment="Right"
                             Visibility="Collapsed">
-                    <Button Style="{StaticResource AppButton}" Content="Volver" Margin="0,0,8,0" Click="Back_Click" />
-                    <Button Style="{StaticResource AppButton}" Content="Cancelar" Margin="0,0,8,0" IsCancel="True" Click="Cancel_Click" />
-                    <Button Style="{StaticResource AppPrimaryButton}" Content="Crear y seleccionar" Click="Create_Click" />
+                    <Button Style="{StaticResource ModalSecondaryButton}" Content="Volver" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" Click="Back_Click" />
+                    <Button Style="{StaticResource ModalSecondaryButton}" Content="Cancelar" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" IsCancel="True" Click="Cancel_Click" />
+                    <Button Style="{StaticResource ModalPrimaryButton}" Content="Crear y seleccionar" Click="Create_Click" />
                 </StackPanel>
             </Grid>
         </Border>

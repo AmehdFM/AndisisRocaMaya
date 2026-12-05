@@ -4,7 +4,7 @@
         Title="Registrar abono · Roca Maya"
         Width="370" Height="570" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
-        Background="{StaticResource RocaMayaSurfaceBrush}" FontFamily="Segoe UI">
+        Style="{StaticResource ModalWindow}">
     <Window.Resources>
         <Style TargetType="Button" BasedOn="{StaticResource AppButton}">
             <Setter Property="FontFamily" Value="Segoe UI" />
@@ -13,112 +13,112 @@
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="54" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Border Background="{StaticResource RocaMayaBlueSurfaceBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,0,0,1" Padding="16,6">
+        <Border Style="{StaticResource ModalHeader}">
             <DockPanel>
-                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Width="86" Height="36" Stretch="Uniform" Margin="12,0,0,0" AutomationProperties.Name="Consul Farma Roca Maya" />
-                <TextBlock Text="Registrar abono" FontSize="17" FontWeight="SemiBold"
-                       Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" VerticalAlignment="Center" />
+                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource ModalWordmark}" />
+                <TextBlock Text="Registrar abono" Style="{StaticResource ModalTitle}" />
             </DockPanel>
         </Border>
 
-        <Grid Grid.Row="1" Margin="18,14">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-
-            <Border Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1" Padding="12,8">
-                <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Cliente" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                        <TextBlock x:Name="CustomerNameText" Margin="0,2,0,0" FontSize="13" FontWeight="SemiBold"
-                                   Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                        <TextBlock Text="Saldo pendiente" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                        <TextBlock x:Name="BalanceText" Margin="0,2,0,0" FontSize="14" FontWeight="Bold"
-                                   Foreground="{StaticResource RocaMayaActionBrush}" />
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <Grid Grid.Row="1" Margin="0,9,0,0">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <Grid Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="40" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="Cantidad del abono" Margin="0,0,0,4" FontSize="11" FontWeight="SemiBold"
-                           Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                <Border Grid.Row="1" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}"
-                        BorderThickness="1" Padding="10,0">
+
+                <Border Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1" Padding="12,8">
                     <Grid>
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <TextBlock Text="L" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold"
-                                   Foreground="{StaticResource RocaMayaActionBrush}" />
-                        <TextBox x:Name="AmountBox" Grid.Column="1" IsReadOnly="True" BorderThickness="0"
-                                 Background="Transparent" FontSize="18" FontWeight="SemiBold"
-                                 Foreground="{StaticResource RocaMayaBlackPrimaryBrush}"
-                                 TextAlignment="Right" VerticalContentAlignment="Center" />
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Cliente" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                            <TextBlock x:Name="CustomerNameText" Margin="0,2,0,0" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <TextBlock Text="Saldo pendiente" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                            <TextBlock x:Name="BalanceText" Margin="0,2,0,0" FontSize="14" FontWeight="Bold"
+                                       Foreground="{StaticResource RocaMayaActionBrush}" />
+                        </StackPanel>
                     </Grid>
                 </Border>
-            </Grid>
 
-            <Border Grid.Row="2" Margin="0,9,0,0" Background="{StaticResource RocaMayaBlueSurfaceBrush}"
-                    BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1" Padding="12,7">
-                <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <TextBlock Text="Saldo restante" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                    <TextBlock x:Name="RemainingBalanceText" Grid.Column="1" VerticalAlignment="Center"
-                               FontSize="17" FontWeight="Bold" Foreground="{StaticResource RocaMayaActionBrush}" />
+                <Grid Grid.Row="1" Margin="0,9,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="40" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Cantidad del abono" Margin="0,0,0,4" FontSize="11" FontWeight="SemiBold"
+                               Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                    <Border Grid.Row="1" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}"
+                            BorderThickness="1" Padding="10,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <TextBlock Text="L" VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{StaticResource RocaMayaActionBrush}" />
+                            <TextBox x:Name="AmountBox" Grid.Column="1" IsReadOnly="True" BorderThickness="0"
+                                     Background="Transparent" FontSize="18" FontWeight="SemiBold"
+                                     Foreground="{StaticResource RocaMayaBlackPrimaryBrush}"
+                                     TextAlignment="Right" VerticalContentAlignment="Center" />
+                        </Grid>
+                    </Border>
                 </Grid>
-            </Border>
 
-            <Grid Grid.Row="3" Margin="0,10,0,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
+                <Border Grid.Row="2" Margin="0,9,0,0" Background="{StaticResource RocaMayaBlueSurfaceBrush}"
+                        BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1" Padding="12,7">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Text="Saldo restante" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                        <TextBlock x:Name="RemainingBalanceText" Grid.Column="1" VerticalAlignment="Center"
+                                   FontSize="17" FontWeight="Bold" Foreground="{StaticResource RocaMayaActionBrush}" />
+                    </Grid>
+                </Border>
 
-                <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="0" Grid.Column="0" Tag="7" Content="7" Click="Key_Click" Margin="3" />
-                <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="0" Grid.Column="1" Tag="8" Content="8" Click="Key_Click" Margin="3" />
-                <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="0" Grid.Column="2" Tag="9" Content="9" Click="Key_Click" Margin="3" />
-                <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="0" Grid.Column="3" Tag="⌫" Content="⌫" Click="Key_Click" Margin="3" />
+                <Grid Grid.Row="3" Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
-                <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="1" Grid.Column="0" Tag="4" Content="4" Click="Key_Click" Margin="3" />
-                <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="1" Grid.Column="1" Tag="5" Content="5" Click="Key_Click" Margin="3" />
-                <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="1" Grid.Column="2" Tag="6" Content="6" Click="Key_Click" Margin="3" />
-                <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="1" Grid.Column="3" Tag="C" Content="C" Click="Key_Click" Margin="3" />
+                    <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="0" Grid.Column="0" Tag="7" Content="7" Click="Key_Click" Margin="3" />
+                    <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="0" Grid.Column="1" Tag="8" Content="8" Click="Key_Click" Margin="3" />
+                    <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="0" Grid.Column="2" Tag="9" Content="9" Click="Key_Click" Margin="3" />
+                    <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="0" Grid.Column="3" Tag="⌫" Content="⌫" Click="Key_Click" Margin="3" />
 
-                <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="2" Grid.Column="0" Tag="1" Content="1" Click="Key_Click" Margin="3" />
-                <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="2" Grid.Column="1" Tag="2" Content="2" Click="Key_Click" Margin="3" />
-                <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="2" Grid.Column="2" Tag="3" Content="3" Click="Key_Click" Margin="3" />
-                <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="2" Grid.Column="3" Tag="0" Content="0" Click="Key_Click" Margin="3" />
+                    <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="1" Grid.Column="0" Tag="4" Content="4" Click="Key_Click" Margin="3" />
+                    <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="1" Grid.Column="1" Tag="5" Content="5" Click="Key_Click" Margin="3" />
+                    <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="1" Grid.Column="2" Tag="6" Content="6" Click="Key_Click" Margin="3" />
+                    <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="1" Grid.Column="3" Tag="C" Content="C" Click="Key_Click" Margin="3" />
 
-                <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="3" Grid.Column="0" Tag="." Content="." Click="Key_Click" Margin="3" />
-                <Button Style="{StaticResource AppButton}" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Content="Saldo completo" Click="FullBalance_Click" Margin="3" />
+                    <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="2" Grid.Column="0" Tag="1" Content="1" Click="Key_Click" Margin="3" />
+                    <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="2" Grid.Column="1" Tag="2" Content="2" Click="Key_Click" Margin="3" />
+                    <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="2" Grid.Column="2" Tag="3" Content="3" Click="Key_Click" Margin="3" />
+                    <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="2" Grid.Column="3" Tag="0" Content="0" Click="Key_Click" Margin="3" />
+
+                    <Button MinHeight="0" Style="{StaticResource AppButton}" Grid.Row="3" Grid.Column="0" Tag="." Content="." Click="Key_Click" Margin="3" />
+                    <Button Style="{StaticResource AppButton}" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Content="Saldo completo" Click="FullBalance_Click" Margin="3" />
+                </Grid>
             </Grid>
-        </Grid>
-
-        <Border Grid.Row="2" Background="{StaticResource RocaMayaWhiteBrush}" Padding="18,10">
+        </ScrollViewer>
+        <Border Grid.Row="2" Style="{StaticResource ModalFooter}">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Style="{StaticResource AppButton}" Content="Cancelar" Click="Cancel_Click" Margin="0,0,8,0" />
-                <Button Style="{StaticResource AppPrimaryButton}" x:Name="ConfirmButton" Content="Registrar abono" Click="Confirm_Click"
+                <Button Style="{StaticResource ModalSecondaryButton}" Content="Cancelar" Click="Cancel_Click" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                <Button Style="{StaticResource ModalPrimaryButton}" x:Name="ConfirmButton" Content="Registrar abono" Click="Confirm_Click"
                         IsEnabled="False" />
             </StackPanel>
         </Border>

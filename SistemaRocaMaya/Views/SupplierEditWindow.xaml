@@ -3,43 +3,39 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Proveedor · Roca Maya" Width="420" Height="510"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
-        Background="{StaticResource RocaMayaSurfaceBrush}" FontFamily="Segoe UI">
+        Style="{StaticResource ModalWindow}">
     <Window.Resources>
-        <Style TargetType="TextBox" BasedOn="{StaticResource AppTextBox}">
-            <Setter Property="Height" Value="34" />
-            <Setter Property="Padding" Value="10,0" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Background" Value="{StaticResource RocaMayaWhiteBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource RocaMayaBluePrimaryBrush}" />
-        </Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource ModalField}" />
         <Style TargetType="Button" BasedOn="{StaticResource AppButton}" />
     </Window.Resources>
     <Grid x:Name="FormRoot" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
         <Grid.BindingGroup><BindingGroup /></Grid.BindingGroup>
-        <Grid.RowDefinitions><RowDefinition Height="56" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <Border Background="{StaticResource RocaMayaBlueSurfaceBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,0,0,1" Padding="16,6">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <Border Style="{StaticResource ModalHeader}">
             <DockPanel>
-                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Width="86" Height="36" Stretch="Uniform" Margin="12,0,0,0" AutomationProperties.Name="Consul Farma Roca Maya" />
-                <TextBlock Text="Proveedor" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" VerticalAlignment="Center" />
+                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource ModalWordmark}" />
+                <TextBlock Text="Proveedor" Style="{StaticResource ModalTitle}" />
             </DockPanel>
         </Border>
-        <StackPanel Grid.Row="1" Margin="22,16">
-            <TextBlock Text="Nombre del proveedor" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-            <TextBox Text="{Binding EditedSupplier.Nombre, UpdateSourceTrigger=PropertyChanged}" />
-            <TextBlock Text="Código (opcional al crear)" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-            <TextBox Text="{Binding EditedSupplier.ProveedorCodigo, UpdateSourceTrigger=PropertyChanged}" />
-            <TextBlock Text="RTN" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-            <TextBox Text="{Binding EditedSupplier.RTN, UpdateSourceTrigger=PropertyChanged}" />
-            <TextBlock Text="Teléfono" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-            <TextBox Text="{Binding EditedSupplier.Telefono, UpdateSourceTrigger=PropertyChanged}" />
-            <TextBlock Text="Correo" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-            <TextBox Text="{Binding EditedSupplier.Correo, UpdateSourceTrigger=PropertyChanged}" />
-            <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Foreground="{StaticResource RocaMayaDangerBrush}" Margin="0,8,0,0" />
-        </StackPanel>
-        <Border Grid.Row="2" Background="{StaticResource RocaMayaWhiteBrush}" Padding="20,12">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
+                <TextBlock Text="Nombre del proveedor" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                <TextBox Text="{Binding EditedSupplier.Nombre, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="Código (opcional al crear)" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                <TextBox Text="{Binding EditedSupplier.ProveedorCodigo, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="RTN" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                <TextBox Text="{Binding EditedSupplier.RTN, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="Teléfono" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                <TextBox Text="{Binding EditedSupplier.Telefono, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="Correo" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                <TextBox Text="{Binding EditedSupplier.Correo, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource InlineErrorStatus}" />
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="2" Style="{StaticResource ModalFooter}">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Style="{StaticResource AppButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click" Margin="0,0,8,0" />
-                <Button Style="{StaticResource AppPrimaryButton}" Content="Guardar proveedor" Click="Create_Click" />
+                <Button Style="{StaticResource ModalSecondaryButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                <Button Style="{StaticResource ModalPrimaryButton}" Content="Guardar proveedor" Click="Create_Click" />
             </StackPanel>
         </Border>
     </Grid>

@@ -4,34 +4,36 @@
         xmlns:views="clr-namespace:SistemaRocaMaya.Views"
         Title="Autorización · Roca Maya" Width="380" Height="240"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
-        Background="{StaticResource RocaMayaSurfaceBrush}" FontFamily="Segoe UI">
+        Style="{StaticResource ModalWindow}">
     <Grid x:Name="FormRoot">
-        <Grid.RowDefinitions><RowDefinition Height="52" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <Border Background="{StaticResource RocaMayaBlueSurfaceBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,0,0,1" Padding="16,6">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <Border Style="{StaticResource ModalHeader}">
             <DockPanel>
-                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Width="86" Height="36" Stretch="Uniform" Margin="12,0,0,0" AutomationProperties.Name="Consul Farma Roca Maya" />
-                <TextBlock Text="Autorización de supervisor" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" FontSize="17"
-                       FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource ModalWordmark}" />
+                <TextBlock Text="Autorización de supervisor" Style="{StaticResource ModalTitle}" />
             </DockPanel>
         </Border>
-        <StackPanel Grid.Row="1" Margin="22,15">
-            <TextBlock Text="Código de autorización" Margin="0,12,0,4" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-            <views:FieldFeedback x:Name="CodeFeedback">
-                <Grid>
-                    <PasswordBox x:Name="CodeBox" Height="34" Padding="10,0"
-                                 VerticalContentAlignment="Center" Background="{StaticResource RocaMayaWhiteBrush}"
-                                 BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}" />
-                    <TextBox x:Name="VisibleCodeBox" Visibility="Collapsed" Height="34" Padding="10,0"
-                             AutomationProperties.Name="Código de autorización" AllowDrop="False"
-                             PreviewTextInput="VisibleCodeBox_PreviewTextInput" TextChanged="VisibleCodeBox_TextChanged" />
-                </Grid>
-            </views:FieldFeedback>
-        </StackPanel>
-        <Border Grid.Row="2" Background="{StaticResource RocaMayaWhiteBrush}" Padding="18,10">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
+                <TextBlock Text="Código de autorización" Margin="0,12,0,4" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                <views:FieldFeedback x:Name="CodeFeedback">
+                    <Grid>
+                        <PasswordBox x:Name="CodeBox" MinHeight="{StaticResource RocaMaya.Input.Sizes.MD.MinHeight}" Padding="8,0"
+                                     AutomationProperties.Name="Código de autorización"
+                                     VerticalContentAlignment="Center" Background="{StaticResource RocaMayaWhiteBrush}"
+                                     BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}" />
+                        <TextBox x:Name="VisibleCodeBox" Visibility="Collapsed" Style="{StaticResource ModalField}"
+                                 AutomationProperties.Name="Código de autorización" AllowDrop="False"
+                                 PreviewTextInput="VisibleCodeBox_PreviewTextInput" TextChanged="VisibleCodeBox_TextChanged" />
+                    </Grid>
+                </views:FieldFeedback>
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="2" Style="{StaticResource ModalFooter}">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Style="{StaticResource AppButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click"
-                        Margin="0,0,8,0" />
-                <Button Style="{StaticResource AppPrimaryButton}" Content="Autorizar" IsDefault="True" Click="Authorize_Click" />
+                <Button Style="{StaticResource ModalSecondaryButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click"
+                        Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                <Button Style="{StaticResource ModalPrimaryButton}" Content="Autorizar" IsDefault="True" Click="Authorize_Click" />
             </StackPanel>
         </Border>
     </Grid>

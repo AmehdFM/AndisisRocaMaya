@@ -1,0 +1,102 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="CatalogPresentation.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="ModalWindow" TargetType="Window">
+        <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Surface.Page.Brush}" />
+        <Setter Property="Foreground" Value="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
+        <Setter Property="FontFamily" Value="{StaticResource RocaMaya.Typography.Family}" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="KeyboardNavigation.TabNavigation" Value="Cycle" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Window">
+                    <AdornerDecorator>
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}"
+                                BorderThickness="{StaticResource RocaMaya.Geometry.Border.Standard.Thickness}"
+                                CornerRadius="{StaticResource RocaMaya.Dialog.Radius.CornerRadius}">
+                            <ContentPresenter />
+                        </Border>
+                    </AdornerDecorator>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ModalHeader" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Surface.Secondary.Brush}" />
+        <Setter Property="Padding" Value="{StaticResource RocaMaya.Dialog.Padding.Thickness}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RocaMaya.Dialog.Radius.CornerRadius}" />
+    </Style>
+    <Style x:Key="ModalTitle" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{StaticResource RocaMaya.Color.Text.Heading.Brush}" />
+        <Setter Property="FontSize" Value="{StaticResource RocaMaya.Dialog.TitleFontSize}" />
+        <Setter Property="FontWeight" Value="{StaticResource RocaMaya.Dialog.TitleWeight}" />
+    </Style>
+    <Style x:Key="ModalWordmark" TargetType="Image" BasedOn="{StaticResource CatalogWordmark}">
+        <Setter Property="Width" Value="{StaticResource RocaMaya.Logo.WpfBoxes.XS.Width}" />
+        <Setter Property="Height" Value="{StaticResource RocaMaya.Logo.WpfBoxes.XS.Height}" />
+        <Setter Property="Margin" Value="{StaticResource RocaMaya.Spacing.SM.StartThickness}" />
+    </Style>
+    <Style x:Key="ModalFooter" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Surface.Default.Brush}" />
+        <Setter Property="Padding" Value="{StaticResource RocaMaya.Dialog.Padding.Thickness}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RocaMaya.Dialog.Radius.CornerRadius}" />
+    </Style>
+    <Style x:Key="ModalSecondaryButton" TargetType="Button" BasedOn="{StaticResource CatalogButton}">
+        <Setter Property="MinHeight" Value="{StaticResource RocaMaya.Dialog.ButtonHeight}" />
+    </Style>
+    <Style x:Key="ModalPrimaryButton" TargetType="Button" BasedOn="{StaticResource CatalogPrimaryButton}">
+        <Setter Property="MinHeight" Value="{StaticResource RocaMaya.Dialog.ButtonHeight}" />
+    </Style>
+    <Style x:Key="ModalDangerButton" TargetType="Button" BasedOn="{StaticResource ModalPrimaryButton}">
+        <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Action.Danger.Normal.Brush}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Action.Danger.Hover.Brush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Action.Danger.Pressed.Brush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Action.Disabled.Background.Brush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ModalField" TargetType="TextBox" BasedOn="{StaticResource CatalogSearchBox}">
+        <Setter Property="MinHeight" Value="{StaticResource RocaMaya.Input.Sizes.MD.MinHeight}" />
+        <Setter Property="FontSize" Value="{StaticResource RocaMaya.Input.Sizes.MD.FontSize}" />
+        <Style.Triggers>
+            <Trigger Property="IsReadOnly" Value="True">
+                <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Surface.Secondary.Brush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="InlineErrorStatus" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{StaticResource RocaMaya.Color.Status.Error.Foreground.Brush}" />
+        <Setter Property="FontSize" Value="{StaticResource RocaMaya.Typography.Size.BodySmall}" />
+        <Setter Property="Margin" Value="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
+        <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <SolidColorBrush x:Key="ModalBlockingOverlay" Color="{StaticResource RocaMaya.Color.Brand.BlackPrimary}"
+                     Opacity="{StaticResource RocaMaya.Dialog.OverlayOpacity}" />
+    <Style x:Key="BlockingWarningPanel" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Status.Warning.Soft.Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RocaMaya.Color.Status.Warning.Border.Brush}" />
+        <Setter Property="BorderThickness" Value="{StaticResource RocaMaya.Geometry.Border.Standard.Thickness}" />
+        <Setter Property="CornerRadius" Value="{StaticResource RocaMaya.Geometry.Radius.Card.CornerRadius}" />
+        <Setter Property="Padding" Value="{StaticResource RocaMaya.Dialog.Padding.Thickness}" />
+    </Style>
+</ResourceDictionary>

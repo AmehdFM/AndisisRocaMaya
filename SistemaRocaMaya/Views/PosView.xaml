@@ -20,6 +20,7 @@
                 </Setter>
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsCashOpen}" Value="False">
+                        <Setter Property="IsEnabled" Value="False" />
                         <Setter Property="Effect">
                             <Setter.Value><BlurEffect Radius="8" /></Setter.Value>
                         </Setter>
@@ -211,17 +212,20 @@
         </Border>
         </Grid>
 
-        <Grid Panel.ZIndex="10" Background="{StaticResource RocaMayaOverlayBrush}" >
+        <Grid Panel.ZIndex="10" Background="{StaticResource ModalBlockingOverlay}">
             <Grid.Style><Style TargetType="Grid"><Setter Property="Visibility" Value="Collapsed" />
                 <Style.Triggers><DataTrigger Binding="{Binding IsCashOpen}" Value="False"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
             </Style></Grid.Style>
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="Caja cerrada" Margin="0,0,0,14" HorizontalAlignment="Center"
-                           FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                <Button Style="{StaticResource AppButton}" Content="Abrir caja" Click="ToggleCashSession_Click" Width="230" />
-                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" MaxWidth="440" Margin="0,12,0,0"
-                           Foreground="{StaticResource RocaMayaDangerBrush}" />
-            </StackPanel>
+            <Border Style="{StaticResource BlockingWarningPanel}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="Caja cerrada" HorizontalAlignment="Center"
+                               FontSize="{StaticResource RocaMaya.Typography.Size.H4}" FontWeight="SemiBold"
+                               Foreground="{StaticResource RocaMaya.Color.Status.Warning.Foreground.Brush}" />
+                    <Button Style="{StaticResource ModalPrimaryButton}" Content="Abrir caja" Click="ToggleCashSession_Click"
+                            Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource InlineErrorStatus}" MaxWidth="440" />
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

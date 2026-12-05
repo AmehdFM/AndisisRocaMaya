@@ -25,10 +25,17 @@ public partial class CustomersView : UserControl
         DataContextChanged += CatalogDataContextChanged;
     }
 
+    private static readonly DependencyPropertyKey ShowInlineStatusPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(ShowInlineStatus), typeof(bool), typeof(CustomersView), new PropertyMetadata(true));
+
+    public static readonly DependencyProperty ShowInlineStatusProperty = ShowInlineStatusPropertyKey.DependencyProperty;
+
     public CatalogPager Pager { get; } = new();
+    public bool ShowInlineStatus => (bool)GetValue(ShowInlineStatusProperty);
 
     private void CatalogDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
+        ResetStatusPresentation();
         if (e.OldValue is CustomersViewModel previous)
             PropertyChangedEventManager.RemoveHandler(previous, OnBusyChanged, nameof(previous.IsBusy));
 
@@ -45,7 +52,10 @@ public partial class CustomersView : UserControl
 
     private void OnBusyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (sender is CustomersViewModel { IsBusy: false } viewModel)
+        if (sender is not CustomersViewModel viewModel) return;
+        if (viewModel.IsBusy)
+            ResetStatusPresentation();
+        else
             ShowCustomers(viewModel);
     }
 
@@ -65,7 +75,7 @@ public partial class CustomersView : UserControl
     {
         if (DataContext is not CustomersViewModel { IsManager: true, IsBusy: false } viewModel) return;
         viewModel.New();
-        new CustomerEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog();
+        ShowEditor(viewModel, readOnly: false);
     }
 
     private void ViewCustomer_Click(object sender, RoutedEventArgs e)
@@ -89,6 +99,21 @@ public partial class CustomersView : UserControl
     {
         if (DataContext is not CustomersViewModel { IsBusy: false } viewModel) return;
         viewModel.Edit(customer);
-        new CustomerEditWindow(viewModel, !viewModel.IsManager) { Owner = Window.GetWindow(this) }.ShowDialog();
+        ShowEditor(viewModel, readOnly: !viewModel.IsManager);
+    }
+
+    private void ShowEditor(CustomersViewModel viewModel, bool readOnly)
+    {
+        var editor = new CustomerEditWindow(viewModel, readOnly) { Owner = Window.GetWindow(this) };
+        if (editor.ShowDialog() != true || string.IsNullOrWhiteSpace(viewModel.StatusMessage)) return;
+
+        SetValue(ShowInlineStatusPropertyKey, false);
+        CustomerSavedToast.Show(viewModel.StatusMessage);
+    }
+
+    private void ResetStatusPresentation()
+    {
+        CustomerSavedToast.Dismiss();
+        SetValue(ShowInlineStatusPropertyKey, true);
     }
 }

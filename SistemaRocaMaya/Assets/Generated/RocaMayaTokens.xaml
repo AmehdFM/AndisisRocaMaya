@@ -368,6 +368,7 @@
     <FontWeight x:Key="RocaMaya.DataGrid.StatusLabel.Weight">Medium</FontWeight>
     <sys:Double x:Key="RocaMaya.Dialog.ButtonHeight">32</sys:Double>
     <sys:Double x:Key="RocaMaya.Dialog.Padding">8</sys:Double>
+    <Thickness x:Key="RocaMaya.Dialog.Padding.Thickness">8</Thickness>
     <sys:Double x:Key="RocaMaya.Dialog.Radius">8</sys:Double>
     <CornerRadius x:Key="RocaMaya.Dialog.Radius.CornerRadius">8</CornerRadius>
     <sys:Double x:Key="RocaMaya.Dialog.TitleFontSize">16</sys:Double>
@@ -502,6 +503,7 @@
     <sys:Double x:Key="RocaMaya.Toast.MinHeight">56</sys:Double>
     <sys:Double x:Key="RocaMaya.Toast.MinWidth">280</sys:Double>
     <sys:Double x:Key="RocaMaya.Toast.Padding">8</sys:Double>
+    <Thickness x:Key="RocaMaya.Toast.Padding.Thickness">8</Thickness>
     <sys:Double x:Key="RocaMaya.Toast.PreferredMaxWidth">360</sys:Double>
     <sys:Double x:Key="RocaMaya.Toast.Radius">6</sys:Double>
     <FontFamily x:Key="RocaMaya.Typography.Family">Segoe UI</FontFamily>
@@ -527,7 +529,9 @@
     <Thickness x:Key="RocaMaya.Input.Sizes.SM.Padding">8,0</Thickness>
     <Thickness x:Key="RocaMaya.DataGrid.Density.Compact.Padding">8,4</Thickness>
     <Thickness x:Key="RocaMaya.Geometry.Border.Selection.StartThickness">3,0,0,0</Thickness>
+    <Thickness x:Key="RocaMaya.Geometry.Border.Semantic.StartThickness">4,0,0,0</Thickness>
     <Thickness x:Key="RocaMaya.Spacing.XS.EndThickness">0,0,4,0</Thickness>
+    <Thickness x:Key="RocaMaya.Spacing.XS.TopThickness">0,4,0,0</Thickness>
     <Thickness x:Key="RocaMaya.Spacing.SM.StartThickness">8,0,0,0</Thickness>
     <Thickness x:Key="RocaMaya.Spacing.SM.TopThickness">0,8,0,0</Thickness>
     <Thickness x:Key="RocaMaya.Spacing.SM.EndThickness">0,0,8,0</Thickness>
@@ -537,5 +541,9 @@
     <Thickness x:Key="RocaMaya.Layout.Gaps.IconText.StartThickness">8,0,0,0</Thickness>
     <sys:Double x:Key="RocaMaya.Logo.WpfBoxes.SM.Width">96</sys:Double>
     <sys:Double x:Key="RocaMaya.Logo.WpfBoxes.SM.Height">40</sys:Double>
+    <sys:Double x:Key="RocaMaya.Logo.WpfBoxes.XS.Width">72</sys:Double>
+    <sys:Double x:Key="RocaMaya.Logo.WpfBoxes.XS.Height">30</sys:Double>
+    <CornerRadius x:Key="RocaMaya.Toast.Radius.CornerRadius">6</CornerRadius>
+    <sys:Double x:Key="RocaMaya.Dialog.OverlayOpacity">0.3</sys:Double>
     <sys:Double x:Key="RocaMaya.DataGrid.ActionColumnWidths.One">40</sys:Double>
 </ResourceDictionary>
