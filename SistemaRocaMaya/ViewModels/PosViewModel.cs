@@ -126,13 +126,7 @@ public partial class PosViewModel : ViewModelBase
     partial void OnSearchTextChanged(string value) => FilteredProducts.Refresh();
 
     /* Filtra los productos cargados sin consultar la base en cada pulsación. */
-    private bool MatchesSearch(object item)
-    {
-        var product = (Producto)item;
-        var text = SearchText.Trim();
-        return text.Length == 0 || product.Nombre?.Contains(text, StringComparison.OrdinalIgnoreCase) == true
-            || product.ProductoCodigo?.Contains(text, StringComparison.OrdinalIgnoreCase) == true;
-    }
+    private bool MatchesSearch(object item) => ProductoService.CoincideConBusqueda((Producto)item, SearchText.Trim());
 
     /* Agrega producto al detalle pendiente. */
     [RelayCommand]

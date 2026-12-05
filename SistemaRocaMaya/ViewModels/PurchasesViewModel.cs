@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SistemaRocaMaya.Models;
+using SistemaRocaMaya.Services;
 using SistemaRocaMaya.Services.Interfaces;
 using SistemaRocaMaya.Services.Reports;
 using SistemaRocaMaya.Services.Resultados;
@@ -205,8 +206,7 @@ public partial class PurchasesViewModel : ViewModelBase
         var unitCost = UnitCost;
         var matches = _catalog.Where(product =>
             (ShowAllProducts || supplierId.HasValue && product.ProveedorID == supplierId) &&
-            ((product.Nombre ?? "").Contains(_appliedProductSearch, StringComparison.OrdinalIgnoreCase) ||
-             (product.ProductoCodigo ?? "").Contains(_appliedProductSearch, StringComparison.OrdinalIgnoreCase))).ToArray();
+            ProductoService.CoincideConBusqueda(product, _appliedProductSearch)).ToArray();
         ReplaceItems(Products, matches);
         SelectedProduct = matches.FirstOrDefault(product => product.ProductoID == productId);
         if (SelectedProduct is not null) UnitCost = unitCost;

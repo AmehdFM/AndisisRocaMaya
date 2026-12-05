@@ -54,7 +54,7 @@
                                           HeadersVisibility="Column" AutomationProperties.Name="Productos para comprar">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="Producto" Binding="{Binding Nombre}" Width="*" ElementStyle="{StaticResource ModuleCellText}" />
-                                        <DataGridTextColumn Header="Código" Binding="{Binding ProductoCodigo}" Width="*" ElementStyle="{StaticResource ModuleCellText}" />
+                                        <DataGridTextColumn Header="Código" Binding="{Binding ProductoID}" Width="*" ElementStyle="{StaticResource ModuleCellText}" />
                                         <DataGridTextColumn Header="Existencia" Binding="{Binding Cantidad}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" />
                                         <DataGridTextColumn Header="Costo actual" Binding="{Binding Costo, StringFormat='L {0:N2}'}" Width="Auto"
                                                             ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
@@ -64,7 +64,7 @@
                             <Border Style="{StaticResource ModuleRecordCard}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
                                 <StackPanel>
                                     <TextBlock Text="{Binding SelectedProduct.Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding SelectedProduct.ProductoCodigo}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding SelectedProduct.ProductoID}" TextWrapping="Wrap" />
                                     <TextBlock Text="{Binding SelectedProduct.Cantidad, StringFormat='Existencia · {0}'}" />
                                     <TextBlock Text="Cantidad" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
                                     <TextBox x:Name="QuantityInput" Style="{StaticResource ModalField}" AutomationProperties.Name="Cantidad"

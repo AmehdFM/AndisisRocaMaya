@@ -14,7 +14,7 @@
                         <StackPanel>
                             <TextBlock Text="{Binding SelectedProduct.Nombre, TargetNullValue='Selecciona un producto'}"
                                        FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
-                            <TextBlock Text="{Binding SelectedProduct.ProductoCodigo, StringFormat='ID: {0}'}" Margin="0,4,0,0" FontSize="10" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
+                            <TextBlock Text="{Binding SelectedProduct.ProductoID, StringFormat='ID: {0}'}" Margin="0,4,0,0" FontSize="10" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
                             <Button Content="Editar" Style="{StaticResource CatalogButton}" Click="EditProduct_Click" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" Margin="0,0,0,6" />
@@ -125,7 +125,7 @@
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding Nombre}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
-                                                    <TextBlock Text="{Binding ProductoCodigo, StringFormat='ID: {0}'}" Margin="0,3,0,0" FontSize="10" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
+                                                    <TextBlock Text="{Binding ProductoID, StringFormat='ID: {0}'}" Margin="0,3,0,0" FontSize="10" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Cantidad}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource RocaMaya.Color.Text.Heading.Brush}" HorizontalAlignment="Right" />
@@ -171,7 +171,7 @@
                                                 AutomationProperties.Name="{Binding Nombre, StringFormat='Editar producto {0}'}" />
                                         <StackPanel>
                                             <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding ProductoCodigo}" />
+                                            <TextBlock Text="{Binding ProductoID}" />
                                             <TextBlock Text="{Binding Cantidad, StringFormat='Existencia · {0}'}" />
                                         </StackPanel>
                                     </DockPanel>

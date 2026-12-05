@@ -133,7 +133,6 @@ public partial class InventoryViewModel : ViewModelBase
         EditedProduct = new Producto
         {
             ProductoID = product.ProductoID,
-            ProductoCodigo = product.ProductoCodigo,
             Nombre = product.Nombre,
             PrecioVenta = product.PrecioVenta,
             ProveedorID = product.ProveedorID
@@ -209,7 +208,7 @@ public partial class InventoryViewModel : ViewModelBase
 
     private async Task<ReportSnapshot<FilaKardex>> QueryKardexAsync(Producto product, DateOnly from, DateOnly to)
     {
-        var criteria = $"{product.ProductoCodigo} · {product.Nombre} · {from:dd/MM/yyyy} – {to:dd/MM/yyyy}";
+        var criteria = $"{product.ProductoID} · {product.Nombre} · {from:dd/MM/yyyy} – {to:dd/MM/yyyy}";
         var rows = await _reporteService.ObtenerKardexAsync(product.ProductoID, from, to);
         return new(criteria, rows.ToArray());
     }

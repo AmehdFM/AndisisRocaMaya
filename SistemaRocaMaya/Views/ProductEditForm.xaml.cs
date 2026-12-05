@@ -24,7 +24,7 @@ public partial class ProductEditForm : UserControl
         SupplierPicker.SelectedValue = viewModel.EditedProduct.ProveedorID ?? 0;
         CostInput.Clear();
         PriceInput.Clear();
-        NameFeedback.ErrorMessage = CodeFeedback.ErrorMessage = CostFeedback.ErrorMessage = PriceFeedback.ErrorMessage = null;
+        NameFeedback.ErrorMessage = CostFeedback.ErrorMessage = PriceFeedback.ErrorMessage = null;
         var isNew = viewModel.EditedProduct.ProductoID == 0;
         FormTitle.Text = isNew ? "Crear producto" : "Editar producto";
         CodeFields.Visibility = isNew ? Visibility.Collapsed : Visibility.Visible;
@@ -46,7 +46,6 @@ public partial class ProductEditForm : UserControl
         if (DataContext is not InventoryViewModel { IsBusy: false } viewModel ||
             Validation.GetHasError(EditPriceInput) || !FormRoot.BindingGroup.CommitEdit()) return;
         NameFeedback.ErrorMessage = null;
-        CodeFeedback.ErrorMessage = null;
         CostFeedback.ErrorMessage = null;
         PriceFeedback.ErrorMessage = null;
 
@@ -56,7 +55,6 @@ public partial class ProductEditForm : UserControl
             var feedback = error.Field switch
             {
                 nameof(Producto.Nombre) => NameFeedback,
-                nameof(Producto.ProductoCodigo) => CodeFeedback,
                 nameof(Producto.Costo) => CostFeedback,
                 _ => PriceFeedback
             };
