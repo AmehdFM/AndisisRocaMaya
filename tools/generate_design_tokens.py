@@ -205,12 +205,31 @@ def render_xaml(tokens):
         elif type(value) in (int, Decimal):
             if path.endswith("Weight") and not path.startswith("Report."):
                 add("FontWeight", path, WEIGHTS[value])
-            elif number_unit(path) == "dip":
+            elif number_unit(path) == "dip" or path == "Icon.ViewBox":
                 add("sys:Double", path, numeric(value))
                 if path.startswith("Geometry.Radius.") or path in {"Button.Radius", "Input.Radius", "Dialog.Radius"}:
                     add("CornerRadius", f"{path}.CornerRadius", numeric(value))
                 if path.startswith("Geometry.Border.") or path in {"Layout.PageMargin", "Layout.ContainerPadding", "Button.Border"}:
                     add("Thickness", f"{path}.Thickness", numeric(value))
+
+    for path in ("Button.Sizes.MD", "Input.Sizes.SM", "DataGrid.Density.Compact"):
+        horizontal = numeric(tokens[f"{path}.PaddingHorizontal"])
+        vertical = numeric(tokens.get(f"{path}.PaddingVertical", 0))
+        add("Thickness", f"{path}.Padding", f"{horizontal},{vertical}")
+    directional_thicknesses = {
+        "Geometry.Border.Selection": ("Start",),
+        "Spacing.XS": ("End",),
+        "Spacing.SM": ("Start", "Top", "End", "Bottom"),
+    }
+    sides = ("Start", "Top", "End", "Bottom")
+    for path, directions in directional_thicknesses.items():
+        for direction in directions:
+            thickness = ",".join(numeric(tokens[path]) if side == direction else "0" for side in sides)
+            add("Thickness", f"{path}.{direction}Thickness", thickness)
+    width, height = tokens["Logo.WpfBoxes.SM"]
+    add("sys:Double", "Logo.WpfBoxes.SM.Width", numeric(width))
+    add("sys:Double", "Logo.WpfBoxes.SM.Height", numeric(height))
+    add("sys:Double", "DataGrid.ActionColumnWidths.One", numeric(tokens["DataGrid.ActionColumnWidths"][0]))
 
     lines.append("</ResourceDictionary>")
     return "\n".join(lines) + "\n"

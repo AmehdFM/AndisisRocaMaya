@@ -407,6 +407,7 @@
     <sys:Double x:Key="RocaMaya.Icon.Size.XL">32</sys:Double>
     <sys:Double x:Key="RocaMaya.Icon.Size.XS">12</sys:Double>
     <sys:Double x:Key="RocaMaya.Icon.StrokeReference">1.75</sys:Double>
+    <sys:Double x:Key="RocaMaya.Icon.ViewBox">24</sys:Double>
     <sys:Double x:Key="RocaMaya.Input.MultilineMinHeight">64</sys:Double>
     <sys:Double x:Key="RocaMaya.Input.Radius">4</sys:Double>
     <CornerRadius x:Key="RocaMaya.Input.Radius.CornerRadius">4</CornerRadius>
@@ -522,4 +523,16 @@
     <sys:Double x:Key="RocaMaya.Typography.Size.H3">16</sys:Double>
     <sys:Double x:Key="RocaMaya.Typography.Size.H4">14</sys:Double>
     <sys:Double x:Key="RocaMaya.Typography.Size.Micro">10</sys:Double>
+    <Thickness x:Key="RocaMaya.Button.Sizes.MD.Padding">8,0</Thickness>
+    <Thickness x:Key="RocaMaya.Input.Sizes.SM.Padding">8,0</Thickness>
+    <Thickness x:Key="RocaMaya.DataGrid.Density.Compact.Padding">8,4</Thickness>
+    <Thickness x:Key="RocaMaya.Geometry.Border.Selection.StartThickness">3,0,0,0</Thickness>
+    <Thickness x:Key="RocaMaya.Spacing.XS.EndThickness">0,0,4,0</Thickness>
+    <Thickness x:Key="RocaMaya.Spacing.SM.StartThickness">8,0,0,0</Thickness>
+    <Thickness x:Key="RocaMaya.Spacing.SM.TopThickness">0,8,0,0</Thickness>
+    <Thickness x:Key="RocaMaya.Spacing.SM.EndThickness">0,0,8,0</Thickness>
+    <Thickness x:Key="RocaMaya.Spacing.SM.BottomThickness">0,0,0,8</Thickness>
+    <sys:Double x:Key="RocaMaya.Logo.WpfBoxes.SM.Width">96</sys:Double>
+    <sys:Double x:Key="RocaMaya.Logo.WpfBoxes.SM.Height">40</sys:Double>
+    <sys:Double x:Key="RocaMaya.DataGrid.ActionColumnWidths.One">40</sys:Double>
 </ResourceDictionary>
