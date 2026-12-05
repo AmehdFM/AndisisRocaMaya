@@ -111,7 +111,9 @@ Los nueve códigos de asientos automáticos permanecen sin cambios: 1101, 1102, 
 
 Las migraciones se aplican antes de la transacción de datos iniciales. Si falla la carga de datos, un reintento reconoce la estructura ya creada y vuelve a intentar la carga. No se utiliza EnsureCreated, EnsureDeleted ni borrado de datos.
 
-La base se ubica en %LOCALAPPDATA%\\RocaMaya\\RocaMaya.db, por usuario de Windows. No depende del directorio de trabajo. La factory de herramientas también prepara el directorio para permitir database update antes de abrir la aplicación.
+La base se ubica en `database/RocaMaya.db`, en la raíz del repositorio. La aplicación y las herramientas de EF buscan la solución desde la ubicación del ensamblado, por lo que no dependen del directorio de trabajo. Fuera del repositorio, utilizan la carpeta `database` junto a la aplicación. La factory de herramientas también prepara el directorio para permitir `database update` antes de abrir la aplicación.
+
+El archivo `RocaMaya.db` se puede incluir en Git para compartir los datos de prueba. Los archivos temporales de SQLite (`-wal`, `-shm` y `-journal`) están excluidos. Antes de hacer commit de la base, cierra la aplicación para que SQLite termine de guardar los cambios en el archivo principal. Cada clon trabaja con su propia copia; los cambios de datos se comparten mediante commits y no se sincronizan automáticamente.
 
 ## Cómo cambiar el esquema después
 
