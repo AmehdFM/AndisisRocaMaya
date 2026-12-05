@@ -252,31 +252,37 @@
                 </Grid>
             </TabItem>
             <TabItem Header="Antigüedad de saldos" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,8,10,0">
-                        <WrapPanel Margin="0,0,0,12">
+                <Grid Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <WrapPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
+                        <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Saldos al" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <DatePicker SelectedDate="{Binding AgingAsOfDate}" Width="130"/>
-                            <TextBox Style="{StaticResource CatalogSearchBox}" Text="{Binding AgingSearchText, UpdateSourceTrigger=PropertyChanged}" Width="220" Margin="12,0" ToolTip="Buscar por cliente"/>
-                            <Button Style="{StaticResource ModuleFilterButton}" Content="Actualizar" Command="{Binding LoadAgingCommand}" Margin="0,0,8,0"/>
-                            <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportAgingReportCommand}" Margin="0,0,8,0"/>
-                            <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintAgingReportCommand}"/>
-                        </WrapPanel>
-                        <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding AgingCustomers}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="CLIENTE" Binding="{Binding ClienteNombre}" Width="*" MinWidth="95"/>
-                                <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="VENCIMIENTO" Binding="{Binding FechaVencimiento, StringFormat={}{0:dd/MM/yyyy}, TargetNullValue='Sin vencimiento'}" Width="*" MinWidth="95"/>
-                                <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="DÍAS MORA" Binding="{Binding DiasMora}" Width="*" MinWidth="95"/>
-                                <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="SALDO" Binding="{Binding Saldo, StringFormat='L {0:N2}'}" Width="Auto"/>
-                                <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="VIGENTE" Binding="{Binding Vigente, StringFormat='L {0:N2}'}" Width="Auto"/>
-                                <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="1–30 DÍAS" Binding="{Binding Mora1A30, StringFormat='L {0:N2}'}" Width="Auto"/>
-                                <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="31–60 DÍAS" Binding="{Binding Mora31A60, StringFormat='L {0:N2}'}" Width="Auto"/>
-                                <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="61–90 DÍAS" Binding="{Binding Mora61A90, StringFormat='L {0:N2}'}" Width="Auto"/>
-                                <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="MÁS DE 90" Binding="{Binding MoraMayor90, StringFormat='L {0:N2}'}" Width="Auto"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </StackPanel>
-                </ScrollViewer>
+                            <DatePicker AutomationProperties.Name="Saldos al" SelectedDate="{Binding AgingAsOfDate}" Width="130"/>
+                        </StackPanel>
+                        <TextBox AutomationProperties.Name="Buscar por cliente" Style="{StaticResource CatalogSearchBox}" Text="{Binding AgingSearchText, UpdateSourceTrigger=PropertyChanged}" Width="220" Margin="12,0" ToolTip="Buscar por cliente"/>
+                        <Button Style="{StaticResource ModuleFilterButton}" Content="Actualizar" Command="{Binding LoadAgingCommand}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportAgingReportCommand}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintAgingReportCommand}"/>
+                    </WrapPanel>
+                    <DataGrid Grid.Row="1" Style="{StaticResource ModuleDataGrid}"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              AutomationProperties.Name="Antigüedad de saldos por cliente" ItemsSource="{Binding AgingCustomers}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="CLIENTE" Binding="{Binding ClienteNombre}" Width="*" MinWidth="95"/>
+                            <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="VENCIMIENTO" Binding="{Binding FechaVencimiento, StringFormat={}{0:dd/MM/yyyy}, TargetNullValue='Sin vencimiento'}" Width="*" MinWidth="95"/>
+                            <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="DÍAS MORA" Binding="{Binding DiasMora}" Width="*" MinWidth="95"/>
+                            <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="SALDO" Binding="{Binding Saldo, StringFormat='L {0:N2}'}" Width="Auto"/>
+                            <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="VIGENTE" Binding="{Binding Vigente, StringFormat='L {0:N2}'}" Width="Auto"/>
+                            <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="1–30 DÍAS" Binding="{Binding Mora1A30, StringFormat='L {0:N2}'}" Width="Auto"/>
+                            <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="31–60 DÍAS" Binding="{Binding Mora31A60, StringFormat='L {0:N2}'}" Width="Auto"/>
+                            <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="61–90 DÍAS" Binding="{Binding Mora61A90, StringFormat='L {0:N2}'}" Width="Auto"/>
+                            <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="MÁS DE 90" Binding="{Binding MoraMayor90, StringFormat='L {0:N2}'}" Width="Auto"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
             </TabItem>
         </TabControl>
         <TextBlock Grid.Row="2" Text="{Binding StatusMessage}" TextWrapping="Wrap" Style="{StaticResource ReportMetadataText}" Margin="0,8,0,0"/>

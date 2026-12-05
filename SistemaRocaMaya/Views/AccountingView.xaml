@@ -21,15 +21,15 @@
         <WrapPanel Grid.Row="1" Margin="0,8,0,12">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="Desde" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <DatePicker SelectedDate="{Binding StartDate}" Width="130" Margin="0,0,12,0"/>
+                <DatePicker AutomationProperties.Name="Desde" SelectedDate="{Binding StartDate}" Width="130" Margin="0,0,12,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="Hasta" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <DatePicker SelectedDate="{Binding EndDate}" Width="130" Margin="0,0,12,0"/>
+                <DatePicker AutomationProperties.Name="Hasta" SelectedDate="{Binding EndDate}" Width="130" Margin="0,0,12,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Estado de situación financiera'}">
                 <TextBlock Text="Fecha de corte" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <DatePicker SelectedDate="{Binding CutoffDate}" Width="130" Margin="0,0,12,0"/>
+                <DatePicker AutomationProperties.Name="Fecha de corte" SelectedDate="{Binding CutoffDate}" Width="130" Margin="0,0,12,0"/>
             </StackPanel>
             <Button Style="{StaticResource ModuleFilterButton}" Content="Actualizar" Command="{Binding RefreshCommand}" Margin="0,0,8,0"/>
             <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportCommand}" Margin="0,0,8,0"/>
@@ -111,7 +111,7 @@
                     <ColumnDefinition Width="240"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <ListBox ItemsSource="{Binding LedgerAccounts}" SelectedItem="{Binding SelectedAccount}" Margin="0,0,12,0" HorizontalContentAlignment="Stretch">
+                <ListBox AutomationProperties.Name="Cuenta contable" ItemsSource="{Binding LedgerAccounts}" SelectedItem="{Binding SelectedAccount}" Margin="0,0,12,0" HorizontalContentAlignment="Stretch">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Margin="6">

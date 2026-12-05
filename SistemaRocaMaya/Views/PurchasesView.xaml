@@ -53,7 +53,7 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Margin="0,0,10,0">
                                     <TextBlock Text="Fecha de compra" FontSize="10" FontWeight="SemiBold" Margin="0,0,0,3" />
-                                    <DatePicker SelectedDate="{Binding PurchaseDate}" />
+                                    <DatePicker AutomationProperties.Name="Fecha de compra" SelectedDate="{Binding PurchaseDate}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Tipo de pago" FontSize="10" FontWeight="SemiBold" Margin="0,0,0,3" />
@@ -202,14 +202,18 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <WrapPanel Margin="0,0,0,8">
-                        <TextBlock Text="Desde" Margin="0,0,7,0" VerticalAlignment="Center" />
-                        <DatePicker SelectedDate="{Binding ReportStartDate}" Width="125" />
-                        <TextBlock Text="Hasta" Margin="12,0,7,0" VerticalAlignment="Center" />
-                        <DatePicker SelectedDate="{Binding ReportEndDate}" Width="125" />
-                        <ComboBox ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedReportSupplier}"
+                        <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                            <TextBlock Text="Desde" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" VerticalAlignment="Center" />
+                            <DatePicker AutomationProperties.Name="Desde" SelectedDate="{Binding ReportStartDate}" Width="125" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                            <TextBlock Text="Hasta" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" VerticalAlignment="Center" />
+                            <DatePicker AutomationProperties.Name="Hasta" SelectedDate="{Binding ReportEndDate}" Width="125" />
+                        </StackPanel>
+                        <ComboBox AutomationProperties.Name="Proveedor del reporte" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedReportSupplier}"
                                   DisplayMemberPath="Nombre" Width="170" Height="32" Margin="12,0,8,0"
                                   VerticalContentAlignment="Center" ToolTip="Seleccionar proveedor" />
-                        <TextBox Style="{StaticResource CatalogSearchBox}" Text="{Binding ReportProductSearchText, UpdateSourceTrigger=PropertyChanged}" Width="150"
+                        <TextBox AutomationProperties.Name="Buscar producto en el historial" Style="{StaticResource CatalogSearchBox}" Text="{Binding ReportProductSearchText, UpdateSourceTrigger=PropertyChanged}" Width="150"
                                  Margin="0,0,8,0" VerticalContentAlignment="Center" ToolTip="Buscar por nombre de producto" />
                         <Button Content="Consultar" Command="{Binding LoadReportCommand}" Style="{StaticResource ModuleFilterPrimaryButton}" Margin="0,0,8,0" />
                         <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportPurchaseReportCommand}" Margin="0,0,8,0" />

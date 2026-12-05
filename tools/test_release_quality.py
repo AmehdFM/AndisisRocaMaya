@@ -1,0 +1,80 @@
+import hashlib
+import unittest
+from xml.etree import ElementTree as Xml
+
+from generate_design_tokens import ROOT, SOURCE, read_tokens
+
+ASSETS = ROOT / "SistemaRocaMaya/Assets"
+WPF = "{http://schemas.microsoft.com/winfx/2006/xaml/presentation}"
+
+
+def relative_luminance(color):
+    def linear(offset):
+        value = int(color[offset:offset + 2], 16) / 255
+        return value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+
+    return sum(linear(offset) * weight for offset, weight in ((1, 0.2126), (3, 0.7152), (5, 0.0722)))
+
+
+class ReleaseQualityTests(unittest.TestCase):
+    def test_brand_assets_match_approved_origins(self):
+        branding = SOURCE.parent / "Branding"
+        self.assertEqual((ASSETS / "ConsulfarmaRocaMaya_Icon.ico").read_bytes(),
+                         (branding / "ConsulfarmaRocaMaya_Icon.ico").read_bytes())
+
+        original = Xml.parse(branding / "ReportWordmark.svg").getroot()
+        current = Xml.parse(ASSETS / "ReportWordmark.svg").getroot()
+        self.assertEqual(current.get("viewBox"), original.get("viewBox"))
+        self.assertEqual([node.get("d") for node in current], [node.get("d") for node in original])
+
+        # Geometrías WPF de la línea base aprobada, independientemente del tema aplicado.
+        logo = Xml.parse(ASSETS / "RocaMayaLogo.xaml")
+        wordmark = Xml.parse(ASSETS / "ReportPresentation.xaml")
+        logo_geometry = [node.text.strip() for node in logo.iter(WPF + "Geometry")]
+        wordmark_geometry = [node.get("Geometry") for node in wordmark.iter(WPF + "GeometryDrawing")]
+        self.assertEqual(hashlib.sha256("\n".join(logo_geometry).encode()).hexdigest(),
+                         "81d1c1696c72b1f5bf439bef67305fbef79b3c6b822ac954539e0754195d17c1")
+        self.assertEqual(hashlib.sha256("\n".join(wordmark_geometry).encode()).hexdigest(),
+                         "1149b66efc2acf1d4cd9066d55ba7c3b7515480f1289a60a691ccc520546d8ce")
+
+    def test_contrast_of_document_and_interface_pairs(self):
+        tokens = read_tokens(SOURCE)
+        text_pairs = [
+            ("Color.Text.Primary", "Color.Surface.Page"),
+            ("Color.Text.Placeholder", "Color.Surface.Default"),
+            ("Color.Text.Inverse", "Color.Brand.Navigation"),
+            ("Color.Brand.Primary", "Color.Action.Primary.Pressed"),
+            ("Report.HeaderForeground", "Report.HeaderBackground"),
+            ("Report.Table.HeaderForeground", "Report.Table.HeaderBackground"),
+        ] + [(f"Color.Status.{status}.Foreground", f"Color.Status.{status}.Soft")
+             for status in ("Success", "Error", "Warning", "Info", "Neutral")]
+        non_text_pairs = [
+            ("Color.Border.Control", "Color.Surface.Default"),
+            ("Color.Border.Focus", "Color.Surface.Default"),
+            ("Color.Selection.Indicator", "Color.Selection.Background"),
+            ("Color.Brand.Bright", "Color.Action.Primary.Hover"),
+        ]
+        for pairs, threshold in ((text_pairs, "NormalTextContrast"),
+                                 (non_text_pairs, "EssentialNonTextContrast")):
+            for foreground, background in pairs:
+                with self.subTest(foreground=foreground, background=background):
+                    light, dark = sorted((relative_luminance(tokens[foreground]),
+                                          relative_luminance(tokens[background])), reverse=True)
+                    self.assertGreaterEqual((light + 0.05) / (dark + 0.05), float(tokens[f"Quality.{threshold}"]))
+
+    def test_aging_filters_stay_outside_the_table_scroll_region(self):
+        view = Xml.parse(ROOT / "SistemaRocaMaya/Views/CreditsView.xaml").getroot()
+        parents = {child: parent for parent in view.iter() for child in parent}
+        table = next(node for node in view.iter(WPF + "DataGrid")
+                     if node.get("ItemsSource") == "{Binding AgingCustomers}")
+        section = parents[table]
+        self.assertEqual(section.tag, WPF + "Grid")
+        self.assertEqual(table.get("Grid.Row"), "1")
+        filters = next(section.iter(WPF + "WrapPanel"))
+        self.assertCountEqual(
+            [node.get("Command") for node in filters.iter(WPF + "Button")],
+            ["{Binding LoadAgingCommand}", "{Binding ExportAgingReportCommand}", "{Binding PrintAgingReportCommand}"],
+        )
+        while section in parents:
+            self.assertNotEqual(section.tag, WPF + "ScrollViewer")
+            section = parents[section]

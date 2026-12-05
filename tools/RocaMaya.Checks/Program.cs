@@ -1,0 +1,89 @@
+using System.Buffers.Binary;
+using System.Diagnostics;
+using System.Globalization;
+using QuestPDF.Fluent;
+using QuestPDF.Infrastructure;
+using SistemaRocaMaya.Services.Reports;
+using SistemaRocaMaya.Views;
+
+CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-HN");
+CheckCatalog();
+CheckReports();
+
+static void CheckCatalog()
+{
+    var pager = new CatalogPager();
+    Require(pager.PageSize == 50, "La página inicial contiene hasta 50 registros.");
+    Require(pager.PageSizes.SequenceEqual([25, 50, 100, 250]), "Tamaños aprobados.");
+    var elapsed = Stopwatch.StartNew();
+    foreach (var count in new[] { 0, 1, 25, 26, 50, 51, 100, 101, 249, 250, 251, 1000 })
+    {
+        var source = Enumerable.Range(0, count).ToArray();
+        foreach (var size in pager.PageSizes)
+        {
+            pager.PageSize = size;
+            pager.SetItems(source, "Sin registros.");
+            Require(!pager.Previous.CanExecute(null) && !pager.First.CanExecute(null), "Inicio del catálogo.");
+            Require(pager.EmptyMessage == (count == 0 ? "Sin registros." : ""), "Estado vacío.");
+            var seen = new List<int>();
+            while (true)
+            {
+                Require(pager.Items.Length <= size, "Límite de una página.");
+                seen.AddRange(pager.Items.Cast<int>());
+                if (!pager.Next.CanExecute(null)) break;
+                pager.Next.Execute(null);
+            }
+
+            Require(seen.SequenceEqual(source), $"Orden y cobertura de {count} registros en páginas de {size}.");
+            Require(!pager.Last.CanExecute(null), "Fin del catálogo.");
+            if (count > size)
+            {
+                pager.Previous.Execute(null);
+                Require(pager.Next.CanExecute(null), "Página anterior.");
+                pager.First.Execute(null);
+                pager.Last.Execute(null);
+                Require(pager.Items.Cast<int>().Last() == count - 1, "Acceso a la última página.");
+            }
+        }
+    }
+    pager.SetItems(new[] { 42 }, "");
+    Require(pager.Items.Cast<int>().SequenceEqual([42]), "Una consulta nueva vuelve a la primera página.");
+    Console.WriteLine($"Catálogo: 48 casos correctos ({elapsed.Elapsed.TotalMilliseconds:F0} ms en total).");
+}
+
+static void CheckReports()
+{
+    var issuer = new ReportIssuer("Empresa sintética", "08011999000000", "Dirección de prueba", "2200-1234", "Emisor de prueba");
+    ReportColumn[] columns = [new("Factura"), new("Descripción", 3), new("Importe", Numeric: true)];
+    var rows = Enumerable.Range(1, 180)
+        .Select(index => new ReportRow([$"RM{index:D4}", $"Descripción de prueba {index} con texto largo y caracteres áéíóú.",
+            index % 2 == 0 ? "L 12,345,678,901.25" : "L -1,250.00"]))
+        .Append(new ReportRow(["", "Total general", "L 12,345,678,901.25"], IsTotal: true)).ToArray();
+    var document = new TableReportDocument(issuer, "Libro diario", "Desde 01/12/2026 hasta 05/12/2026",
+        columns, rows, landscape: true, notes: ["Importe acumulado: L 12,345,678,901.25"]);
+    Require(document.FileName.StartsWith("RocaMaya_Libro_diario_", StringComparison.Ordinal), "Nombre sugerido.");
+    var sw = Stopwatch.StartNew();
+    Require(PdfExportService.Generate(document).AsSpan().StartsWith("%PDF-"u8), "PDF institucional.");
+    Require(PdfExportService.Generate(document, economy: true).AsSpan().StartsWith("%PDF-"u8), "PDF económico.");
+    var settings = new ImageGenerationSettings { RasterDpi = 72 };
+    var standard = document.GenerateImages(settings).ToArray();
+    var economy = document.InEconomyMode().GenerateImages(settings).ToArray();
+    Require(standard.Length >= 3 && standard.Length == economy.Length, "Misma paginación en ambos modos.");
+    Require(standard.All(image => SizeOfPng(image) == (792, 612)), "Carta horizontal.");
+    Require(economy.All(image => SizeOfPng(image) == (792, 612)), "Carta horizontal en escala de grises.");
+
+    var chart = new ReportChart("Evolución", ["Cero", "Déficit", "Saldo"],
+        [new("Importe", [0, -1250, 1000])]);
+    var empty = new TableReportDocument(issuer, "Consulta vacía", "Corte: 05/12/2026", columns, [], chart: chart);
+    var portrait = empty.GenerateImages(settings).Single();
+    Require(SizeOfPng(portrait) == (612, 792), "Carta vertical con tabla vacía y gráfico.");
+    Console.WriteLine($"Documentos: PDF generado, {standard.Length} páginas en ambos modos y Carta vertical ({sw.Elapsed.TotalMilliseconds:F0} ms).");
+}
+
+static (int Width, int Height) SizeOfPng(byte[] image) =>
+    (BinaryPrimitives.ReadInt32BigEndian(image.AsSpan(16)), BinaryPrimitives.ReadInt32BigEndian(image.AsSpan(20)));
+
+static void Require(bool passed, string message)
+{
+    if (!passed) throw new InvalidOperationException(message);
+}

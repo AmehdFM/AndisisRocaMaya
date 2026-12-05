@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AppDirectory>../../SistemaRocaMaya</AppDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+    <Compile Include="$(AppDirectory)/Assets/Generated/RocaMayaTokens.g.cs" />
+    <Compile Include="$(AppDirectory)/Views/CatalogPager.cs" />
+    <Compile Include="$(AppDirectory)/Services/Reports/ReportAppearance.cs" />
+    <Compile Include="$(AppDirectory)/Services/Reports/ReportChart.cs" />
+    <Compile Include="$(AppDirectory)/Services/Reports/ReportDocument.cs" />
+    <Compile Include="$(AppDirectory)/Services/Reports/TableReportDocument.cs" />
+    <Compile Include="$(AppDirectory)/Services/Reports/PdfExportService.cs" />
+    <EmbeddedResource Include="$(AppDirectory)/Assets/ReportWordmark.svg"
+                      LogicalName="SistemaRocaMaya.Assets.ReportWordmark.svg" />
+  </ItemGroup>
+</Project>

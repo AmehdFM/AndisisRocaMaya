@@ -84,6 +84,7 @@
         <Setter Property="CellStyle" Value="{StaticResource ModuleGridCell}" />
         <Setter Property="RowStyle" Value="{StaticResource CatalogRow}" />
         <Setter Property="EnableRowVirtualization" Value="True" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
         <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
     </Style>
     <Style x:Key="ModuleCellText" TargetType="TextBlock" BasedOn="{StaticResource CatalogCellText}">

@@ -16,7 +16,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="0.9*" /><ColumnDefinition Width="1.2*" /></Grid.ColumnDefinitions>
                 <Grid Grid.Column="0" Margin="0,0,12,0">
                     <Grid.RowDefinitions><RowDefinition Height="38" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                    <TextBox Style="{StaticResource CatalogSearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                    <TextBox AutomationProperties.Name="Buscar proveedor por nombre, teléfono o correo" Style="{StaticResource CatalogSearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              VerticalContentAlignment="Center"
                              ToolTip="Buscar proveedor por nombre, teléfono o correo (Enter)">
                         <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SearchCommand}" /></TextBox.InputBindings>
@@ -58,8 +58,8 @@
                     <TextBlock Grid.Row="1" Text="Historial de compras" Margin="0,16,0,8" FontSize="14"
                                FontWeight="SemiBold" Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
                     <WrapPanel Grid.Row="2" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
-                        <DatePicker SelectedDate="{Binding StartDate}" Width="125" ToolTip="Desde" />
-                        <DatePicker SelectedDate="{Binding EndDate}" Width="125" Margin="6,0" ToolTip="Hasta" />
+                        <DatePicker AutomationProperties.Name="Desde" SelectedDate="{Binding StartDate}" Width="125" ToolTip="Desde" />
+                        <DatePicker AutomationProperties.Name="Hasta" SelectedDate="{Binding EndDate}" Width="125" Margin="6,0" ToolTip="Hasta" />
                         <Button Style="{StaticResource ModuleFilterButton}" Content="Consultar" Command="{Binding LoadPurchasesCommand}" />
                     </WrapPanel>
                     <DataGrid Grid.Row="3" Style="{StaticResource ModuleDataGrid}"

@@ -29,7 +29,7 @@
                     </Grid.Style>
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                     <Grid>
-                        <TextBox Style="{StaticResource CatalogSearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox AutomationProperties.Name="Buscar producto por nombre o código" Style="{StaticResource CatalogSearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                  VerticalContentAlignment="Center"
                                  ToolTip="Buscar por nombre o código (Enter)">
                             <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SearchCommand}" /></TextBox.InputBindings>
@@ -95,8 +95,8 @@
                         </Grid>
                     </Border>
                     <WrapPanel Grid.Row="1" Margin="0,10,0,0" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}">
-                        <DatePicker SelectedDate="{Binding StartDate}" Width="125" ToolTip="Desde" />
-                        <DatePicker SelectedDate="{Binding EndDate}" Width="125" Margin="6,0" ToolTip="Hasta" />
+                        <DatePicker AutomationProperties.Name="Desde" SelectedDate="{Binding StartDate}" Width="125" ToolTip="Desde" />
+                        <DatePicker AutomationProperties.Name="Hasta" SelectedDate="{Binding EndDate}" Width="125" Margin="6,0" ToolTip="Hasta" />
                         <Button Style="{StaticResource ModuleFilterButton}" Content="Consultar" Command="{Binding LoadHistoryCommand}" />
                         <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportKardexCommand}" Margin="6,0" />
                         <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintKardexCommand}" />

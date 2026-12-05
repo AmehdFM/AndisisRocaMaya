@@ -37,7 +37,7 @@
             <WrapPanel Grid.Row="1" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                 <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                     <TextBlock Text="Mes" VerticalAlignment="Center" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
-                    <ComboBox x:Name="MonthSelector" ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth, Mode=TwoWay}"
+                    <ComboBox AutomationProperties.Name="Mes de la sesión de caja" x:Name="MonthSelector" ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth, Mode=TwoWay}"
                               ItemStringFormat="{}{0:MMMM yyyy}" Width="200" Margin="8,0,0,0" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" IsEnabled="{Binding HasSelectedSession}">
