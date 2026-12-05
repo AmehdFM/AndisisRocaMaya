@@ -115,6 +115,21 @@ a { color: #16577a; }
 </div>
 <p><a href="../SistemaRocaMaya/Views/CustomerEditWindow.xaml">Formulario</a> · <a href="../SistemaRocaMaya/Services/ClienteService.cs">Validación al guardar</a></p>
 </section>
+<section id="empleado-inventario-credito">
+<h2>Empleado · Inventario y Crédito</h2>
+<p>El menú de Empleado incluye Caja, Crédito e Inventario. La sección independiente de Clientes sigue disponible para Gerencia.</p>
+<div class="table">
+<table>
+<thead><tr><th scope="col">Pantalla</th><th scope="col">Campos y acciones</th><th scope="col">Validación y resultados</th></tr></thead>
+<tbody>
+<tr><td>Inventario</td><td>Cuadro de búsqueda «Ingrese nombre o código» y lista con nombre, ID del producto y unidades en existencia.</td><td>Enter aplica la búsqueda. El panel de detalle y las acciones de Kardex quedan en Gerencia.</td></tr>
+<tr><td>Crédito · Clientes y movimientos</td><td>A la izquierda, búsqueda, Nombre e Identidad. A la derecha, Hora, Productos, Total a pagar y Cobrar.</td><td>La lista incluye clientes con ventas a crédito registradas desde la apertura del turno actual. Sin turno abierto, no se listan ventas. Con saldo cero, el botón Cobrar se deshabilita.</td></tr>
+<tr><td>Cobrar</td><td>Modal de abono para la venta elegida. Solicita código de autorización según la configuración.</td><td>El abono debe ser positivo y no superar el saldo. Se valida que la venta sea del turno actual, se actualiza el crédito y se registran el ingreso de caja y el asiento contable.</td></tr>
+</tbody>
+</table>
+</div>
+<p><a href="../SistemaRocaMaya/Views/InventoryView.xaml">Inventario</a> · <a href="../SistemaRocaMaya/Views/CreditsView.xaml">Crédito</a> · <a href="../SistemaRocaMaya/Services/CreditoService.cs">Consulta y cobro</a></p>
+</section>
 </main>
 </body>
 </html>

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using SistemaRocaMaya.ViewModels;
+using SistemaRocaMaya.Services.Resultados;
 
 namespace SistemaRocaMaya.Views;
 
@@ -47,8 +48,13 @@ public partial class CreditsView : UserControl
     /* Solicita autorización y registra abono. */
     private async void RecordPayment_Click(object sender, RoutedEventArgs e)
     {
-        if (DataContext is not CreditsViewModel { IsBusy: false, SelectedCustomer: { } customer, SelectedCredit: { } credit } viewModel)
+        if (DataContext is not CreditsViewModel { IsBusy: false, SelectedCustomer: { } customer } viewModel)
             return;
+
+        var credit = sender is Button { DataContext: VentaCreditoSesion sale }
+            ? sale.Credito : viewModel.SelectedCredit;
+        if (credit is null || credit.ClienteID != customer.ClienteID) return;
+        viewModel.SelectedCredit = credit;
 
         var dialog = new CreditPaymentWindow(customer.Nombre ?? "", (credit.SaldoCapital ?? 0m) + (credit.SaldoInteres ?? 0m))
         {

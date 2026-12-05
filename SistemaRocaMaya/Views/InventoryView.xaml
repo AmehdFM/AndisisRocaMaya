@@ -3,10 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              FontFamily="Segoe UI">
     <DockPanel>
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}" MinHeight="22" Margin="14,6" TextWrapping="Wrap" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+        <TextBlock DockPanel.Dock="Bottom" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" Text="{Binding StatusMessage}" MinHeight="22" Margin="14,6" TextWrapping="Wrap" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
         <Grid IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}" Background="{StaticResource RocaMayaSurfaceBrush}" Margin="{StaticResource AppPageMargin}">
             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-            <Border Style="{StaticResource ReportHeadingSurface}">
+            <Border Style="{StaticResource ReportHeadingSurface}" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}">
                 <DockPanel>
                     <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource ReportWordmarkImage}" Margin="12,0,0,0" />
                     <Button Style="{StaticResource AppPrimaryButton}" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Crear producto" Click="CreateProduct_Click" />
@@ -15,13 +15,43 @@
             </Border>
             <Grid Grid.Row="1" Margin="0,0,0,0">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="0.9*" /><ColumnDefinition Width="1.2*" /></Grid.ColumnDefinitions>
-                <Grid Grid.Column="0" Margin="0,0,12,0">
+                <Grid Grid.Column="0">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Margin" Value="0,0,12,0"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsManager}" Value="False">
+                                    <Setter Property="Grid.ColumnSpan" Value="2"/>
+                                    <Setter Property="Margin" Value="0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
                     <Grid.RowDefinitions><RowDefinition Height="38" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Height="34" Padding="10,0"
-                             VerticalContentAlignment="Center" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}"
-                             ToolTip="Buscar por nombre o código (Enter)">
-                        <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SearchCommand}" /></TextBox.InputBindings>
-                    </TextBox>
+                    <Grid>
+                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Height="34" Padding="10,0"
+                                 VerticalContentAlignment="Center" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}"
+                                 ToolTip="Buscar por nombre o código (Enter)">
+                            <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SearchCommand}" /></TextBox.InputBindings>
+                        </TextBox>
+                        <TextBlock Text="Ingrese nombre o código" IsHitTestVisible="False" Margin="10,0" VerticalAlignment="Center"
+                                   Foreground="{StaticResource RocaMayaTextSecondaryBrush}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsManager}" Value="False"/>
+                                                <Condition Binding="{Binding SearchText}" Value=""/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
                     <Border Grid.Row="1" Margin="0,10,0,0" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="0,1,0,0">
                     <ListBox ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}" SelectionChanged="Product_SelectionChanged" Background="{StaticResource RocaMayaWhiteBrush}" BorderThickness="0">
                         <ListBox.ItemContainerStyle>
@@ -56,7 +86,7 @@
                         </ListBox>
                     </Border>
                 </Grid>
-                <Grid Grid.Column="1">
+                <Grid Grid.Column="1" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}">
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="36" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                     <Border Background="{StaticResource RocaMayaBlueSurfaceBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}"
                             BorderThickness="0,0,0,1" Padding="16,10">

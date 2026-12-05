@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SistemaRocaMaya.Data;
 using SistemaRocaMaya.Models;
+using SistemaRocaMaya.Services.Resultados;
 using SistemaRocaMaya.Services.Interfaces;
 
 namespace SistemaRocaMaya.Services;
@@ -49,6 +50,38 @@ public class CreditoService : ICreditoService
     public async Task<IReadOnlyList<Credito>> ObtenerPendientesAsync() =>
         await _context.Credito.AsNoTracking().Where(c => c.SaldoCapital > 0 || c.SaldoInteres > 0)
             .OrderBy(c => c.FechaVencimiento).ToListAsync();
+
+    public async Task<IReadOnlyList<VentaCreditoSesion>> ObtenerVentasSesionActualAsync()
+    {
+        if (await ObtenerAperturaActualAsync() is not DateTime apertura) return [];
+        var ahora = DateTime.Now;
+        var ventas = await (from credito in _context.Credito.AsNoTracking()
+                            join factura in _context.FacturaVenta.AsNoTracking()
+                                on credito.FacturaVentaID equals (int?)factura.FacturaVentaID
+                            where factura.TipoPago == TipoPago.Credito && factura.Fecha >= apertura && factura.Fecha <= ahora
+                            orderby factura.Fecha, factura.FacturaVentaID
+                            select new { Credito = credito, Fecha = factura.Fecha!.Value, factura.FacturaVentaID }).ToListAsync();
+        var ids = ventas.Select(venta => (int?)venta.FacturaVentaID).ToArray();
+        if (ids.Length == 0) return [];
+
+        var detalles = await (from linea in _context.FacturaVentaDetalle.AsNoTracking()
+                              join producto in _context.Producto.AsNoTracking()
+                                  on linea.ProductoID equals (int?)producto.ProductoID
+                              where ids.Contains(linea.FacturaVentaID)
+                              orderby linea.FacturaVentaDetalleID
+                              select new { linea.FacturaVentaID, linea.ProductoID, producto.Nombre, linea.Cantidad }).ToListAsync();
+        var productos = detalles.ToLookup(linea => linea.FacturaVentaID);
+        return ventas.Select(venta => new VentaCreditoSesion(venta.Credito, venta.Fecha,
+            string.Join(", ", productos[venta.FacturaVentaID].GroupBy(linea => new { linea.ProductoID, linea.Nombre })
+                .Select(grupo => $"{grupo.Key.Nombre} × {grupo.Sum(linea => linea.Cantidad ?? 0)}")))).ToArray();
+    }
+
+    private async Task<DateTime?> ObtenerAperturaActualAsync()
+    {
+        var sesion = await _cajaService.ObtenerSesionAbiertaAsync();
+        return sesion?.Fecha is DateOnly fecha && sesion.HoraApertura is TimeOnly hora
+            ? fecha.ToDateTime(hora) : null;
+    }
 
     /* Lista abonos cronológicos del crédito. */
     public async Task<IReadOnlyList<AbonoCredito>> ObtenerAbonosAsync(int creditoId) =>
@@ -101,13 +134,22 @@ public class CreditoService : ICreditoService
         });
 
     /* Aplica abono priorizando intereses pendientes. */
-    public Task<AbonoCredito> RegistrarAbonoAsync(int creditoId, decimal monto, bool requiereCajaAbierta = true) =>
+    public Task<AbonoCredito> RegistrarAbonoAsync(int creditoId, decimal monto, bool requiereCajaAbierta = true, bool soloSesionActual = false) =>
         OperacionDatos.EjecutarAsync(_context, async () =>
         {
             if (monto <= 0 || decimal.Round(monto, 2) != monto)
                 throw new ArgumentException("El abono debe ser positivo y tener hasta dos decimales.");
             var credito = await _context.Credito.FindAsync(creditoId)
                 ?? throw new InvalidOperationException("Crédito no encontrado.");
+            if (soloSesionActual)
+            {
+                var apertura = await ObtenerAperturaActualAsync();
+                var fechaVenta = await _context.FacturaVenta.AsNoTracking()
+                    .Where(factura => factura.FacturaVentaID == credito.FacturaVentaID && factura.TipoPago == TipoPago.Credito)
+                    .Select(factura => factura.Fecha).SingleOrDefaultAsync();
+                if (apertura is null || fechaVenta is null || fechaVenta < apertura || fechaVenta > DateTime.Now)
+                    throw new InvalidOperationException("Solo puedes cobrar ventas a crédito de la sesión de caja actual.");
+            }
             if (credito.FechaInicio is null
                 || credito.SaldoCapital is null or < 0 || credito.SaldoInteres is null or < 0)
                 throw new InvalidOperationException("El crédito no tiene fechas y saldos válidos.");

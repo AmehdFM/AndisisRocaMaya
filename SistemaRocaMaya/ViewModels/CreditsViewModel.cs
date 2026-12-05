@@ -84,6 +84,8 @@ public partial class CreditsViewModel : ViewModelBase
     [ObservableProperty]
     private DateTime _agingAsOfDate = DateTime.Today;
 
+    public ObservableCollection<VentaCreditoSesion> CustomerSessionSales { get; } = [];
+
     public ObservableCollection<Cliente> CustomersWithCredit { get; } = [];
     public ObservableCollection<Credito> CustomerCredits { get; } = [];
     public ObservableCollection<AbonoCredito> SelectedCreditPayments { get; } = [];
@@ -113,6 +115,7 @@ public partial class CreditsViewModel : ViewModelBase
     partial void OnSelectedCustomerChanged(Cliente? value)
     {
         CustomerCredits.Clear();
+        CustomerSessionSales.Clear();
         SelectedCustomerBalance = 0m;
         SelectedCredit = null;
     }
@@ -153,10 +156,10 @@ public partial class CreditsViewModel : ViewModelBase
                 && !await Authentication.ValidarCodigoAutorizacionAsync(code))
                 throw new InvalidOperationException("El abono requiere autorización de gerencia.");
         }
-        await _creditoService.RegistrarAbonoAsync(credit.CreditoID, PaymentAmount, requiereCajaAbierta: !IsManager);
+        await _creditoService.RegistrarAbonoAsync(credit.CreditoID, PaymentAmount, requiereCajaAbierta: !IsManager, soloSesionActual: !IsManager);
         PaymentAmount = 0m;
         await RefreshCreditsAsync(credit.ClienteID!.Value);
-        if (SelectedCustomer?.ClienteID == credit.ClienteID)
+        if (IsManager && SelectedCustomer?.ClienteID == credit.ClienteID)
         {
             SelectedCredit = CustomerCredits.Single(item => item.CreditoID == credit.CreditoID);
             await RefreshPaymentsAsync(credit.CreditoID);
@@ -185,6 +188,19 @@ public partial class CreditsViewModel : ViewModelBase
         var configuration = await _configuracionService.ObtenerAsync();
         CanReceivePaymentWithoutAuthorization = IsManager
             || Authentication.EsModoEmpleado && configuration?.PermitirEmpleadoCobrarCredito == true;
+        if (!IsManager)
+        {
+            var sessionSales = await _creditoService.ObtenerVentasSesionActualAsync();
+            var ids = sessionSales.Select(sale => sale.Credito.ClienteID).ToHashSet();
+            var search = SearchText.Trim();
+            var sessionCustomers = await _clienteService.ObtenerTodosAsync();
+            ReplaceItems(CustomersWithCredit, sessionCustomers.Where(customer => ids.Contains(customer.ClienteID)
+                && ((customer.Nombre ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
+                    || (customer.Identificacion ?? "").Contains(search, StringComparison.OrdinalIgnoreCase))));
+            SelectedCustomer = null;
+            return;
+        }
+
         var customers = await _clienteService.BuscarAsync(SearchText);
         var credits = await _creditoService.ObtenerPendientesAsync();
         var customerIds = credits.Select(credit => credit.ClienteID).ToHashSet();
@@ -195,6 +211,14 @@ public partial class CreditsViewModel : ViewModelBase
     /* Actualiza créditos y saldo seleccionado. */
     private async Task RefreshCreditsAsync(int customerId)
     {
+        if (!IsManager)
+        {
+            var sessionSales = await _creditoService.ObtenerVentasSesionActualAsync();
+            if (SelectedCustomer?.ClienteID == customerId)
+                ReplaceItems(CustomerSessionSales, sessionSales.Where(sale => sale.Credito.ClienteID == customerId));
+            return;
+        }
+
         var credits = await _creditoService.ObtenerPorClienteAsync(customerId);
         var balance = await _creditoService.ObtenerSaldoClienteAsync(customerId);
         if (SelectedCustomer?.ClienteID != customerId) return;

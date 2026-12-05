@@ -1,4 +1,5 @@
 using SistemaRocaMaya.Models;
+using SistemaRocaMaya.Services.Resultados;
 
 namespace SistemaRocaMaya.Services.Interfaces;
 
@@ -24,6 +25,7 @@ public interface ICreditoService
     Task<IReadOnlyList<Credito>> ObtenerPorClienteAsync(int clienteId);
     /* Lista créditos con saldos pendientes. */
     Task<IReadOnlyList<Credito>> ObtenerPendientesAsync();
+    Task<IReadOnlyList<VentaCreditoSesion>> ObtenerVentasSesionActualAsync();
     /* Lista abonos cronológicos del crédito. */
     Task<IReadOnlyList<AbonoCredito>> ObtenerAbonosAsync(int creditoId);
     /* Suma capital e intereses pendientes. */
@@ -31,7 +33,7 @@ public interface ICreditoService
     /* Crea crédito asociado a venta. */
     Task<Credito> CrearAsync(Credito credito);
     /* Aplica abono priorizando intereses pendientes. */
-    Task<AbonoCredito> RegistrarAbonoAsync(int creditoId, decimal monto, bool requiereCajaAbierta = true);
+    Task<AbonoCredito> RegistrarAbonoAsync(int creditoId, decimal monto, bool requiereCajaAbierta = true, bool soloSesionActual = false);
     /* Actualiza estados crediticios según vencimiento. */
     Task ActualizarEstadosAsync(DateOnly fechaCorte);
 }

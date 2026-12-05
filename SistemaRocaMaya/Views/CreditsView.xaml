@@ -31,6 +31,7 @@
         <TabControl x:Name="CreditTabs" Grid.Row="1" Background="Transparent" BorderThickness="0" Padding="0">
             <TabItem Header="Clientes y movimientos">
                 <Grid Margin="0,8,0,0">
+                    <Grid Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}">
                     <Grid x:Name="CustomerListPanel">
                         <Grid.Style>
                             <Style TargetType="Grid">
@@ -195,6 +196,65 @@
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Grid>
+                    </Grid>
+                    </Grid>
+                    <Grid>
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsManager}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="3*"/>
+                        </Grid.ColumnDefinitions>
+                        <DockPanel Margin="0,0,12,0">
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Buscar por nombre o identidad" ToolTip="Buscar por nombre o identidad">
+                                    <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SearchCommand}"/></TextBox.InputBindings>
+                                </TextBox>
+                                <Button Grid.Column="1" Content="Buscar" Command="{Binding SearchCommand}" Margin="8,0,0,0"/>
+                            </Grid>
+                            <DataGrid ItemsSource="{Binding CustomersWithCredit}" SelectedItem="{Binding SelectedCustomer}"
+                                      SelectionChanged="Customer_SelectionChanged" AutoGenerateColumns="False" IsReadOnly="True"
+                                      CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="*"/>
+                                    <DataGridTextColumn Header="Identidad" Binding="{Binding Identificacion, TargetNullValue=—}" Width="125"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                        <DockPanel Grid.Column="1">
+                            <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            <DataGrid ItemsSource="{Binding CustomerSessionSales}" AutoGenerateColumns="False" IsReadOnly="True"
+                                      CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Hora" Binding="{Binding Fecha, StringFormat=HH:mm}" Width="65"/>
+                                    <DataGridTextColumn Header="Productos" Binding="{Binding Productos}" Width="*">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Total a pagar" Binding="{Binding TotalPendiente, StringFormat='L {0:N2}'}"
+                                                        Width="105" ElementStyle="{StaticResource NumericCellTextStyle}"
+                                                        HeaderStyle="{StaticResource AppRightTableHeader}"/>
+                                    <DataGridTemplateColumn Header="Cobro" Width="85">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="Cobrar" Style="{StaticResource AppPrimaryButton}"
+                                                        IsEnabled="{Binding PuedeCobrar}" Click="RecordPayment_Click"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
                     </Grid>
                 </Grid>
             </TabItem>

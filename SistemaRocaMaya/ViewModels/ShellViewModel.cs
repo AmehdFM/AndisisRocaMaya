@@ -102,7 +102,7 @@ public partial class ShellViewModel : ViewModelBase
         var sections = IsManager
             ? new[] { "Ventas", "Clientes", "Crédito", "Inventario", "Compras", "Proveedores" }
                 .Concat(AccountingViewModel.Sections).Append("Kardex PEPS").Append("Configuración")
-            : new[] { "Caja", "Clientes", "Crédito", "Inventario" };
+            : new[] { "Caja", "Crédito", "Inventario" };
         ReplaceItems(Sections, sections);
         await ActivateSectionAsync(IsManager ? "Ventas" : "Caja");
     });
