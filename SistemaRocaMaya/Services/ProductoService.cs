@@ -67,7 +67,7 @@ public class ProductoService : IProductoService
                 throw new ProductFieldException(nameof(Producto.ProductoCodigo), "Este código ya existe");
 
             if (string.IsNullOrWhiteSpace(costoTexto))
-                throw new ProductFieldException(nameof(Producto.Costo), "Ingrese costo de ventas");
+                throw new ProductFieldException(nameof(Producto.Costo), "Ingrese costo de compra");
             if (!TryParseAmount(costoTexto, out var costo))
                 throw new ProductFieldException(nameof(Producto.Costo), "ingresar costo valido ejm. 30.00");
 
@@ -87,11 +87,16 @@ public class ProductoService : IProductoService
             return producto;
         });
 
-    private static bool TryParseAmount(string text, out decimal amount)
+    internal static bool TryParseAmount(string text, out decimal amount)
     {
         amount = 0m;
-        return Regex.IsMatch(text, @"^[0-9]+\.[0-9]{2}\z") &&
-            decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out amount);
+        text = text.Trim();
+        if (!Regex.IsMatch(text, @"^[0-9]+(?:\.[0-9]+)?\z") ||
+            !decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out amount))
+            return false;
+
+        amount = decimal.Round(amount, 2, MidpointRounding.AwayFromZero);
+        return true;
     }
 
     /* Actualiza datos registrados de productos. */

@@ -1,6 +1,10 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using SistemaRocaMaya.Models;
+using SistemaRocaMaya.Services;
 using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
@@ -26,11 +30,17 @@ public partial class ProductEditWindow : Window
         _viewModel = viewModel;
         DataContext = viewModel;
         var isNew = viewModel.EditedProduct.ProductoID == 0;
-        ProductCodeInput.IsReadOnly = isNew;
-        if (isNew) ProductCodeInput.Text = "Se asigna al guardar";
+        CodeFields.Visibility = isNew ? Visibility.Collapsed : Visibility.Visible;
         CostFields.Visibility = isNew ? Visibility.Visible : Visibility.Collapsed;
         PriceFeedback.Visibility = CostFields.Visibility;
         EditPriceInput.Visibility = isNew ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /* Presenta los importes válidos con dos decimales al salir del campo. */
+    private void Amount_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (sender is TextBox input && ProductoService.TryParseAmount(input.Text, out var amount))
+            input.Text = amount.ToString("F2", CultureInfo.InvariantCulture);
     }
 
     /* Valida formulario y guarda cambios. */
