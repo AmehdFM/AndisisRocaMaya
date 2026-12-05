@@ -18,6 +18,25 @@ def relative_luminance(color):
 
 
 class ReleaseQualityTests(unittest.TestCase):
+    def test_accounting_keeps_report_filters_actions_and_tables(self):
+        view = Xml.parse(VIEWS / "AccountingView.xaml").getroot()
+        self.assertCountEqual([node.get("SelectedDate") for node in view.iter(WPF + "DatePicker")],
+                              ["{Binding StartDate}", "{Binding EndDate}", "{Binding CutoffDate}"])
+        self.assertCountEqual([node.get("Command") for node in view.iter(WPF + "Button") if node.get("Command")],
+                              ["{Binding RefreshCommand}", "{Binding ExportCommand}", "{Binding PrintCommand}"])
+        accounts = next(node for node in view.iter(WPF + "ListBox") if node.get("ItemsSource") == "{Binding LedgerAccounts}")
+        self.assertEqual(accounts.get("SelectedItem"), "{Binding SelectedAccount}")
+        expected_columns = {
+            "{Binding JournalEntries}": ["FECHA", "ASIENTO", "DESCRIPCIÓN", "CÓDIGO", "CUENTA", "DEBE", "HABER"],
+            "{Binding LedgerEntries}": ["FECHA", "ASIENTO", "DESCRIPCIÓN", "DEBE", "HABER", "SALDO"],
+            "{Binding IncomeStatement.Cuentas}": ["GRUPO", "CÓDIGO", "CUENTA", "DEBE", "HABER", "SALDO"],
+            "{Binding FinancialPositionAccounts}": ["GRUPO", "CÓDIGO", "CUENTA", "DEBE", "HABER", "SALDO"],
+        }
+        self.assertEqual({
+            table.get("ItemsSource"): [column.get("Header") for column in table.iter(WPF + "DataGridTextColumn")]
+            for table in view.iter(WPF + "DataGrid")
+        }, expected_columns)
+
     def test_product_kardex_keeps_date_filters_and_report_actions(self):
         view = Xml.parse(VIEWS / "InventoryView.xaml")
         tab = next(node for node in view.iter(WPF + "TabItem") if node.get("Header") == "Kardex PEPS")

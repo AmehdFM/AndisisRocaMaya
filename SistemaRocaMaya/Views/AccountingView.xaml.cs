@@ -38,7 +38,7 @@ public partial class AccountingView : UserControl
     {
         var plot = control.Plot;
         plot.Clear();
-        foreach (var panel in plot.Axes.GetPanels().OfType<ScottPlot.Panels.LegendPanel>())
+        foreach (var panel in plot.Axes.GetPanels().OfType<ScottPlot.Panels.LegendPanel>().ToArray())
             plot.Axes.Remove(panel);
         if (control.DataContext is not AccountingIndicatorViewModel indicator)
         {
