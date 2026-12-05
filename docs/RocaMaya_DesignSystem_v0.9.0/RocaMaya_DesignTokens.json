@@ -1,0 +1,986 @@
+{
+  "$meta": {
+    "Name": "Roca Maya Design System",
+    "Version": "0.9.0",
+    "Status": "approved-design-not-implemented",
+    "Date": "2026-12-05",
+    "Units": "DIP for WPF; mm/pt explicit for reports; ms for motion; hex #RRGGBB; opacity 0–1",
+    "AliasSyntax": "object {ref: dotted.path} resolved from this document; not JSON Schema $ref",
+    "SourceRevision": "f258cfc797f1a700b6c787b0e32918b12fd29c57"
+  },
+  "Color": {
+    "Brand": {
+      "Primary": "#58B8E8",
+      "Bright": "#68C8E8",
+      "Secondary": "#3888C0",
+      "Navigation": "#193A52",
+      "InstitutionalNavy": "#1E3A5F",
+      "BlackPrimary": "#080818",
+      "BlackPure": "#080808",
+      "Cream": "#EFE5D0"
+    },
+    "Surface": {
+      "Page": "#F4F7FA",
+      "Default": "#FFFFFF",
+      "Secondary": "#EAF0F5",
+      "Border": "#D4DEE6"
+    },
+    "Text": {
+      "Primary": "#080818",
+      "Heading": "#193A52",
+      "Secondary": "#44596B",
+      "Muted": "#526A7A",
+      "Placeholder": "#607585",
+      "Disabled": "#8999A6",
+      "Inverse": "#FFFFFF"
+    },
+    "Status": {
+      "Success": {
+        "Base": "#27845D",
+        "Soft": "#E5F3EB",
+        "Foreground": "#17603E",
+        "Border": "#A8D3BA"
+      },
+      "Error": {
+        "Base": "#C24141",
+        "Soft": "#FCEBEC",
+        "Foreground": "#962D30",
+        "Border": "#E8B5B7"
+      },
+      "Warning": {
+        "Base": "#AD761C",
+        "Soft": "#FFF3D6",
+        "Foreground": "#805500",
+        "Border": "#E8D099"
+      },
+      "Info": {
+        "Base": "#256C9E",
+        "Soft": "#E5F1FA",
+        "Foreground": "#19557E",
+        "Border": "#ACCCE5"
+      },
+      "Neutral": {
+        "Base": "#637789",
+        "Soft": "#EDF1F5",
+        "Foreground": "#44596B",
+        "Border": "#D0DCE5"
+      }
+    },
+    "Border": {
+      "Subtle": "#E2E9EF",
+      "Standard": "#D4DEE6",
+      "Control": "#8496A5",
+      "Focus": "#3888C0"
+    },
+    "Selection": {
+      "Background": "#DCEEF8",
+      "Indicator": "#3888C0"
+    },
+    "Action": {
+      "Primary": {
+        "Normal": "#193A52",
+        "Hover": "#254B66",
+        "Pressed": "#102B3E",
+        "Foreground": "#FFFFFF"
+      },
+      "Secondary": {
+        "Normal": "#FFFFFF",
+        "Hover": "#EAF0F5",
+        "Pressed": "#DCE6EE",
+        "Border": "#D4DEE6",
+        "PressedBorder": "#C2D1DD",
+        "Selected": "#DCEEF8",
+        "SelectedBorder": "#3888C0"
+      },
+      "Disabled": {
+        "Background": "#E7EDF2",
+        "Foreground": "#8999A6",
+        "Border": "#D4DEE6"
+      },
+      "SecondaryDisabled": {
+        "Background": "#F0F3F6",
+        "Border": "#D4DEE6"
+      },
+      "Danger": {
+        "Normal": "#962D30",
+        "Hover": "#AD383B",
+        "Pressed": "#762326",
+        "Foreground": "#FFFFFF"
+      }
+    },
+    "Chart": {
+      "Palette": {
+        "Sky": {
+          "Soft": "#E1F1FA",
+          "Base": "#A8D4EC",
+          "Strong": "#367AA3"
+        },
+        "Steel": {
+          "Soft": "#E6EDF7",
+          "Base": "#B4C5E0",
+          "Strong": "#536D9B"
+        },
+        "Mint": {
+          "Soft": "#E6F4ED",
+          "Base": "#B8E0CE",
+          "Strong": "#337C60"
+        },
+        "Sage": {
+          "Soft": "#EDF3E4",
+          "Base": "#C6D9AC",
+          "Strong": "#617A38"
+        },
+        "Peach": {
+          "Soft": "#FBEDE5",
+          "Base": "#F1C4AE",
+          "Strong": "#AD633D"
+        },
+        "Coral": {
+          "Soft": "#F9E6E6",
+          "Base": "#EDB6B6",
+          "Strong": "#AD494D"
+        },
+        "Lavender": {
+          "Soft": "#F1EBF8",
+          "Base": "#D8C9ED",
+          "Strong": "#7755A3"
+        },
+        "Rose": {
+          "Soft": "#F7E9F1",
+          "Base": "#E8C3D9",
+          "Strong": "#99577F"
+        },
+        "Vanilla": {
+          "Soft": "#FAF4DF",
+          "Base": "#F1E0AA",
+          "Strong": "#92701D"
+        },
+        "Sand": {
+          "Soft": "#F1EBE2",
+          "Base": "#DDCEB8",
+          "Strong": "#80674B"
+        },
+        "Turquoise": {
+          "Soft": "#E3F3F2",
+          "Base": "#AADBD9",
+          "Strong": "#327F7C"
+        },
+        "Slate": {
+          "Soft": "#EDF1F5",
+          "Base": "#CBD5E1",
+          "Strong": "#52647B"
+        }
+      },
+      "Financial": {
+        "Revenue": {
+          "ref": "Color.Chart.Palette.Sky.Base"
+        },
+        "Expense": {
+          "ref": "Color.Chart.Palette.Peach.Base"
+        },
+        "Cost": {
+          "ref": "Color.Chart.Palette.Sand.Base"
+        },
+        "Profit": {
+          "ref": "Color.Chart.Palette.Mint.Base"
+        },
+        "Loss": {
+          "ref": "Color.Chart.Palette.Coral.Base"
+        },
+        "Assets": {
+          "ref": "Color.Chart.Palette.Steel.Base"
+        },
+        "Liabilities": {
+          "ref": "Color.Chart.Palette.Lavender.Base"
+        },
+        "Equity": {
+          "ref": "Color.Chart.Palette.Sage.Base"
+        },
+        "CashIn": {
+          "ref": "Color.Chart.Palette.Turquoise.Base"
+        },
+        "CashOut": {
+          "ref": "Color.Chart.Palette.Peach.Base"
+        },
+        "Other": {
+          "ref": "Color.Chart.Palette.Slate.Base"
+        }
+      },
+      "CategoricalOrder": [
+        "Sky",
+        "Peach",
+        "Lavender",
+        "Mint",
+        "Vanilla",
+        "Rose",
+        "Steel",
+        "Sage",
+        "Coral",
+        "Turquoise",
+        "Sand",
+        "Slate"
+      ],
+      "Comparison": {
+        "Rule": "same-family-different-intensity",
+        "Current": "Base",
+        "Previous": "Strong",
+        "MappingStatus": "proposed-default-verify-in-render"
+      },
+      "Sequential": {
+        "Sky": [
+          "#E1F1FA",
+          "#C5E3F4",
+          "#A8D4EC",
+          "#70ACD0",
+          "#367AA3"
+        ],
+        "Mint": [
+          "#E6F4ED",
+          "#CDEADC",
+          "#B8E0CE",
+          "#78B99C",
+          "#337C60"
+        ],
+        "Lavender": [
+          "#F1EBF8",
+          "#E5DBF3",
+          "#D8C9ED",
+          "#AD95D2",
+          "#7755A3"
+        ]
+      },
+      "Diverging": [
+        "#AD494D",
+        "#D88F93",
+        "#F9E6E6",
+        "#EDF1F5",
+        "#E6F4ED",
+        "#8DC9AD",
+        "#337C60"
+      ],
+      "Structure": {
+        "Surface": "#FFFFFF",
+        "Title": "#193A52",
+        "Value": "#080818",
+        "Label": "#44596B",
+        "Caption": "#526A7A",
+        "GridLine": "#E2E9EF",
+        "Axis": "#8496A5",
+        "ReferenceLine": "#526A7A",
+        "TooltipBackground": "#193A52",
+        "TooltipForeground": "#FFFFFF"
+      }
+    }
+  },
+  "Typography": {
+    "Family": "Segoe UI",
+    "ReportFallback": "Noto Sans",
+    "Size": {
+      "Display": 28,
+      "H1": 22,
+      "H2": 18,
+      "H3": 16,
+      "H4": 14,
+      "Body": 13,
+      "BodySmall": 12,
+      "Caption": 11,
+      "Micro": 10
+    },
+    "LineHeight": {
+      "Display": 34,
+      "H1": 27,
+      "H2": 22,
+      "H3": 20,
+      "H4": 18,
+      "Body": 16,
+      "BodySmall": 15,
+      "Caption": 14,
+      "Micro": 13
+    },
+    "Weights": [
+      400,
+      500,
+      600,
+      700
+    ],
+    "TabularNumerals": true,
+    "Formats": {
+      "Money": "L 12,450.00",
+      "NegativeMoney": "-L 1,250.00",
+      "Date": "dd/MM/yyyy",
+      "Time": "hh:mm tt (es-HN)",
+      "Missing": "—",
+      "Percent": "15.25%",
+      "SignedPercent": "+12.50%"
+    }
+  },
+  "Spacing": {
+    "None": 0,
+    "Micro": 2,
+    "XS": 4,
+    "SM": 8,
+    "MD": 12,
+    "LG": 16,
+    "XL": 20,
+    "2XL": 24,
+    "3XL": 32,
+    "4XL": 40,
+    "5XL": 48,
+    "6XL": 64
+  },
+  "Layout": {
+    "PageMargin": {
+      "ref": "Spacing.SM"
+    },
+    "ContainerPadding": {
+      "ref": "Spacing.SM"
+    },
+    "Columns": 12,
+    "Gaps": {
+      "IconText": 8,
+      "LabelField": 4,
+      "FieldHelp": 4,
+      "FieldError": 4,
+      "RelatedButtons": 8,
+      "ConsecutiveFilters": 8,
+      "FieldsSameRow": 12,
+      "FormRows": 12,
+      "TitleDescription": 4,
+      "TitleContent": 12,
+      "Cards": 12,
+      "Subsections": 16,
+      "Sections": 24
+    },
+    "Sidebar": {
+      "Expanded": 184,
+      "Intermediate": 160,
+      "Collapsed": 48,
+      "ItemMinHeight": 32,
+      "IconSize": 20,
+      "FontSize": 13,
+      "PaddingExpanded": 8,
+      "PaddingCollapsed": 4,
+      "SubmenuIndent": 16
+    },
+    "Breakpoints": {
+      "CollapseBelow": 1000,
+      "IntermediateBelow": 1200,
+      "WideFrom": 1600,
+      "TargetWindow": [
+        1024,
+        640
+      ]
+    }
+  },
+  "Geometry": {
+    "Radius": {
+      "None": 0,
+      "Micro": 2,
+      "Control": 4,
+      "Card": 6,
+      "Dialog": 8
+    },
+    "Border": {
+      "Standard": 1,
+      "Focus": 2,
+      "Selection": 3,
+      "Semantic": 4
+    }
+  },
+  "Elevation": {
+    "None": {
+      "Opacity": 0,
+      "Blur": 0,
+      "Offset": 0
+    },
+    "Floating": {
+      "Opacity": 0.1,
+      "Blur": 8,
+      "Offset": 2
+    },
+    "Overlay": {
+      "Opacity": 0.16,
+      "Blur": 16,
+      "Offset": 4
+    }
+  },
+  "Icon": {
+    "Size": {
+      "XS": 12,
+      "SM": 16,
+      "MD": 20,
+      "LG": 24,
+      "XL": 32,
+      "2XL": 48
+    },
+    "StrokeReference": 1.75,
+    "ViewBox": 24
+  },
+  "Logo": {
+    "WpfBoxes": {
+      "XL": [
+        192,
+        80
+      ],
+      "LG": [
+        144,
+        60
+      ],
+      "MD": [
+        120,
+        50
+      ],
+      "SM": [
+        96,
+        40
+      ],
+      "XS": [
+        72,
+        30
+      ]
+    },
+    "PreserveAspect": true,
+    "Location": "right-header",
+    "IconSizes": [
+      16,
+      24,
+      48,
+      64,
+      256
+    ]
+  },
+  "Button": {
+    "Sizes": {
+      "XS": {
+        "MinHeight": 24,
+        "FontSize": 11,
+        "IconSize": 12,
+        "PaddingHorizontal": 8,
+        "MinTextWidth": 48
+      },
+      "SM": {
+        "MinHeight": 28,
+        "FontSize": 12,
+        "IconSize": 16,
+        "PaddingHorizontal": 8,
+        "MinTextWidth": 56
+      },
+      "MD": {
+        "MinHeight": 32,
+        "FontSize": 13,
+        "IconSize": 20,
+        "PaddingHorizontal": 8,
+        "MinTextWidth": 72
+      },
+      "LG": {
+        "MinHeight": 40,
+        "FontSize": 14,
+        "IconSize": 24,
+        "PaddingHorizontal": 12,
+        "MinTextWidth": 96
+      }
+    },
+    "Radius": {
+      "ref": "Geometry.Radius.Control"
+    },
+    "Border": {
+      "ref": "Geometry.Border.Standard"
+    },
+    "PrimaryBackground": {
+      "ref": "Color.Action.Primary.Normal"
+    },
+    "SecondaryBackground": {
+      "ref": "Color.Action.Secondary.Normal"
+    },
+    "SecondaryBorder": {
+      "ref": "Color.Border.Control"
+    },
+    "Presentation": "text-only or icon-only contextual exception",
+    "DefaultSize": "MD"
+  },
+  "Input": {
+    "Sizes": {
+      "XS": {
+        "MinHeight": 24,
+        "FontSize": 11,
+        "IconSize": 12,
+        "PaddingHorizontal": 8
+      },
+      "SM": {
+        "MinHeight": 28,
+        "FontSize": 12,
+        "IconSize": 16,
+        "PaddingHorizontal": 8
+      },
+      "MD": {
+        "MinHeight": 32,
+        "FontSize": 13,
+        "IconSize": 16,
+        "PaddingHorizontal": 8
+      },
+      "LG": {
+        "MinHeight": 40,
+        "FontSize": 14,
+        "IconSize": 20,
+        "PaddingHorizontal": 8
+      }
+    },
+    "Radius": {
+      "ref": "Geometry.Radius.Control"
+    },
+    "MultilineMinHeight": 64,
+    "DefaultSize": "MD"
+  },
+  "SelectionControl": {
+    "Checkbox": [
+      16,
+      16
+    ],
+    "Radio": [
+      16,
+      16
+    ],
+    "Switch": [
+      34,
+      18
+    ],
+    "SegmentedMinHeight": 28,
+    "LabelGap": 8,
+    "FontSize": 12
+  },
+  "DataGrid": {
+    "Density": {
+      "Compact": {
+        "RowMinHeight": 28,
+        "HeaderMinHeight": 28,
+        "FontSize": 12,
+        "HeaderFontSize": 12,
+        "PaddingHorizontal": 8,
+        "PaddingVertical": 4,
+        "ActionIcon": 12,
+        "ActionButton": 24
+      },
+      "Normal": {
+        "RowMinHeight": 32,
+        "HeaderMinHeight": 32,
+        "FontSize": 13,
+        "HeaderFontSize": 13,
+        "PaddingHorizontal": 8,
+        "PaddingVertical": 4,
+        "ActionIcon": 16,
+        "ActionButton": 28
+      },
+      "Comfortable": {
+        "RowMinHeight": 40,
+        "HeaderMinHeight": 36,
+        "FontSize": 13,
+        "HeaderFontSize": 13,
+        "PaddingHorizontal": 12,
+        "PaddingVertical": 8,
+        "ActionIcon": 20,
+        "ActionButton": 32
+      }
+    },
+    "DefaultDensity": "Compact",
+    "HeaderBackground": {
+      "ref": "Color.Brand.Navigation"
+    },
+    "HeaderForeground": {
+      "ref": "Color.Text.Inverse"
+    },
+    "RowBackground": {
+      "ref": "Color.Surface.Default"
+    },
+    "AlternateRowBackground": {
+      "ref": "Color.Surface.Page"
+    },
+    "SelectedBackground": {
+      "ref": "Color.Selection.Background"
+    },
+    "Columns": {
+      "Check": {
+        "Min": 36,
+        "Preferred": 36
+      },
+      "RowNumber": {
+        "Min": 40,
+        "Preferred": 48
+      },
+      "Code": {
+        "Min": 72,
+        "Preferred": 96
+      },
+      "Identifier": {
+        "Min": 112,
+        "Preferred": 140
+      },
+      "Date": {
+        "Min": 96,
+        "Preferred": 112
+      },
+      "DateTime": {
+        "Min": 144,
+        "Preferred": 160
+      },
+      "Name": {
+        "Min": 120,
+        "Preferred": "flex"
+      },
+      "Description": {
+        "Min": 160,
+        "Preferred": "flex"
+      },
+      "Category": {
+        "Min": 100,
+        "Preferred": "flex"
+      },
+      "Quantity": {
+        "Min": 64,
+        "Preferred": 88
+      },
+      "UnitPrice": {
+        "Min": 96,
+        "Preferred": 112
+      },
+      "Amount": {
+        "Min": 112,
+        "Preferred": 144
+      },
+      "Percent": {
+        "Min": 64,
+        "Preferred": 80
+      },
+      "Status": {
+        "Min": 96,
+        "Preferred": 120
+      }
+    },
+    "ActionColumnWidths": [
+      40,
+      72,
+      104
+    ],
+    "PageSizeDefault": 50,
+    "PageSizes": [
+      25,
+      50,
+      100,
+      250
+    ],
+    "StatusLabel": {
+      "MinHeight": 20,
+      "FontSize": 11,
+      "Weight": 500,
+      "Radius": 4,
+      "PaddingHorizontal": 8
+    }
+  },
+  "Kpi": {
+    "Sizes": {
+      "SM": {
+        "MinHeight": 64,
+        "PreferredWidth": 160,
+        "LabelFont": 11,
+        "ValueFont": 18,
+        "AuxFont": 10,
+        "Padding": 8
+      },
+      "MD": {
+        "MinHeight": 88,
+        "PreferredWidth": 200,
+        "LabelFont": 12,
+        "ValueFont": 22,
+        "AuxFont": 11,
+        "Padding": 8
+      },
+      "LG": {
+        "MinHeight": 112,
+        "PreferredWidth": 240,
+        "LabelFont": 13,
+        "ValueFont": 28,
+        "AuxFont": 12,
+        "Padding": 12
+      }
+    },
+    "Presentation": "shared-container",
+    "HistoricalTrend": true
+  },
+  "Chart": {
+    "Sizes": {
+      "XS": {
+        "Width": 120,
+        "Height": 48,
+        "Padding": 4,
+        "TitleFont": null,
+        "LabelFont": null,
+        "LegendFont": null
+      },
+      "SM": {
+        "Width": 240,
+        "Height": 160,
+        "Padding": 8,
+        "TitleFont": 13,
+        "LabelFont": 11,
+        "LegendFont": 11
+      },
+      "MD": {
+        "Width": 320,
+        "Height": 240,
+        "Padding": 8,
+        "TitleFont": 14,
+        "LabelFont": 11,
+        "LegendFont": 11
+      },
+      "LG": {
+        "Width": 480,
+        "Height": 320,
+        "Padding": 12,
+        "TitleFont": 16,
+        "LabelFont": 12,
+        "LegendFont": 12
+      }
+    },
+    "LineThickness": 2,
+    "MarkerSize": 5,
+    "GridThickness": 1,
+    "AxisThickness": 1,
+    "BarOutline": 1,
+    "BarRadiusRange": [
+      0,
+      2
+    ],
+    "GroupGapFraction": 0.25,
+    "LegendPosition": "top",
+    "Donut": {
+      "Diameters": [
+        112,
+        160,
+        224
+      ],
+      "InnerRadiusFraction": 0.6,
+      "SegmentGap": [
+        1,
+        2
+      ],
+      "RecommendedCategories": [
+        2,
+        6
+      ]
+    }
+  },
+  "Dialog": {
+    "Sizes": {
+      "XS": [
+        320,
+        192
+      ],
+      "SM": [
+        400,
+        280
+      ],
+      "MD": [
+        560,
+        400
+      ],
+      "LG": [
+        800,
+        560
+      ],
+      "XL": [
+        1024,
+        680
+      ]
+    },
+    "Radius": 8,
+    "Padding": 8,
+    "TitleFontSize": 16,
+    "TitleWeight": 600,
+    "ButtonHeight": 32,
+    "OverlayOpacity": 0.3
+  },
+  "Toast": {
+    "MinWidth": 280,
+    "PreferredMaxWidth": 360,
+    "MinHeight": 56,
+    "Radius": 6,
+    "Padding": 8,
+    "Gap": 8,
+    "Margin": 8,
+    "MaxVisible": 3,
+    "Position": "top-right",
+    "DurationMs": {
+      "Success": 3000,
+      "Info": 5000,
+      "Warning": 8000,
+      "Error": null
+    }
+  },
+  "EmptyState": {
+    "IconSize": 48,
+    "TitleFont": 14,
+    "DescriptionFont": 12,
+    "Gap": 8
+  },
+  "Motion": {
+    "Hover": 100,
+    "Selection": 80,
+    "Switch": 120,
+    "DialogOpen": 120,
+    "DialogClose": 80,
+    "ToastOpen": 120,
+    "ToastClose": 100,
+    "Pressed": 0,
+    "Focus": 0,
+    "Loading": 0,
+    "Error": 0
+  },
+  "Report": {
+    "Paper": "Letter",
+    "PaperSizesMm": {
+      "Letter": [
+        215.9,
+        279.4
+      ],
+      "A4": [
+        210,
+        297
+      ],
+      "Legal": [
+        215.9,
+        355.6
+      ]
+    },
+    "Orientation": "adaptive",
+    "MarginMm": 10,
+    "SectionGapMm": 4,
+    "HeaderContentGapMm": 3,
+    "ContentFooterGapMm": 3,
+    "HeaderBackground": {
+      "ref": "Color.Brand.Navigation"
+    },
+    "HeaderForeground": {
+      "ref": "Color.Text.Inverse"
+    },
+    "LogoBoxesMm": {
+      "Compact": [
+        36,
+        15
+      ],
+      "Normal": [
+        48,
+        20
+      ],
+      "Featured": [
+        60,
+        25
+      ]
+    },
+    "Typography": {
+      "Title": {
+        "SizePt": 18,
+        "Weight": 700
+      },
+      "FeaturedTotal": {
+        "SizePt": 16,
+        "Weight": 700
+      },
+      "Section": {
+        "SizePt": 14,
+        "Weight": 600
+      },
+      "Subtitle": {
+        "SizePt": 12,
+        "Weight": 500
+      },
+      "Subsection": {
+        "SizePt": 12,
+        "Weight": 600
+      },
+      "Body": {
+        "SizePt": 11,
+        "Weight": 400
+      },
+      "Subtotal": {
+        "SizePt": 11,
+        "Weight": 600
+      },
+      "TableHeader": {
+        "SizePt": 10,
+        "Weight": 600
+      },
+      "TableCell": {
+        "SizePt": 10,
+        "Weight": 400
+      },
+      "DenseTableCell": {
+        "SizePt": 9,
+        "Weight": 400
+      },
+      "ChartLabel": {
+        "SizePt": 9,
+        "Weight": 400
+      },
+      "Footer": {
+        "SizePt": 9,
+        "Weight": 400
+      },
+      "Metadata": {
+        "SizePt": 9,
+        "Weight": 400
+      }
+    },
+    "Table": {
+      "HeaderBackground": {
+        "ref": "Color.Surface.Secondary"
+      },
+      "HeaderForeground": {
+        "ref": "Color.Text.Heading"
+      },
+      "Compact": {
+        "RowMinMm": 5,
+        "HeaderMinMm": 6,
+        "FontPt": 9,
+        "HorizontalPaddingMm": 2,
+        "VerticalPaddingMm": 0.8
+      },
+      "Normal": {
+        "RowMinMm": 6,
+        "HeaderMinMm": 7,
+        "FontPt": 10,
+        "HorizontalPaddingMm": 2,
+        "VerticalPaddingMm": 1
+      },
+      "DividerPt": 0.5
+    },
+    "ChartSizesMm": {
+      "Compact": [
+        80,
+        50
+      ],
+      "Normal": [
+        120,
+        75
+      ],
+      "Main": [
+        180,
+        100
+      ]
+    },
+    "RasterDpiReference": 300,
+    "FooterHeightMm": 6,
+    "FooterDividerPt": 0.5,
+    "FooterFontPt": 9
+  },
+  "Quality": {
+    "NormalTextContrast": 4.5,
+    "EssentialNonTextContrast": 3,
+    "PerformanceTargetsMs": {
+      "ButtonFeedback": 100,
+      "CachedNavigation": 300,
+      "SimpleDialogOpen": 300,
+      "LocalSort1000": 200,
+      "LocalSearch1000": 200,
+      "ShowLoadingAfter": 300
+    }
+  }
+}

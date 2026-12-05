@@ -1,0 +1,82 @@
+{
+  "version": "0.9.0",
+  "source_revision": "f258cfc797f1a700b6c787b0e32918b12fd29c57",
+  "verification": "JSON parsed, aliases resolved, 15 sections, 20 screen mappings; no WPF/PDF runtime validation",
+  "files": [
+    {
+      "path": "BrandGuidelines.md",
+      "bytes": 12627,
+      "sha256": "d6eeb611328fe9ac083ad5369e9a9fc87664c0d7ec590cb2c16b8a9dd648541b"
+    },
+    {
+      "path": "Branding/ConsulfarmaRocaMaya_Icon.ico",
+      "bytes": 43967,
+      "sha256": "175a5d5e1c000c6e865461b5abb310ea5ef1b1fef8dfe38e99cd9770f384a664"
+    },
+    {
+      "path": "Branding/ReportWordmark.svg",
+      "bytes": 6495,
+      "sha256": "8dc91953e7cce4ed63ae509f6ff00cf2880cdc68b2da43348d715e3c0e69f1b8"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 2154,
+      "sha256": "4f08d9accac002697c7e1e30633a16ea2f2b1d02c0d5d952c3445e5e028990b6"
+    },
+    {
+      "path": "ComponentCatalog.md",
+      "bytes": 15496,
+      "sha256": "76c15c9bb44df31c097357102b8fb94d962ab699ae6f7b7eefac90be70e61d19"
+    },
+    {
+      "path": "INSTRUCCIONES_IA.md",
+      "bytes": 4145,
+      "sha256": "2d86e9efeec56453f073d1a93c333ffceca6719bf0e685df0ca00f434e435e3b"
+    },
+    {
+      "path": "MigrationPlan.md",
+      "bytes": 1998,
+      "sha256": "dd06da556f0750d05386519fa625b73fd8e61e73c943ebfc1636c6aba55ee7df"
+    },
+    {
+      "path": "QualityChecklist.md",
+      "bytes": 4350,
+      "sha256": "93e64db2521728b194bd6def3436d370ca12736ea63041151354ebc63648a000"
+    },
+    {
+      "path": "QuestPDF_ImplementationGuide.md",
+      "bytes": 4423,
+      "sha256": "2273257681c410d1a24337de15ba014b24b629affb2266bc8346f1e8c821fb20"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1565,
+      "sha256": "d7617530721bba4233f349f8c3953b89f6483952d2e3462789abd0d2771d07b4"
+    },
+    {
+      "path": "Referencia/Auditoria-branding-Roca-Maya.html",
+      "bytes": 1109777,
+      "sha256": "61207636f467537126d6bdc886f76586f36587a773e77fc5a1916ab313a01845"
+    },
+    {
+      "path": "RocaMaya_DesignSystem.html",
+      "bytes": 85397,
+      "sha256": "2297dee60f55244e459ed54594e3e5a102c6de4e72e78341a7d2c12bf9590b85"
+    },
+    {
+      "path": "RocaMaya_DesignTokens.json",
+      "bytes": 19721,
+      "sha256": "48697095d2c017415c56ddb368125334c487fdfecaaa5c731fc24b0bbd2e187d"
+    },
+    {
+      "path": "ScreenRequirements.md",
+      "bytes": 47963,
+      "sha256": "c2a51b74e9ea9d808afef66de20beb2280e3a845020f6624d0955a83f9bb3e27"
+    },
+    {
+      "path": "WPF_ImplementationGuide.md",
+      "bytes": 5867,
+      "sha256": "85a2094bb3f41947ffbc34ca35f5edb9cbcf0d2d2b4993adb60cbf198cb84dfe"
+    }
+  ]
+}
