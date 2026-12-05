@@ -29,7 +29,7 @@ public partial class CustomerEditForm : UserControl
         _confirm = confirm;
         DataContext = viewModel;
         NameFeedback.ErrorMessage = PhoneFeedback.ErrorMessage = IdentificationFeedback.ErrorMessage = null;
-        TitleText.Text = viewModel.EditedCustomer.ClienteID == 0 ? "Crear cliente" : "Cliente";
+        TitleText.Text = viewModel.EditedCustomer.ClienteID == 0 ? "Crear cliente" : readOnly ? "Cliente" : "Editar cliente";
         PrimaryButton.Content = viewModel.EditedCustomer.ClienteID == 0 ? "Crear cliente" : "Guardar cliente";
         CompanyCheckBox.IsChecked = viewModel.EditedCustomer.TipoCliente == TipoCliente.Empresa;
         IdentificationBox.MaxLength = CustomerFields.IdentificationLimit(CompanyCheckBox.IsChecked == true);
@@ -40,6 +40,8 @@ public partial class CustomerEditForm : UserControl
             CancelButton.Content = "Cerrar";
         }
     }
+
+    internal string Title => TitleText.Text;
 
     internal void FocusName() => NameBox.Focus();
 

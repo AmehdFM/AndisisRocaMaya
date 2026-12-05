@@ -204,7 +204,7 @@ public partial class ShellViewModel : ViewModelBase
                 _ => throw new InvalidOperationException("Sección no encontrada.")
             };
         }
-        Inventory.ShowProductEditor = section == "Productos";
+        Inventory.ShowProductCatalog = section == "Productos";
         CurrentSectionTitle = section;
         IsFocusMode = false;
         await CurrentViewModel.LoadAsync();

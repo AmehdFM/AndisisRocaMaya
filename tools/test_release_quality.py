@@ -39,8 +39,9 @@ class ReleaseQualityTests(unittest.TestCase):
 
     def test_product_kardex_keeps_date_filters_and_report_actions(self):
         view = Xml.parse(VIEWS / "InventoryView.xaml")
-        tab = next(node for node in view.iter(WPF + "TabItem") if node.get("Header") == "Kardex PEPS")
-        content = next(tab.iter(WPF + "ContentControl"))
+        panel = next(node for node in view.iter(WPF + "DockPanel")
+                     if any(child.get("Text") == "Kardex PEPS" for child in node))
+        content = next(panel.iter(WPF + "ContentControl"))
         key = content.get("ContentTemplate").removeprefix("{StaticResource ").removesuffix("}")
         template = next(node for node in view.iter(WPF + "DataTemplate")
                         if node.get("{http://schemas.microsoft.com/winfx/2006/xaml}Key") == key)
@@ -55,6 +56,17 @@ class ReleaseQualityTests(unittest.TestCase):
         self.assertCountEqual([node.get("Header") for node in table.iter(WPF + "DataGridTextColumn")],
                               ["Cliente", "Código", "Tipo", "Identidad / RTN", "Teléfono"])
         self.assertIsNone(view.find(".//" + WPF + "TabControl"))
+
+    def test_customer_and_product_editors_are_only_hosted_in_dialogs(self):
+        view_namespace = "{clr-namespace:SistemaRocaMaya.Views}"
+        for view_name, entity in (("CustomersView", "Customer"), ("InventoryView", "Product")):
+            with self.subTest(entity=entity):
+                form = view_namespace + entity + "EditForm"
+                view = Xml.parse(VIEWS / f"{view_name}.xaml")
+                dialog = Xml.parse(VIEWS / f"{entity}EditWindow.xaml").getroot()
+                self.assertEqual(list(view.iter(form)), [])
+                self.assertEqual(dialog.tag, WPF + "Window")
+                self.assertIsNotNone(dialog.find(form))
 
     def test_brand_assets_match_approved_origins(self):
         branding = SOURCE.parent / "Branding"

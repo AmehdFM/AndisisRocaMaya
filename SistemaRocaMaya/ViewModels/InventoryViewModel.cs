@@ -47,7 +47,7 @@ public partial class InventoryViewModel : ViewModelBase
     private readonly IProveedorService _proveedorService;
 
     [ObservableProperty]
-    private bool _showProductEditor;
+    private bool _showProductCatalog;
 
     public ObservableCollection<Proveedor> SupplierOptions { get; } = [];
     public Producto? LastSavedProduct { get; private set; }

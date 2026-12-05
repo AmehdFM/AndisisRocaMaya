@@ -25,16 +25,8 @@ public partial class InventoryView : UserControl
     {
         if (DataContext is not InventoryViewModel { IsManager: true, IsBusy: false } viewModel) return;
 
-        var draft = ProductDetailsTab.Visibility == Visibility.Visible ? viewModel.EditedProduct : null;
         viewModel.New();
-        try
-        {
-            new ProductEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog();
-        }
-        finally
-        {
-            if (draft is not null) viewModel.EditedProduct = draft;
-        }
+        ShowEditor(viewModel);
     }
 
     /* Abre formulario del producto seleccionado. */
@@ -49,21 +41,7 @@ public partial class InventoryView : UserControl
 
     private void ShowEditor(InventoryViewModel viewModel)
     {
-        if (!viewModel.ShowProductEditor)
-        {
-            new ProductEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog();
-            return;
-        }
-
-        Editor.Prepare(viewModel);
-        ProductDetailsTab.Visibility = Visibility.Visible;
-        ProductPanelTabs.SelectedItem = ProductDetailsTab;
-    }
-
-    private void CloseEditor(object? sender, EventArgs e)
-    {
-        ProductPanelTabs.SelectedItem = KardexTab;
-        ProductDetailsTab.Visibility = Visibility.Collapsed;
+        new ProductEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
 
     /* Carga historial del producto seleccionado. */

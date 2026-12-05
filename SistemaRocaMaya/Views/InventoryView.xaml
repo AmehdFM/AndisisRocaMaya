@@ -59,7 +59,7 @@
             <DockPanel.Style>
                 <Style TargetType="DockPanel">
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding ShowProductEditor}" Value="True">
+                        <DataTrigger Binding="{Binding ShowProductCatalog}" Value="True">
                             <Setter Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                     </Style.Triggers>
@@ -144,7 +144,7 @@
                 </Grid>
             </Grid>
         </DockPanel>
-        <DockPanel Visibility="{Binding ShowProductEditor, Converter={StaticResource BoolVisibility}}"
+        <DockPanel Visibility="{Binding ShowProductCatalog, Converter={StaticResource BoolVisibility}}"
                    Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}"
                    IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
             <ContentControl DockPanel.Dock="Top" Style="{StaticResource ModulePageHeader}" Content="Productos" />
@@ -180,15 +180,12 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </DockPanel>
-                <TabControl Grid.Column="1" x:Name="ProductPanelTabs">
-                    <TabItem x:Name="KardexTab" Header="Kardex PEPS">
-                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProductKardex}"
-                                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
-                    </TabItem>
-                    <TabItem x:Name="ProductDetailsTab" Header="Editar producto" Visibility="Collapsed">
-                        <views:ProductEditForm x:Name="Editor" Saved="CloseEditor" Cancelled="CloseEditor" />
-                    </TabItem>
-                </TabControl>
+                <DockPanel Grid.Column="1">
+                    <TextBlock DockPanel.Dock="Top" Text="Kardex PEPS" FontWeight="SemiBold"
+                               Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}" />
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProductKardex}"
+                                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                </DockPanel>
             </Grid>
         </DockPanel>
     </Grid>

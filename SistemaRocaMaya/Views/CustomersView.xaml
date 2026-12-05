@@ -7,21 +7,7 @@
         <TextBlock DockPanel.Dock="Bottom" x:Name="Status" Text="{Binding StatusMessage, NotifyOnTargetUpdated=True}" TextWrapping="Wrap"
                    AutomationProperties.LiveSetting="Polite" />
         <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*" />
-                <ColumnDefinition Width="3*" />
-            </Grid.ColumnDefinitions>
-            <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}"
-                       IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
-                <DockPanel.Style>
-                    <Style TargetType="DockPanel">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Visibility, ElementName=Editor}" Value="Collapsed">
-                                <Setter Property="Grid.ColumnSpan" Value="2" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </DockPanel.Style>
+            <DockPanel IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
                 <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre, código, teléfono o identidad/RTN" />
                 <Button DockPanel.Dock="Bottom" Style="{StaticResource CatalogPrimaryButton}" Content="+ Agregar cliente"
                         HorizontalAlignment="Right" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" Click="Add_Click" />
@@ -53,9 +39,7 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>
-            <views:CustomerEditForm Grid.Column="1" x:Name="Editor" Visibility="Collapsed"
-                                    Saved="Editor_Saved" Cancelled="CloseEditor" />
-            <views:SuccessToast x:Name="CustomerSavedToast" Grid.Column="1" Panel.ZIndex="1"
+            <views:SuccessToast x:Name="CustomerSavedToast" Panel.ZIndex="1"
                                 HorizontalAlignment="Right" VerticalAlignment="Top" />
         </Grid>
     </DockPanel>
