@@ -65,7 +65,10 @@ public class AppDbContextModelSnapshot : ModelSnapshot
             entity.Property<int?>("Cantidad")
                 .HasColumnType("INTEGER");
 
+            entity.Property<int?>("ProveedorID").HasColumnType("INTEGER");
+
             entity.HasKey("ProductoID");
+            entity.HasIndex("ProveedorID");
             entity.ToTable("Producto");
         });
 
@@ -562,6 +565,14 @@ public class AppDbContextModelSnapshot : ModelSnapshot
 
             entity.HasKey("ConfiguracionID");
             entity.ToTable("Configuracion");
+        });
+
+        modelBuilder.Entity("SistemaRocaMaya.Models.Producto", entity =>
+        {
+            entity.HasOne("SistemaRocaMaya.Models.Proveedor", null)
+                .WithMany()
+                .HasForeignKey("ProveedorID")
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity("SistemaRocaMaya.Models.FacturaCompra", entity =>

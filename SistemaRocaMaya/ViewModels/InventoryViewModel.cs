@@ -44,6 +44,13 @@ Métodos:
 public partial class InventoryViewModel : ViewModelBase
 {
     private readonly IProductoService _productoService;
+    private readonly IProveedorService _proveedorService;
+
+    [ObservableProperty]
+    private bool _showProductEditor;
+
+    public ObservableCollection<Proveedor> SupplierOptions { get; } = [];
+    public Producto? LastSavedProduct { get; private set; }
     private readonly IInventarioService _inventarioService;
     private readonly IReporteService _reporteService;
     private readonly IConfiguracionService _configuracionService;
@@ -71,10 +78,11 @@ public partial class InventoryViewModel : ViewModelBase
 
     /* Recibe servicios para gestionar inventario. */
     public InventoryViewModel(IProductoService productoService, IInventarioService inventarioService,
-        IReporteService reporteService, IConfiguracionService configuracionService,
+        IReporteService reporteService, IConfiguracionService configuracionService, IProveedorService proveedorService,
         IAutenticacionService authentication) : base(authentication)
     {
         _productoService = productoService;
+        _proveedorService = proveedorService;
         _inventarioService = inventarioService;
         _reporteService = reporteService;
         _configuracionService = configuracionService;
@@ -82,7 +90,13 @@ public partial class InventoryViewModel : ViewModelBase
 
     /* Carga productos usando filtro actual. */
     [RelayCommand]
-    public override Task LoadAsync() => RunAsync(RefreshAsync);
+    public override Task LoadAsync() => RunAsync(async () =>
+    {
+        if (IsManager)
+            ReplaceItems(SupplierOptions, new[] { new Proveedor { Nombre = "Ninguno" } }
+                .Concat(await _proveedorService.ObtenerTodosAsync()));
+        await RefreshAsync();
+    });
 
     /* Busca productos usando filtro actual. */
     [RelayCommand]
@@ -118,7 +132,8 @@ public partial class InventoryViewModel : ViewModelBase
             ProductoID = product.ProductoID,
             ProductoCodigo = product.ProductoCodigo,
             Nombre = product.Nombre,
-            PrecioVenta = product.PrecioVenta
+            PrecioVenta = product.PrecioVenta,
+            ProveedorID = product.ProveedorID
         };
     }
 
@@ -128,12 +143,13 @@ public partial class InventoryViewModel : ViewModelBase
     {
         RequireManager();
         ProductError = null;
+        LastSavedProduct = null;
         try
         {
             if (EditedProduct.ProductoID == 0)
-                await _productoService.CrearAsync(EditedProduct, costText, priceText);
+                LastSavedProduct = await _productoService.CrearAsync(EditedProduct, costText, priceText);
             else
-                await _productoService.ActualizarAsync(EditedProduct);
+                LastSavedProduct = await _productoService.ActualizarAsync(EditedProduct);
         }
         catch (ProductFieldException exception)
         {

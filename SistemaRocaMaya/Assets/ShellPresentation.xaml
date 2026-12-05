@@ -43,14 +43,14 @@
             <DataTrigger Binding="{Binding}" Value="Inventario">
                 <Setter Property="Content" Value="{StaticResource ShellIconPackage}" />
             </DataTrigger>
+            <DataTrigger Binding="{Binding}" Value="Productos">
+                <Setter Property="Content" Value="{StaticResource ShellIconPackage}" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding}" Value="Kardex PEPS">
                 <Setter Property="Content" Value="{StaticResource ShellIconLayers}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding}" Value="Compras">
                 <Setter Property="Content" Value="{StaticResource ShellIconShoppingBag}" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding}" Value="Proveedores">
-                <Setter Property="Content" Value="{StaticResource ShellIconTruck}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding}" Value="Resumen contable">
                 <Setter Property="Content" Value="{StaticResource ShellIconDashboard}" />

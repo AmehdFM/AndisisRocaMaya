@@ -2,56 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:SistemaRocaMaya.Views"
-        Title="Producto · Roca Maya" Width="500" Height="400"
+        Title="Producto · Roca Maya" Width="500" Height="510"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
         Style="{StaticResource ModalWindow}">
-    <Window.Resources>
-        <Style TargetType="TextBox" BasedOn="{StaticResource ModalField}" />
-        <Style TargetType="Button" BasedOn="{StaticResource AppButton}" />
-    </Window.Resources>
-    <Grid x:Name="FormRoot" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
-        <Grid.BindingGroup><BindingGroup /></Grid.BindingGroup>
-        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <Border Style="{StaticResource ModalHeader}">
-            <DockPanel>
-                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource ModalWordmark}" />
-                <TextBlock Text="Producto" Style="{StaticResource ModalTitle}" />
-            </DockPanel>
-        </Border>
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
-            <StackPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
-                <TextBlock Text="Nombre" Margin="0,0,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                <views:FieldFeedback x:Name="NameFeedback">
-                    <TextBox Text="{Binding EditedProduct.Nombre, UpdateSourceTrigger=PropertyChanged}"
-                             AutomationProperties.Name="Nombre" />
-                </views:FieldFeedback>
-                <StackPanel x:Name="CodeFields">
-                    <TextBlock Text="Código" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                    <views:FieldFeedback x:Name="CodeFeedback">
-                        <TextBox Text="{Binding EditedProduct.ProductoCodigo, UpdateSourceTrigger=PropertyChanged}"
-                                 AutomationProperties.Name="Código" />
-                    </views:FieldFeedback>
-                </StackPanel>
-                <StackPanel x:Name="CostFields">
-                    <TextBlock Text="Costo de compra" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                    <views:FieldFeedback x:Name="CostFeedback">
-                        <TextBox x:Name="CostInput" AutomationProperties.Name="Costo de compra" LostKeyboardFocus="Amount_LostKeyboardFocus" />
-                    </views:FieldFeedback>
-                </StackPanel>
-                <TextBlock Text="Precio de venta" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                <views:FieldFeedback x:Name="PriceFeedback">
-                    <TextBox x:Name="PriceInput" AutomationProperties.Name="Precio de venta" LostKeyboardFocus="Amount_LostKeyboardFocus" />
-                </views:FieldFeedback>
-                <TextBox x:Name="EditPriceInput" Visibility="Collapsed" AutomationProperties.Name="Precio de venta"
-                         Text="{Binding EditedProduct.PrecioVenta, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
-                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource InlineErrorStatus}" />
-            </StackPanel>
-        </ScrollViewer>
-        <Border Grid.Row="2" Style="{StaticResource ModalFooter}">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Style="{StaticResource ModalSecondaryButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
-                <Button Style="{StaticResource ModalPrimaryButton}" Content="Guardar producto" Click="Create_Click" />
-            </StackPanel>
-        </Border>
-    </Grid>
+    <views:ProductEditForm x:Name="Editor" />
 </Window>

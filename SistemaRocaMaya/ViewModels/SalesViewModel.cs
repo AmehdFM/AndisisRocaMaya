@@ -30,6 +30,8 @@ public partial class SalesViewModel : ViewModelBase
     private decimal CashTotal => Sales.Where(row => row.TipoPago is "Contado" or "Abono").Sum(row => row.Total);
     public string InitialFundText => Money(SelectedSession?.MontoInicial ?? 0m);
     public string CashTotalText => Money(CashTotal);
+    public string NetCashText => Money((SelectedSession?.MontoEsperado ?? 0m) -
+        (SelectedSession?.MontoInicial ?? 0m));
     public string ExpectedText => Money(SelectedSession?.MontoEsperado ?? 0m);
     public string CountedText => SelectedSession?.MontoRealContado is decimal counted ? Money(counted) : "Pendiente";
 
@@ -87,6 +89,7 @@ public partial class SalesViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(InitialFundText));
         OnPropertyChanged(nameof(CashTotalText));
+        OnPropertyChanged(nameof(NetCashText));
         OnPropertyChanged(nameof(ExpectedText));
         OnPropertyChanged(nameof(CountedText));
     }
@@ -111,13 +114,13 @@ public partial class SalesViewModel : ViewModelBase
             $"{session.Fecha:dd/MM/yyyy} · {session.HoraApertura:HH:mm} – {(session.HoraCierre.HasValue ? session.HoraCierre.Value.ToString("HH:mm") : "En curso")}",
             [new("Factura", 1.5f), new("Hora", .6f), new("Cliente", 1.4f), new("Producto", 2),
                 new("Cantidad", .8f, Numeric: true), new("Precio", 1, Numeric: true),
-                new("Total", 1, Numeric: true), new("Tipo de pago", 1)],
+                new("Total línea", 1, Numeric: true), new("Total factura", 1, Numeric: true), new("Tipo de pago", 1)],
             sales.Select(row => new ReportRow([row.Factura, row.Fecha?.ToString("HH:mm") ?? "", row.Cliente,
                 row.Producto, row.Cantidad?.ToString() ?? "—", row.Precio is decimal precio ? Money(precio) : "—",
-                Money(row.Total), row.TipoPago])).ToArray(),
+                Money(row.Total), row.TotalFactura is decimal total ? Money(total) : "—", row.TipoPago])).ToArray(),
             landscape: true,
             notes: [$"Fondo inicial: {Money(initial)}", $"Efectivo de ventas y abonos: {CashTotalText}",
-                $"Esperado: {ExpectedText}",
+                $"Efectivo neto del día: {NetCashText}", $"Esperado: {ExpectedText}",
                 $"Contado al cierre: {(session.MontoRealContado.HasValue ? Money(session.MontoRealContado.Value) : "Pendiente")}"]);
     }
 }

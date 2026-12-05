@@ -95,6 +95,13 @@
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
     </Style>
 
+    <Style x:Key="ModuleRecordCard" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Surface.Default.Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RocaMaya.Color.Border.Standard.Brush}" />
+        <Setter Property="BorderThickness" Value="{StaticResource RocaMaya.Geometry.Border.Standard.Thickness}" />
+        <Setter Property="Padding" Value="{StaticResource RocaMaya.Layout.ContainerPadding.Thickness}" />
+        <Setter Property="Margin" Value="{StaticResource RocaMaya.Spacing.SM.BottomThickness}" />
+    </Style>
     <Style x:Key="ModuleListItem" TargetType="ListBoxItem">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Padding" Value="0" />

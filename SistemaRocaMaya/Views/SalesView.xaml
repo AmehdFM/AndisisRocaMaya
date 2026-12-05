@@ -140,7 +140,10 @@
                                                 ElementStyle="{StaticResource DetailNumberCell}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
                             <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" Header="Precio" Binding="{Binding Precio, StringFormat='L {0:N2}', TargetNullValue=—}" Width="Auto"
                                                 ElementStyle="{StaticResource DetailNumberCell}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
-                            <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" Header="Total" Binding="{Binding Total, StringFormat='L {0:N2}'}" Width="Auto"
+                            <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" Header="Total línea" Binding="{Binding Total, StringFormat='L {0:N2}'}" Width="Auto"
+                                                ElementStyle="{StaticResource DetailNumberCell}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
+                            <DataGridTextColumn Header="Total factura" Binding="{Binding TotalFactura, StringFormat='L {0:N2}', TargetNullValue=—}"
+                                                Width="Auto" MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}"
                                                 ElementStyle="{StaticResource DetailNumberCell}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
                             <DataGridTextColumn Header="Tipo de pago" Binding="{Binding TipoPago}" Width="87"
                                                 ElementStyle="{StaticResource DetailCell}" />
@@ -153,26 +156,32 @@
                             <Style.Triggers><DataTrigger Binding="{Binding Sales.Count}" Value="0"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
                         </Style></TextBlock.Style>
                     </TextBlock>
-                    <Border Grid.Row="2" Style="{StaticResource AnalyticsSurface}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
-                        <WrapPanel>
-                            <StackPanel MinWidth="{StaticResource RocaMaya.Kpi.Sizes.SM.PreferredWidth}" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                    <WrapPanel Grid.Row="2" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
+                        <Border Style="{StaticResource AnalyticsSurface}" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                            <StackPanel MinWidth="{StaticResource RocaMaya.Kpi.Sizes.SM.PreferredWidth}">
                                 <TextBlock Text="Fondo inicial" Style="{StaticResource AnalyticsKpiLabel}" />
                                 <TextBlock Text="{Binding InitialFundText}" Style="{StaticResource AnalyticsKpiValue}" />
                             </StackPanel>
-                            <StackPanel MinWidth="{StaticResource RocaMaya.Kpi.Sizes.SM.PreferredWidth}" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
-                                <TextBlock Text="Efectivo de ventas y abonos" Style="{StaticResource AnalyticsKpiLabel}" />
-                                <TextBlock Text="{Binding CashTotalText}" Style="{StaticResource AnalyticsKpiValue}" />
+                        </Border>
+                        <Border Style="{StaticResource AnalyticsSurface}" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                            <StackPanel MinWidth="{StaticResource RocaMaya.Kpi.Sizes.SM.PreferredWidth}">
+                                <TextBlock Text="Efectivo neto del día" Style="{StaticResource AnalyticsKpiLabel}" />
+                                <TextBlock ToolTip="Ingresos menos egresos de la sesión" Text="{Binding NetCashText}" Style="{StaticResource AnalyticsKpiValue}" />
                             </StackPanel>
-                            <StackPanel MinWidth="{StaticResource RocaMaya.Kpi.Sizes.SM.PreferredWidth}" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                        </Border>
+                        <Border Style="{StaticResource AnalyticsSurface}" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                            <StackPanel MinWidth="{StaticResource RocaMaya.Kpi.Sizes.SM.PreferredWidth}">
                                 <TextBlock Text="Esperado" Style="{StaticResource AnalyticsKpiLabel}" />
-                                <TextBlock Text="{Binding ExpectedText}" Style="{StaticResource AnalyticsKpiValue}" />
+                                <TextBlock ToolTip="Fondo inicial más efectivo neto" Text="{Binding ExpectedText}" Style="{StaticResource AnalyticsKpiValue}" />
                             </StackPanel>
-                            <StackPanel MinWidth="{StaticResource RocaMaya.Kpi.Sizes.SM.PreferredWidth}" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                        </Border>
+                        <Border Style="{StaticResource AnalyticsSurface}" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                            <StackPanel MinWidth="{StaticResource RocaMaya.Kpi.Sizes.SM.PreferredWidth}">
                                 <TextBlock Text="Contado al cierre" Style="{StaticResource AnalyticsKpiLabel}" />
                                 <TextBlock Text="{Binding CountedText}" Style="{StaticResource AnalyticsKpiValue}" />
                             </StackPanel>
-                        </WrapPanel>
-                    </Border>
+                        </Border>
+                    </WrapPanel>
                 </Grid>
                 <TextBlock Grid.Row="1" Grid.Column="2" Text="Selecciona una apertura de caja para consultar sus ventas."
                            TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20"

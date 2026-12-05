@@ -67,14 +67,15 @@ class ReleaseQualityTests(unittest.TestCase):
         parents = {child: parent for parent in view.iter() for child in parent}
         table = next(node for node in view.iter(WPF + "DataGrid")
                      if node.get("ItemsSource") == "{Binding AgingCustomers}")
-        section = parents[table]
-        self.assertEqual(section.tag, WPF + "Grid")
-        self.assertEqual(table.get("Grid.Row"), "1")
-        filters = next(section.iter(WPF + "WrapPanel"))
+        aging_tab = next(node for node in view.iter(WPF + "TabItem")
+                         if node.get("Header") == "Antigüedad de saldos")
+        section = next(iter(aging_tab))
+        self.assertIn(table, list(section.iter()))
+        filters = next(node for node in section if node.tag == WPF + "WrapPanel")
         self.assertCountEqual(
             [node.get("Command") for node in filters.iter(WPF + "Button")],
             ["{Binding LoadAgingCommand}", "{Binding ExportAgingReportCommand}", "{Binding PrintAgingReportCommand}"],
         )
-        while section in parents:
-            self.assertNotEqual(section.tag, WPF + "ScrollViewer")
-            section = parents[section]
+        while table in parents:
+            self.assertNotEqual(table.tag, WPF + "ScrollViewer")
+            table = parents[table]

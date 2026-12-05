@@ -5,17 +5,6 @@ using SistemaRocaMaya.Services.Resultados;
 
 namespace SistemaRocaMaya.Views;
 
-/*
-Coordina selecciones crediticias y registra abonos mediante diálogos de autorización.
-Atributos:
-Ninguno.
-Métodos:
-- CreditsView: Inicializa componentes visuales de créditos.
-- Customer_SelectionChanged: Carga créditos del cliente seleccionado.
-- Credit_SelectionChanged: Carga abonos del crédito seleccionado.
-- ShowCustomers_Click: Restablece selección para mostrar clientes.
-- RecordPayment_Click: Solicita autorización y registra abono.
-*/
 public partial class CreditsView : UserControl
 {
     /* Inicializa componentes visuales de créditos. */
@@ -31,18 +20,19 @@ public partial class CreditsView : UserControl
             await viewModel.LoadCustomerCreditsAsync();
     }
 
-    /* Carga abonos del crédito seleccionado. */
-    private async void Credit_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private async void CreditTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (DataContext is CreditsViewModel { IsBusy: false, SelectedCredit: not null } viewModel)
-            await viewModel.LoadPaymentsAsync();
+        if (ReferenceEquals(e.Source, CreditTabs) && CreditTabs.SelectedItem == AgingTab &&
+            DataContext is CreditsViewModel { IsManager: true, IsBusy: false } viewModel)
+            await viewModel.LoadAgingAsync();
     }
 
-    /* Restablece selección para mostrar clientes. */
-    private void ShowCustomers_Click(object sender, RoutedEventArgs e)
+    private async void AgingDetails_Click(object sender, RoutedEventArgs e)
     {
-        if (DataContext is CreditsViewModel { IsBusy: false } viewModel)
-            viewModel.SelectedCustomer = null;
+        if (DataContext is not CreditsViewModel { IsManager: true, IsBusy: false } viewModel ||
+            sender is not Button { Tag: AgingCustomerCard customer }) return;
+        CreditTabs.SelectedItem = MovementsTab;
+        await viewModel.OpenAgingCustomerAsync(customer.Id);
     }
 
     /* Solicita autorización y registra abono. */
@@ -51,8 +41,12 @@ public partial class CreditsView : UserControl
         if (DataContext is not CreditsViewModel { IsBusy: false, SelectedCustomer: { } customer } viewModel)
             return;
 
-        var credit = sender is Button { DataContext: VentaCreditoSesion sale }
-            ? sale.Credito : viewModel.SelectedCredit;
+        var credit = (sender as Button)?.DataContext switch
+        {
+            VentaCreditoSesion sale => sale.Credito,
+            FacturaCreditoCliente invoice when viewModel.IsManager => invoice.Credito,
+            _ => null
+        };
         if (credit is null || credit.ClienteID != customer.ClienteID) return;
         viewModel.SelectedCredit = credit;
 

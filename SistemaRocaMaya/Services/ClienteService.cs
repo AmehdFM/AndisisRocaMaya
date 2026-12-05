@@ -43,6 +43,7 @@ public class ClienteService : IClienteService
         return await _context.Cliente.AsNoTracking()
             .Where(e => (e.Nombre ?? "").ToLower().Contains(busqueda)
                 || (e.ClienteCodigo ?? "").ToLower().Contains(busqueda)
+                || (e.Telefono ?? "").Contains(busqueda)
                 || (e.Identificacion ?? "").ToLower().Contains(busqueda))
             .OrderBy(e => e.Nombre).ToListAsync();
     }

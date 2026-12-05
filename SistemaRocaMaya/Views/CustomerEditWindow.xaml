@@ -5,50 +5,5 @@
         Title="Cliente · Roca Maya" Width="420" Height="410"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Style="{StaticResource ModalWindow}">
-    <Window.Resources>
-        <Style TargetType="Button" BasedOn="{StaticResource AppButton}" />
-        <Style TargetType="TextBox" BasedOn="{StaticResource ModalField}" />
-    </Window.Resources>
-
-    <Grid x:Name="FormRoot" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
-        <Grid.BindingGroup><BindingGroup /></Grid.BindingGroup>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <Border Style="{StaticResource ModalHeader}">
-            <TextBlock x:Name="TitleText" Text="Nuevo cliente" Style="{StaticResource ModalTitle}" />
-        </Border>
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
-            <StackPanel x:Name="DetailsPanel" Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
-                <CheckBox x:Name="CompanyCheckBox" Content="Empresa / Persona jurídica" Margin="0,0,0,16"
-                          Foreground="{StaticResource RocaMayaBlackPrimaryBrush}"
-                          Checked="Company_Changed" Unchecked="Company_Changed" />
-                <TextBlock x:Name="NameLabel" Text="Nombre completo" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" Margin="0,0,0,4" />
-                <views:FieldFeedback x:Name="NameFeedback">
-                    <TextBox x:Name="NameBox" Text="{Binding EditedCustomer.Nombre, UpdateSourceTrigger=PropertyChanged}" />
-                </views:FieldFeedback>
-                <TextBlock Text="Teléfono" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" Margin="0,12,0,4" />
-                <views:FieldFeedback x:Name="PhoneFeedback">
-                    <TextBox x:Name="PhoneBox" AllowDrop="False" PreviewTextInput="Digits_PreviewTextInput"
-                             Text="{Binding EditedCustomer.Telefono, UpdateSourceTrigger=PropertyChanged}" />
-                </views:FieldFeedback>
-                <TextBlock x:Name="IdentificationLabel" Text="Identidad (opcional)" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}"
-                           Margin="0,12,0,4" />
-                <views:FieldFeedback x:Name="IdentificationFeedback">
-                    <TextBox x:Name="IdentificationBox" AllowDrop="False" PreviewTextInput="Digits_PreviewTextInput"
-                             Text="{Binding EditedCustomer.Identificacion, UpdateSourceTrigger=PropertyChanged}" />
-                </views:FieldFeedback>
-                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource InlineErrorStatus}" />
-            </StackPanel>
-        </ScrollViewer>
-        <Border Grid.Row="2" Style="{StaticResource ModalFooter}">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Style="{StaticResource ModalSecondaryButton}" x:Name="CancelButton" Content="Cancelar" IsCancel="True" Click="Cancel_Click"
-                        Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
-                <Button Style="{StaticResource ModalPrimaryButton}" x:Name="PrimaryButton" Content="Crear cliente" Click="Create_Click" />
-            </StackPanel>
-        </Border>
-    </Grid>
+    <views:CustomerEditForm x:Name="Editor" />
 </Window>

@@ -118,7 +118,7 @@ public class ReporteService : IReporteService
                     esCredito ? NombreCliente(factura.ClienteID) : "Consumidor final", grupo.Key.Nombre ?? "",
                     grupo.Sum(linea => linea.Cantidad ?? 0), grupo.Key.PrecioUnitario,
                     grupo.Sum(linea => (linea.Subtotal ?? 0m) + (linea.Impuesto ?? 0m)),
-                    esCredito ? "Crédito" : "Contado"));
+                    esCredito ? "Crédito" : "Contado", factura.Total));
         });
         var filasAbonos = abonos.Select(abono => new VentaSesion(abono.FacturaVentaCodigo ?? "", abono.Fecha,
             NombreCliente(abono.ClienteID), "—", null, null, abono.MontoTotal ?? 0m, "Abono"));

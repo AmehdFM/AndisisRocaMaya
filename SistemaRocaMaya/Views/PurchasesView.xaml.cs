@@ -1,19 +1,76 @@
+using System.Windows;
 using System.Windows.Controls;
+using SistemaRocaMaya.Models;
+using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
 
-/*
-Inicializa los componentes visuales destinados al registro de compras comerciales.
-Atributos:
-Ninguno.
-Métodos:
-- PurchasesView: Inicializa componentes visuales de compras.
-*/
 public partial class PurchasesView : UserControl
 {
-    /* Inicializa componentes visuales de compras. */
-    public PurchasesView()
+    public PurchasesView() => InitializeComponent();
+
+    private async void Tabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        InitializeComponent();
+        if (!ReferenceEquals(e.Source, PurchaseTabs) ||
+            Window.GetWindow(this)?.DataContext is not ShellViewModel shell) return;
+        if (PurchaseTabs.SelectedItem == SuppliersTab)
+            await shell.Suppliers.LoadAsync();
+
+    }
+
+    private async void Supplier_Saved(object? sender, EventArgs e)
+    {
+        if (DataContext is PurchasesViewModel { IsBusy: false } viewModel)
+            await viewModel.ReloadSuppliersAsync();
+    }
+
+    private async void SupplierHistory_Requested(object? sender, Proveedor supplier)
+    {
+        if (DataContext is not PurchasesViewModel { IsBusy: false } viewModel) return;
+        PurchaseTabs.SelectedItem = HistoryTab;
+        HistoryTabs.SelectedItem = SupplierHistoryTab;
+        if (sender is SuppliersView { DataContext: SuppliersViewModel suppliers })
+            await viewModel.OpenSupplierHistoryAsync(supplier.ProveedorID, suppliers.StartDate, suppliers.EndDate);
+    }
+
+    private async void CreateProduct_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not PurchasesViewModel { IsManager: true, IsBusy: false, SelectedSupplier: { } supplier } purchases ||
+            Window.GetWindow(this) is not { DataContext: ShellViewModel shell } owner)
+        {
+            SupplierPicker.Focus();
+            return;
+        }
+
+        var inventory = shell.Inventory;
+        await inventory.LoadAsync();
+        if (!inventory.LastOperationSucceeded) return;
+        inventory.New();
+        inventory.EditedProduct.ProveedorID = supplier.ProveedorID;
+        var editor = new ProductEditWindow(inventory, lockSupplier: true) { Owner = owner };
+        if (editor.ShowDialog() == true && inventory.LastSavedProduct is { } product)
+            await purchases.SelectNewProductAsync(product.ProductoID);
+    }
+
+    private void AddToCart_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is PurchasesViewModel viewModel && !Validation.GetHasError(QuantityInput) &&
+            !Validation.GetHasError(UnitCostInput) && !Validation.GetHasError(LineTaxInput))
+            viewModel.AddProduct();
+    }
+
+    private async void Buy_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not PurchasesViewModel { IsManager: true, IsBusy: false } viewModel) return;
+        if (viewModel.SelectedSupplier is not { } supplier || viewModel.ProductRows.Count == 0)
+        {
+            MessageBox.Show(Window.GetWindow(this), "Selecciona el proveedor y agrega productos al carrito.",
+                "Registrar compra", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        if (ConfirmationWindow.Ask(Window.GetWindow(this), "Registrar compra",
+            $"¿Deseas registrar la compra a {supplier.Nombre} por {viewModel.PurchaseTotalText}?", "Comprar"))
+            await viewModel.RegisterPurchaseAsync();
     }
 }

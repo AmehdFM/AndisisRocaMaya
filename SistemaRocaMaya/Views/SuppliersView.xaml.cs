@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using SistemaRocaMaya.Models;
 using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
@@ -16,6 +17,16 @@ Métodos:
 */
 public partial class SuppliersView : UserControl
 {
+    public event EventHandler<Proveedor>? HistoryRequested;
+    public event EventHandler? SupplierSaved;
+
+    private void History_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is SuppliersViewModel { IsManager: true, IsBusy: false } &&
+            sender is Button { Tag: Proveedor supplier })
+            HistoryRequested?.Invoke(this, supplier);
+    }
+
     /* Inicializa componentes visuales de proveedores. */
     public SuppliersView() => InitializeComponent();
 
@@ -24,7 +35,8 @@ public partial class SuppliersView : UserControl
     {
         if (DataContext is not SuppliersViewModel { IsManager: true, IsBusy: false } viewModel) return;
         viewModel.New();
-        new SupplierEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog();
+        if (new SupplierEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog() == true)
+            SupplierSaved?.Invoke(this, EventArgs.Empty);
     }
 
     /* Abre formulario del proveedor seleccionado. */
@@ -32,7 +44,8 @@ public partial class SuppliersView : UserControl
     {
         if (DataContext is not SuppliersViewModel { IsManager: true, IsBusy: false, SelectedSupplier: not null } viewModel) return;
         viewModel.Edit(viewModel.SelectedSupplier);
-        new SupplierEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog();
+        if (new SupplierEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog() == true)
+            SupplierSaved?.Invoke(this, EventArgs.Empty);
     }
 
     /* Carga compras del proveedor seleccionado. */

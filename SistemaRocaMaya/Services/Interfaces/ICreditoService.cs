@@ -23,6 +23,7 @@ public interface ICreditoService
     Task<Credito?> ObtenerPorIdAsync(int creditoId);
     /* Lista créditos asociados al cliente. */
     Task<IReadOnlyList<Credito>> ObtenerPorClienteAsync(int clienteId);
+    Task<IReadOnlyList<FacturaCreditoCliente>> ObtenerFacturasClienteAsync(int clienteId);
     /* Lista créditos con saldos pendientes. */
     Task<IReadOnlyList<Credito>> ObtenerPendientesAsync();
     Task<IReadOnlyList<VentaCreditoSesion>> ObtenerVentasSesionActualAsync();

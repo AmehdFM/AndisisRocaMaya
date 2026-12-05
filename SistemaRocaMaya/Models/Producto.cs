@@ -20,5 +20,6 @@ public class Producto
     public decimal? PrecioVenta { get; set; }
     public decimal? Costo { get; set; }
     public int? Cantidad { get; set; }
+    public int? ProveedorID { get; set; }
     public bool TieneExistencias => Cantidad > 0;
 }

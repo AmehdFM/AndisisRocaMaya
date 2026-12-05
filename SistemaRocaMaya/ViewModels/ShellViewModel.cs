@@ -109,7 +109,7 @@ public partial class ShellViewModel : ViewModelBase
         IsSignedOut = false;
         OnPropertyChanged(nameof(SessionLabel));
         var sections = IsManager
-            ? new[] { "Ventas", "Clientes", "Crédito", "Inventario", "Compras", "Proveedores" }
+            ? new[] { "Ventas", "Clientes", "Crédito", "Productos", "Compras" }
                 .Concat(AccountingViewModel.Sections).Append("Kardex PEPS")
             : new[] { "Caja", "Crédito", "Inventario" };
         ReplaceItems(Sections, sections);
@@ -198,13 +198,13 @@ public partial class ShellViewModel : ViewModelBase
                 "Ventas" => Sales,
                 "Clientes" => Customers,
                 "Crédito" => Credits,
-                "Inventario" or "Kardex PEPS" => Inventory,
+                "Productos" or "Inventario" or "Kardex PEPS" => Inventory,
                 "Compras" => Purchases,
-                "Proveedores" => Suppliers,
                 SettingsSection => Settings,
                 _ => throw new InvalidOperationException("Sección no encontrada.")
             };
         }
+        Inventory.ShowProductEditor = section == "Productos";
         CurrentSectionTitle = section;
         IsFocusMode = false;
         await CurrentViewModel.LoadAsync();

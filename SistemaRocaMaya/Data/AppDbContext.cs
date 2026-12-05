@@ -77,6 +77,8 @@ public class AppDbContext : DbContext
             entity.HasKey(e => e.ProductoID);
             entity.Property(e => e.PrecioVenta).HasColumnType("REAL");
             entity.Property(e => e.Costo).HasColumnType("REAL");
+            entity.HasOne<Proveedor>().WithMany().HasForeignKey(e => e.ProveedorID)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<FacturaCompra>(entity =>

@@ -3,7 +3,7 @@ using SistemaRocaMaya.Models;
 namespace SistemaRocaMaya.Services.Resultados;
 
 public sealed record VentaSesion(string Factura, DateTime? Fecha, string Cliente, string Producto,
-    int? Cantidad, decimal? Precio, decimal Total, string TipoPago);
+    int? Cantidad, decimal? Precio, decimal Total, string TipoPago, decimal? TotalFactura = null);
 
 /*
 Representa cantidades consumidas desde entradas antiguas con su costo unitario.

@@ -26,8 +26,6 @@ Atributos:
 - _agingSearchText: Recibe criterio para filtrar clientes.
 - _agingAsOfDate: Determina fecha del informe crediticio.
 - CustomersWithCredit: Agrupa clientes con créditos registrados.
-- CustomerCredits: Agrupa créditos del cliente seleccionado.
-- SelectedCreditPayments: Agrupa abonos del crédito seleccionado.
 - AgingCustomers: Contiene saldos clasificados por antigüedad.
 - SelectedCustomerBalanceText: Presenta saldo seleccionado con formato.
 
@@ -38,7 +36,6 @@ Métodos:
 - OnSelectedCustomerChanged(): Limpia créditos al cambiar cliente.
 - OnSelectedCreditChanged(): Limpia abonos al cambiar crédito.
 - LoadCustomerCreditsAsync(): Carga créditos del cliente seleccionado.
-- LoadPaymentsAsync(): Carga abonos del crédito seleccionado.
 - RegisterPaymentAsync(): Registra abono verificando autorización necesaria.
 - LoadAgingAsync(): Carga saldos clasificados por antigüedad.
 - ExportAgingReportAsync(): Exporta antigüedad de saldos consultada.
@@ -84,11 +81,22 @@ public partial class CreditsViewModel : ViewModelBase
     [ObservableProperty]
     private DateTime _agingAsOfDate = DateTime.Today;
 
+    [ObservableProperty]
+    private string _agingOrder = "Mayor atraso";
+
+    [ObservableProperty]
+    private string _agingLimit = "5 clientes";
+
+    public IReadOnlyList<string> AgingOrders { get; } = ["Mayor atraso", "Mayor saldo"];
+    public IReadOnlyList<string> AgingLimits { get; } = ["5 clientes", "10 clientes", "Todos"];
+    public ObservableCollection<FacturaCreditoCliente> CustomerInvoices { get; } = [];
+    public ObservableCollection<AgingCustomerCard> RankedCustomers { get; } = [];
+    public ObservableCollection<AgingBar> BalanceBars { get; } = [];
+    public ObservableCollection<AgingBar> OverdueBars { get; } = [];
+
     public ObservableCollection<VentaCreditoSesion> CustomerSessionSales { get; } = [];
 
     public ObservableCollection<Cliente> CustomersWithCredit { get; } = [];
-    public ObservableCollection<Credito> CustomerCredits { get; } = [];
-    public ObservableCollection<AbonoCredito> SelectedCreditPayments { get; } = [];
     private ReportSnapshot<AntiguedadSaldo>? _appliedAging;
 
     public ObservableCollection<AntiguedadSaldo> AgingCustomers { get; } = [];
@@ -116,14 +124,11 @@ public partial class CreditsViewModel : ViewModelBase
     /* Limpia créditos al cambiar cliente. */
     partial void OnSelectedCustomerChanged(Cliente? value)
     {
-        CustomerCredits.Clear();
+        CustomerInvoices.Clear();
         CustomerSessionSales.Clear();
         SelectedCustomerBalance = 0m;
         SelectedCredit = null;
     }
-
-    /* Limpia abonos al cambiar crédito. */
-    partial void OnSelectedCreditChanged(Credito? value) => SelectedCreditPayments.Clear();
 
     /* Carga créditos del cliente seleccionado. */
     [RelayCommand]
@@ -131,14 +136,6 @@ public partial class CreditsViewModel : ViewModelBase
     {
         var customer = SelectedCustomer ?? throw new InvalidOperationException("Selecciona un cliente.");
         await RefreshCreditsAsync(customer.ClienteID);
-    });
-
-    /* Carga abonos del crédito seleccionado. */
-    [RelayCommand]
-    public Task LoadPaymentsAsync() => RunAsync(async () =>
-    {
-        var credit = SelectedCredit ?? throw new InvalidOperationException("Selecciona un crédito.");
-        await RefreshPaymentsAsync(credit.CreditoID);
     });
 
     /* Registra abono verificando autorización necesaria. */
@@ -161,11 +158,6 @@ public partial class CreditsViewModel : ViewModelBase
         await _creditoService.RegistrarAbonoAsync(credit.CreditoID, PaymentAmount, requiereCajaAbierta: !IsManager, soloSesionActual: !IsManager);
         PaymentAmount = 0m;
         await RefreshCreditsAsync(credit.ClienteID!.Value);
-        if (IsManager && SelectedCustomer?.ClienteID == credit.ClienteID)
-        {
-            SelectedCredit = CustomerCredits.Single(item => item.CreditoID == credit.CreditoID);
-            await RefreshPaymentsAsync(credit.CreditoID);
-        }
         StatusMessage = "Abono registrado.";
     });
 
@@ -176,6 +168,58 @@ public partial class CreditsViewModel : ViewModelBase
         var snapshot = await QueryAgingAsync();
         ReplaceItems(AgingCustomers, snapshot.Rows);
         _appliedAging = snapshot;
+        RefreshAgingCharts();
+    });
+
+    partial void OnAgingOrderChanged(string value) => RefreshAgingCharts();
+    partial void OnAgingLimitChanged(string value) => RefreshAgingCharts();
+
+    private void RefreshAgingCharts()
+    {
+        var customers = AgingCustomers.GroupBy(row => new { row.ClienteID, row.ClienteNombre })
+            .Select(group => new AgingCustomerCard(group.Key.ClienteID, group.Key.ClienteNombre,
+                group.Sum(row => row.Saldo), group.Max(row => row.DiasMora)));
+        var ordered = AgingOrder == "Mayor saldo"
+            ? customers.OrderByDescending(customer => customer.Balance).ThenByDescending(customer => customer.Days)
+            : customers.OrderByDescending(customer => customer.Days).ThenByDescending(customer => customer.Balance);
+        var limit = AgingLimit switch
+        {
+            "5 clientes" => 5,
+            "10 clientes" => 10,
+            _ => int.MaxValue
+        };
+        var visible = ordered.ThenBy(customer => customer.Name).Take(limit).ToArray();
+        var maxBalance = Math.Max(1m, visible.Select(customer => customer.Balance).DefaultIfEmpty().Max());
+        var maxDays = Math.Max(1, visible.Select(customer => customer.Days).DefaultIfEmpty().Max());
+
+        ReplaceItems(RankedCustomers, visible);
+        ReplaceItems(BalanceBars, visible.Select(customer => new AgingBar(customer.Name,
+            $"L {customer.Balance:N2}", (double)(customer.Balance / maxBalance),
+            customer.Balance <= 500m ? "Bajo" : customer.Balance <= 1000m ? "Medio" : "Alto")));
+        ReplaceItems(OverdueBars, visible.Select(customer => new AgingBar(customer.Name,
+            $"{customer.Days} días", (double)customer.Days / maxDays,
+            customer.Days <= 15 ? "Bajo" : customer.Days <= 30 ? "Medio" : "Alto")));
+    }
+
+    public Task OpenAgingCustomerAsync(int customerId) => RunAsync(async () =>
+    {
+        RequireManager();
+        var customer = CustomersWithCredit.FirstOrDefault(item => item.ClienteID == customerId);
+        if (customer is null)
+        {
+            SearchText = "";
+            await RefreshCustomersAsync();
+            customer = CustomersWithCredit.FirstOrDefault(item => item.ClienteID == customerId);
+        }
+        if (customer is null)
+        {
+            customer = await _clienteService.ObtenerPorIdAsync(customerId)
+                ?? throw new InvalidOperationException("No se encontró el cliente.");
+            CustomersWithCredit.Add(customer);
+        }
+
+        SelectedCustomer = customer;
+        await RefreshCreditsAsync(customerId);
     });
 
     /* Exporta antigüedad de saldos consultada. */
@@ -225,20 +269,11 @@ public partial class CreditsViewModel : ViewModelBase
             return;
         }
 
-        var credits = await _creditoService.ObtenerPorClienteAsync(customerId);
-        var balance = await _creditoService.ObtenerSaldoClienteAsync(customerId);
+        var invoices = await _creditoService.ObtenerFacturasClienteAsync(customerId);
         if (SelectedCustomer?.ClienteID != customerId) return;
-        ReplaceItems(CustomerCredits, credits);
-        SelectedCustomerBalance = balance;
+        ReplaceItems(CustomerInvoices, invoices);
+        SelectedCustomerBalance = invoices.Sum(invoice => invoice.Saldo);
         SelectedCredit = null;
-    }
-
-    /* Actualiza abonos del crédito seleccionado. */
-    private async Task RefreshPaymentsAsync(int creditId)
-    {
-        var payments = await _creditoService.ObtenerAbonosAsync(creditId);
-        if (SelectedCredit?.CreditoID != creditId) return;
-        ReplaceItems(SelectedCreditPayments, payments);
     }
 
     /* Consulta antigüedad filtrada por cliente. */
@@ -270,4 +305,11 @@ public partial class CreditsViewModel : ViewModelBase
                 Money(row.Mora31A60), Money(row.Mora61A90), Money(row.MoraMayor90)])).ToArray(),
             landscape: true, notes: [$"Saldo total: {Money(rows.Sum(row => row.Saldo))}"]);
     }
+}
+
+public sealed record AgingCustomerCard(int Id, string Name, decimal Balance, int Days);
+
+public sealed record AgingBar(string Name, string Value, double Fraction, string Level)
+{
+    public double Height => Math.Max(0, Fraction) * 110;
 }

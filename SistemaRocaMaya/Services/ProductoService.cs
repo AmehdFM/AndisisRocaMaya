@@ -110,6 +110,7 @@ public class ProductoService : IProductoService
         actual.ProductoCodigo = producto.ProductoCodigo;
         actual.Nombre = producto.Nombre;
         actual.PrecioVenta = producto.PrecioVenta;
+        actual.ProveedorID = producto.ProveedorID;
         await _context.SaveChangesAsync();
         return actual;
     }

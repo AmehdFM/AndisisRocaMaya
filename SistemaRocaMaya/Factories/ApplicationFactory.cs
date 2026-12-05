@@ -78,7 +78,7 @@ public class ApplicationFactory : IDisposable
         new PosViewModel(_products, _customers, _sales, _cash, _configuration, _authentication),
         new CustomersViewModel(_customers, _authentication),
         new CreditsViewModel(_customers, _credits, _reports, _configuration, _authentication),
-        new InventoryViewModel(_products, _inventory, _reports, _configuration, _authentication),
+        new InventoryViewModel(_products, _inventory, _reports, _configuration, _suppliers, _authentication),
         new PurchasesViewModel(_purchases, _products, _suppliers, _reports, _configuration, _authentication),
         new SuppliersViewModel(_suppliers, _purchases, _authentication),
         new SalesViewModel(_cash, _reports, _configuration, _authentication),

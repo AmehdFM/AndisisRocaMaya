@@ -40,7 +40,6 @@ Atributos:
 Métodos:
 - PurchasesViewModel(): Recibe servicios para registrar compras.
 - LoadAsync(): Carga catálogos y compras registradas.
-- SearchProductsAsync(): Busca productos para agregar compras.
 - AddProduct(): Agrega producto al detalle pendiente.
 - RemoveProduct(): Retira detalle de compra pendiente.
 - RegisterPurchaseAsync(): Registra compra y actualiza consultas.
@@ -85,9 +84,6 @@ public partial class PurchasesViewModel : ViewModelBase
     private decimal _lineTax;
 
     [ObservableProperty]
-    private string _productSearchText = "";
-
-    [ObservableProperty]
     private string _reportProductSearchText = "";
 
     [ObservableProperty]
@@ -95,6 +91,11 @@ public partial class PurchasesViewModel : ViewModelBase
 
     [ObservableProperty]
     private DateTime _reportEndDate = DateTime.Today;
+
+    private IReadOnlyList<Producto> _catalog = [];
+
+    public bool CanChangeSupplier => ProductRows.Count == 0;
+    public decimal LineSubtotal => Quantity * UnitCost;
 
     public ObservableCollection<Proveedor> Suppliers { get; } = [];
     public ObservableCollection<Producto> Products { get; } = [];
@@ -123,34 +124,82 @@ public partial class PurchasesViewModel : ViewModelBase
     public override Task LoadAsync() => RunAsync(async () =>
     {
         RequireManager();
-        ReplaceItems(Suppliers, await _proveedorService.ObtenerTodosAsync());
-        ReplaceItems(Products, await _productoService.BuscarAsync(ProductSearchText));
+        await RefreshSuppliersAsync();
+        await RefreshProductsAsync();
         await RefreshPurchasesAsync();
     });
 
-    /* Busca productos para agregar compras. */
-    [RelayCommand]
-    public Task SearchProductsAsync() => RunAsync(async () =>
+    public Task ReloadSuppliersAsync() => RunAsync(async () =>
     {
         RequireManager();
-        ReplaceItems(Products, await _productoService.BuscarAsync(ProductSearchText));
+        await RefreshSuppliersAsync();
     });
+
+    private async Task RefreshSuppliersAsync()
+    {
+        var supplierId = SelectedSupplier?.ProveedorID;
+        var reportSupplierId = SelectedReportSupplier?.ProveedorID;
+        ReplaceItems(Suppliers, await _proveedorService.ObtenerTodosAsync());
+        SelectedSupplier = Suppliers.FirstOrDefault(item => item.ProveedorID == supplierId);
+        SelectedReportSupplier = Suppliers.FirstOrDefault(item => item.ProveedorID == reportSupplierId);
+    }
+
+    partial void OnSelectedSupplierChanged(Proveedor? value) => FilterProducts();
+    partial void OnSelectedProductChanged(Producto? value) => UnitCost = value?.Costo ?? 0m;
+    partial void OnQuantityChanged(int value) => OnPropertyChanged(nameof(LineSubtotal));
+    partial void OnUnitCostChanged(decimal value) => OnPropertyChanged(nameof(LineSubtotal));
+
+    public Task SelectNewProductAsync(int productId) => RunAsync(async () =>
+    {
+        RequireManager();
+        await RefreshProductsAsync();
+        SelectedProduct = Products.FirstOrDefault(item => item.ProductoID == productId);
+    });
+
+    public Task OpenSupplierHistoryAsync(int supplierId, DateTime from, DateTime to) => RunAsync(async () =>
+    {
+        RequireManager();
+        await RefreshSuppliersAsync();
+        _appliedPurchaseReport = null;
+        PurchaseCostRows.Clear();
+        SelectedReportSupplier = Suppliers.FirstOrDefault(item => item.ProveedorID == supplierId);
+        ReportStartDate = from;
+        ReportEndDate = to;
+        ReportProductSearchText = "";
+        await ApplyReportAsync();
+    });
+
+    private async Task RefreshProductsAsync()
+    {
+        _catalog = await _productoService.ObtenerTodosAsync();
+        FilterProducts();
+    }
+
+    private void FilterProducts()
+    {
+        var supplier = SelectedSupplier;
+        SelectedProduct = null;
+        ReplaceItems(Products, supplier is null ? [] :
+            _catalog.Where(item => item.ProveedorID == supplier.ProveedorID));
+    }
 
     /* Agrega producto al detalle pendiente. */
     [RelayCommand]
     public void AddProduct()
     {
         if (IsBusy) return;
-        if (!IsManager || SelectedProduct is null || Quantity <= 0 || UnitCost < 0 || LineTax < 0)
+        if (!IsManager || SelectedProduct is null || SelectedSupplier is null ||
+            SelectedProduct.ProveedorID != SelectedSupplier.ProveedorID || Quantity <= 0 || UnitCost < 0 || LineTax < 0)
         {
             StatusMessage = "Selecciona un producto e indica cantidad, costo e impuesto válidos.";
             return;
         }
         ProductRows.Add(new(SelectedProduct, Quantity, UnitCost, LineTax));
         Quantity = 1;
-        UnitCost = 0m;
+        UnitCost = SelectedProduct.Costo ?? 0m;
         LineTax = 0m;
         OnPropertyChanged(nameof(PurchaseTotalText));
+        OnPropertyChanged(nameof(CanChangeSupplier));
     }
 
     /* Retira detalle de compra pendiente. */
@@ -160,6 +209,7 @@ public partial class PurchasesViewModel : ViewModelBase
         if (IsBusy || row is null) return;
         ProductRows.Remove(row);
         OnPropertyChanged(nameof(PurchaseTotalText));
+        OnPropertyChanged(nameof(CanChangeSupplier));
     }
 
     /* Registra compra y actualiza consultas. */
@@ -168,6 +218,11 @@ public partial class PurchasesViewModel : ViewModelBase
     {
         RequireManager();
         var supplier = SelectedSupplier ?? throw new InvalidOperationException("Selecciona un proveedor.");
+        var currentProducts = await _productoService.ObtenerTodosAsync();
+        var supplierProductIds = currentProducts.Where(item => item.ProveedorID == supplier.ProveedorID)
+            .Select(item => item.ProductoID).ToHashSet();
+        if (ProductRows.Any(row => !supplierProductIds.Contains(row.Product.ProductoID)))
+            throw new InvalidOperationException("Hay productos del carrito que ya no están asignados al proveedor.");
         var invoice = new FacturaCompra
         {
             ProveedorID = supplier.ProveedorID,
@@ -184,8 +239,9 @@ public partial class PurchasesViewModel : ViewModelBase
         await _compraService.RegistrarAsync(invoice, lines);
         ProductRows.Clear();
         OnPropertyChanged(nameof(PurchaseTotalText));
+        OnPropertyChanged(nameof(CanChangeSupplier));
         await RefreshPurchasesAsync();
-        ReplaceItems(Products, await _productoService.BuscarAsync(ProductSearchText));
+        await RefreshProductsAsync();
         StatusMessage = "Compra registrada.";
     });
 
@@ -199,12 +255,14 @@ public partial class PurchasesViewModel : ViewModelBase
 
     /* Carga historial comparativo del proveedor. */
     [RelayCommand]
-    public Task LoadReportAsync() => RunAsync(async () =>
+    public Task LoadReportAsync() => RunAsync(ApplyReportAsync);
+
+    private async Task ApplyReportAsync()
     {
         var snapshot = await QueryPurchaseReportAsync();
         ReplaceItems(PurchaseCostRows, snapshot.Rows);
         _appliedPurchaseReport = snapshot;
-    });
+    }
 
     /* Exporta historial de compras seleccionado. */
     [RelayCommand]

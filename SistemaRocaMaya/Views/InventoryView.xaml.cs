@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using SistemaRocaMaya.Models;
 using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
@@ -24,16 +25,32 @@ public partial class InventoryView : UserControl
     {
         if (DataContext is not InventoryViewModel { IsManager: true, IsBusy: false } viewModel) return;
         viewModel.New();
-        new ProductEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog();
+        ShowEditor(viewModel);
     }
 
     /* Abre formulario del producto seleccionado. */
     private void EditProduct_Click(object sender, RoutedEventArgs e)
     {
-        if (DataContext is not InventoryViewModel { IsManager: true, IsBusy: false, SelectedProduct: not null } viewModel) return;
-        viewModel.Edit(viewModel.SelectedProduct);
-        new ProductEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog();
+        if (DataContext is not InventoryViewModel { IsManager: true, IsBusy: false } viewModel) return;
+        var product = (sender as Button)?.Tag as Producto ?? viewModel.SelectedProduct;
+        if (product is null) return;
+        viewModel.Edit(product);
+        ShowEditor(viewModel);
     }
+
+    private void ShowEditor(InventoryViewModel viewModel)
+    {
+        if (!viewModel.ShowProductEditor)
+        {
+            new ProductEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog();
+            return;
+        }
+
+        Editor.Prepare(viewModel);
+        Editor.Visibility = Visibility.Visible;
+    }
+
+    private void CloseEditor(object? sender, EventArgs e) => Editor.Visibility = Visibility.Collapsed;
 
     /* Carga historial del producto seleccionado. */
     private async void Product_SelectionChanged(object sender, SelectionChangedEventArgs e)

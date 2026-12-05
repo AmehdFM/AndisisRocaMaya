@@ -46,6 +46,41 @@ public class CreditoService : ICreditoService
         await _context.Credito.AsNoTracking().Where(c => c.ClienteID == clienteId)
             .OrderByDescending(c => c.FechaInicio).ToListAsync();
 
+    public async Task<IReadOnlyList<FacturaCreditoCliente>> ObtenerFacturasClienteAsync(int clienteId)
+    {
+        var creditos = await ObtenerPorClienteAsync(clienteId);
+        if (creditos.Count == 0) return [];
+        var facturaIds = creditos.Select(credito => credito.FacturaVentaID).OfType<int>().ToArray();
+        var creditoIds = creditos.Select(credito => (int?)credito.CreditoID).ToArray();
+
+        var facturas = await _context.FacturaVenta.AsNoTracking()
+            .Where(factura => facturaIds.Contains(factura.FacturaVentaID))
+            .ToDictionaryAsync(factura => factura.FacturaVentaID);
+
+        var lineas = await (from detalle in _context.FacturaVentaDetalle.AsNoTracking()
+                            join producto in _context.Producto.AsNoTracking()
+                                on detalle.ProductoID equals (int?)producto.ProductoID into productos
+                            from producto in productos.DefaultIfEmpty()
+                            where detalle.FacturaVentaID.HasValue && facturaIds.Contains(detalle.FacturaVentaID.Value)
+                            orderby detalle.FacturaVentaDetalleID
+                            select new { detalle.FacturaVentaID, detalle.ProductoID, detalle.Cantidad, detalle.PrecioUnitario,
+                                detalle.Subtotal, detalle.Impuesto, producto.Nombre }).ToListAsync();
+
+        var abonos = await _context.AbonoCredito.AsNoTracking().Where(abono => creditoIds.Contains(abono.CreditoID))
+            .OrderBy(abono => abono.Fecha).ThenBy(abono => abono.AbonoCreditoID).ToListAsync();
+
+        var productosPorFactura = lineas.GroupBy(linea => new
+            { linea.FacturaVentaID, linea.ProductoID, linea.Nombre, linea.PrecioUnitario })
+            .ToLookup(grupo => grupo.Key.FacturaVentaID, grupo => new ProductoCreditoCliente(
+                grupo.Key.Nombre ?? "Producto", grupo.Sum(linea => linea.Cantidad ?? 0), grupo.Key.PrecioUnitario,
+                grupo.Sum(linea => (linea.Subtotal ?? 0m) + (linea.Impuesto ?? 0m))));
+        var abonosPorCredito = abonos.ToLookup(abono => abono.CreditoID);
+
+        return creditos.Select(credito => new FacturaCreditoCliente(credito,
+            credito.FacturaVentaID is { } facturaId ? facturas.GetValueOrDefault(facturaId) : null,
+            productosPorFactura[credito.FacturaVentaID].ToArray(), abonosPorCredito[credito.CreditoID].ToArray())).ToArray();
+    }
+
     /* Lista créditos con saldos pendientes. */
     public async Task<IReadOnlyList<Credito>> ObtenerPendientesAsync() =>
         await _context.Credito.AsNoTracking().Where(c => c.SaldoCapital > 0 || c.SaldoInteres > 0)
