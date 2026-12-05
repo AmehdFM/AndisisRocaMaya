@@ -1,4 +1,5 @@
 using SistemaRocaMaya.Models;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace SistemaRocaMaya.ViewModels;
 
@@ -15,8 +16,28 @@ Atributos:
 Métodos:
 Ninguno.
 */
-public sealed record CartItemViewModel(Producto Product, int Quantity, decimal UnitPrice)
+public sealed class CartItemViewModel : ObservableObject
 {
+    private int _quantity;
+
+    public Producto Product { get; }
+    public decimal UnitPrice { get; }
     public string Name => Product.Nombre ?? "";
     public decimal LineTotal => Quantity * UnitPrice;
+
+    public int Quantity
+    {
+        get => _quantity;
+        internal set
+        {
+            if (SetProperty(ref _quantity, value)) OnPropertyChanged(nameof(LineTotal));
+        }
+    }
+
+    public CartItemViewModel(Producto product, int quantity, decimal unitPrice)
+    {
+        Product = product;
+        _quantity = quantity;
+        UnitPrice = unitPrice;
+    }
 }

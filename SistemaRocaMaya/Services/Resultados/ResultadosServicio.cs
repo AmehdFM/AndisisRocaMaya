@@ -120,7 +120,7 @@ Atributos:
 - ClienteID: Identificador del cliente del crédito.
 - ClienteNombre: Nombre del cliente del crédito.
 - CreditoID: Identificador del crédito comercial asociado.
-- FechaVencimiento: Fecha límite para liquidar crédito.
+- FechaVencimiento: Fecha límite opcional para liquidar crédito.
 - Saldo: Importe pendiente o acumulado calculado.
 - DiasMora: Días transcurridos desde vencimiento crediticio.
 - Vigente: Saldo sin días de mora.
@@ -132,7 +132,7 @@ Métodos:
 Ninguno.
 */
 public sealed record AntiguedadSaldo(int ClienteID, string ClienteNombre, int CreditoID,
-    DateOnly FechaVencimiento, decimal Saldo, int DiasMora, decimal Vigente,
+    DateOnly? FechaVencimiento, decimal Saldo, int DiasMora, decimal Vigente,
     decimal Mora1A30, decimal Mora31A60, decimal Mora61A90, decimal MoraMayor90);
 
 /*

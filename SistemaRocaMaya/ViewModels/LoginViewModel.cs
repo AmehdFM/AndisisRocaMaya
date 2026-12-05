@@ -57,10 +57,9 @@ public partial class LoginViewModel : ViewModelBase
         {
             UsernameError = null;
             PasswordError = null;
-            if (Username.Length == 0 || !ManagerCredentials.HasValidUsernameCharacters(Username))
+            if (string.IsNullOrWhiteSpace(Username))
             {
-                UsernameError = Username.Length == 0 ? "Ingrese un usuario"
-                    : "El usuario solo admite letras, números, guion, guion bajo y punto.";
+                UsernameError = "Ingrese un usuario";
                 return;
             }
 

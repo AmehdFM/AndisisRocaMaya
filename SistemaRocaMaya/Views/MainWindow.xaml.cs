@@ -138,8 +138,7 @@ public partial class MainWindow : Window
     private void UsernameBox_TextChanged(object sender, RoutedEventArgs e)
     {
         if (DataContext is not LoginViewModel model) return;
-        model.UsernameError = ManagerCredentials.HasValidUsernameCharacters(UsernameBox.Text)
-            ? null : "El usuario solo admite letras, números, guion, guion bajo y punto.";
+        model.UsernameError = null;
     }
 
     private void ManagerPassword_Changed(object sender, RoutedEventArgs e)

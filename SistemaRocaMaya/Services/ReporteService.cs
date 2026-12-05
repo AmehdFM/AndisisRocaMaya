@@ -167,8 +167,8 @@ public class ReporteService : IReporteService
         foreach (var credito in creditos)
         {
             if (credito.ClienteID is not int clienteId || !clientes.TryGetValue(clienteId, out var cliente)
-                || credito.FechaVencimiento is not DateOnly vencimiento || credito.MontoCapital is null)
-                throw new InvalidOperationException("Un crédito no tiene cliente, capital o vencimiento válido.");
+                || credito.MontoCapital is null)
+                throw new InvalidOperationException("Un crédito no tiene cliente o capital válido.");
             var pagos = abonos.Where(a => a.CreditoID == credito.CreditoID).ToArray();
             var pagosAlCorte = pagos.Where(a => a.Fecha <= fin).ToArray();
             var capital = credito.MontoCapital.Value - pagosAlCorte.Sum(a => a.AbonoCapital ?? 0m);
@@ -176,8 +176,8 @@ public class ReporteService : IReporteService
                 - pagosAlCorte.Sum(a => a.AbonoInteres ?? 0m);
             var saldo = capital + interes;
             if (saldo <= 0) continue;
-            var dias = Math.Max(0, fechaCorte.DayNumber - vencimiento.DayNumber);
-            filas.Add(new(clienteId, cliente.Nombre ?? "", credito.CreditoID, vencimiento, saldo, dias,
+            var dias = credito.FechaVencimiento is DateOnly vencimiento ? Math.Max(0, fechaCorte.DayNumber - vencimiento.DayNumber) : 0;
+            filas.Add(new(clienteId, cliente.Nombre ?? "", credito.CreditoID, credito.FechaVencimiento, saldo, dias,
                 dias == 0 ? saldo : 0m, dias is >= 1 and <= 30 ? saldo : 0m,
                 dias is >= 31 and <= 60 ? saldo : 0m, dias is >= 61 and <= 90 ? saldo : 0m, dias > 90 ? saldo : 0m));
         }

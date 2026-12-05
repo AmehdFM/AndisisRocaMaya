@@ -2,9 +2,6 @@ namespace SistemaRocaMaya.Services;
 
 internal static class ManagerCredentials
 {
-    internal static bool HasValidUsernameCharacters(string username) =>
-        username.All(character => char.IsLetterOrDigit(character) || character is '_' or '-' or '.');
-
     internal static string? PasswordError(string password)
     {
         if (password.Length < 8) return "La contraseña debe tener al menos 8 caracteres.";

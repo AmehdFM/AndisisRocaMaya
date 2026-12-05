@@ -79,7 +79,7 @@ public class CreditoService : ICreditoService
             var inicio = DateOnly.FromDateTime(factura.Fecha.Value);
             if (credito.FechaInicio.HasValue && credito.FechaInicio != inicio)
                 throw new ArgumentException("La fecha inicial debe coincidir con la fecha de la venta.");
-            if (credito.FechaVencimiento is null || credito.FechaVencimiento < inicio)
+            if (credito.FechaVencimiento.HasValue && credito.FechaVencimiento < inicio)
                 throw new ArgumentException("Indica un vencimiento igual o posterior al inicio.");
             credito.FechaInicio = inicio;
             credito.TasaInteres ??= 0m;
@@ -108,7 +108,7 @@ public class CreditoService : ICreditoService
                 throw new ArgumentException("El abono debe ser positivo y tener hasta dos decimales.");
             var credito = await _context.Credito.FindAsync(creditoId)
                 ?? throw new InvalidOperationException("Crédito no encontrado.");
-            if (credito.FechaInicio is null || credito.FechaVencimiento is null
+            if (credito.FechaInicio is null
                 || credito.SaldoCapital is null or < 0 || credito.SaldoInteres is null or < 0)
                 throw new InvalidOperationException("El crédito no tiene fechas y saldos válidos.");
             if (monto > credito.SaldoCapital + credito.SaldoInteres)
@@ -148,7 +148,7 @@ public class CreditoService : ICreditoService
         var creditos = await _context.Credito.ToListAsync();
         foreach (var credito in creditos)
         {
-            if (credito.SaldoCapital is null or < 0 || credito.SaldoInteres is null or < 0 || credito.FechaVencimiento is null)
+            if (credito.SaldoCapital is null or < 0 || credito.SaldoInteres is null or < 0)
                 throw new InvalidOperationException("Un crédito no tiene saldo o vencimiento válido.");
             credito.Estado = credito.SaldoCapital + credito.SaldoInteres == 0m ? EstadoCredito.Liquidado
                 : credito.FechaVencimiento < fechaCorte ? EstadoCredito.Vencido : EstadoCredito.Vigente;

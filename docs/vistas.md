@@ -32,9 +32,9 @@ No se cambia de pantalla ni se cierra la sesión mientras una operación está e
 
 Clientes, proveedores e inventario mantienen sus listas y paneles de detalle con diálogos sobre los mismos ViewModels. El modo empleado consulta sin editar catálogos. Las selecciones consultan detalles con await y respetan IsBusy.
 
-El acceso de empleado muestra `EJM: 0000` cuando el campo está vacío y sin foco. El botón recibe el foco al completar la preparación de la base y al validar un intento vacío. El acceso de gerencia conserva su formulario y validación.
+El acceso de empleado muestra `EJM: 0000` cuando el campo está vacío y sin foco. El botón recibe el foco al completar la preparación de la base y al validar un intento vacío. El nombre de usuario de gerencia acepta espacios y símbolos tanto al crearlo como al iniciar sesión; se comprueban el campo vacío, la cuenta existente y la contraseña.
 
-Caja es una pantalla de empleado y mantiene catálogo de tarjetas, carrito, selección de cliente y teclado de efectivo. El vencimiento y la tasa del crédito son entradas explícitas. El conteo de caja acepta fracciones y desplaza su lista de denominaciones. Las autorizaciones de apertura y abonos respetan las opciones configuradas.
+Caja es una pantalla de empleado. Las tarjetas muestran nombre, código y precio con Agregar. La cantidad se edita en el carrito y admite enteros positivos hasta las existencias cargadas; agregar de nuevo un producto incrementa su misma fila. El cliente del crédito se selecciona en un ComboBox y Crear cliente reutiliza el formulario existente, guardando y seleccionando el registro nuevo. Los nuevos créditos de Caja no tienen vencimiento ni intereses. El conteo de caja acepta fracciones y desplaza su lista de denominaciones. Las autorizaciones de apertura y abonos respetan las opciones configuradas.
 
 Compras conserva registro, compras recientes y reporte por proveedor. La entrada de cantidades, costo e impuesto genera filas de borrador; el servicio valida y registra la factura completa. El alta de productos navega a Inventario.
 

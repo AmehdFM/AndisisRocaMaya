@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Globalization;
 using SistemaRocaMaya.Models;
 using SistemaRocaMaya.ViewModels;
 
@@ -12,7 +14,7 @@ Ninguno.
 Métodos:
 - PosView: Inicializa componentes visuales para ventas.
 - AddProduct_Click: Valida cantidad y agrega producto.
-- ChooseCustomer_Click: Abre selector y asigna cliente.
+- CreateCustomer_Click: Abre formulario y selecciona el cliente creado.
 - Checkout_Click: Confirma condiciones y procesa venta.
 - ToggleCashSession_Click: Coordina apertura o cierre monetario.
 */
@@ -24,33 +26,69 @@ public partial class PosView : UserControl
         InitializeComponent();
     }
 
-    /* Valida cantidad y agrega producto. */
+    /* Agrega una unidad o incrementa la fila existente. */
     private void AddProduct_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not PosViewModel viewModel || viewModel.IsBusy
-            || sender is not Button { Tag: Producto product, Parent: Grid grid }) return;
+            || sender is not Button { Tag: Producto product }) return;
         if (!FormRoot.BindingGroup.CommitEdit()) return;
-        var quantityBox = grid.Children.OfType<TextBox>().First();
-        if (!int.TryParse(quantityBox.Text, out var quantity) || quantity <= 0)
-        {
-            viewModel.StatusMessage = "La cantidad debe ser un número entero mayor que cero.";
-            return;
-        }
-        viewModel.Quantity = quantity;
         viewModel.AddProduct(product);
-        quantityBox.Text = "1";
     }
 
-    /* Abre selector y asigna cliente. */
-    private void ChooseCustomer_Click(object sender, RoutedEventArgs e)
+    private bool IsValidQuantity(TextBox box, string text) =>
+        box.DataContext is CartItemViewModel item && DataContext is PosViewModel model
+        && int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var quantity)
+        && quantity > 0 && quantity <= model.GetAvailableQuantity(item);
+
+    private void Quantity_PreviewTextInput(object sender, TextCompositionEventArgs e)
+    {
+        if (sender is not TextBox box) return;
+        var proposed = box.Text.Remove(box.SelectionStart, box.SelectionLength).Insert(box.SelectionStart, e.Text);
+        e.Handled = !IsValidQuantity(box, proposed);
+    }
+
+    private void Quantity_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Space) e.Handled = true;
+    }
+
+    private void Quantity_Pasting(object sender, DataObjectPastingEventArgs e)
+    {
+        if (sender is not TextBox box || e.DataObject.GetData(DataFormats.UnicodeText) is not string text)
+        {
+            e.CancelCommand();
+            return;
+        }
+        var proposed = box.Text.Remove(box.SelectionStart, box.SelectionLength).Insert(box.SelectionStart, text);
+        if (!IsValidQuantity(box, proposed)) e.CancelCommand();
+    }
+
+    private void Quantity_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (sender is not TextBox { DataContext: CartItemViewModel item } box || box.Text.Length == 0
+            || DataContext is not PosViewModel model) return;
+        if (IsValidQuantity(box, box.Text) && int.TryParse(box.Text, out var quantity)
+            && model.TryChangeQuantity(item, quantity)) return;
+        box.SetCurrentValue(TextBox.TextProperty, item.Quantity.ToString(CultureInfo.InvariantCulture));
+    }
+
+    private void Quantity_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (sender is TextBox { DataContext: CartItemViewModel item } box)
+            box.SetCurrentValue(TextBox.TextProperty, item.Quantity.ToString(CultureInfo.InvariantCulture));
+    }
+
+    /* Reutiliza el formulario de clientes y selecciona el registro guardado. */
+    private async void CreateCustomer_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not PosViewModel viewModel || viewModel.IsBusy
             || Window.GetWindow(this)?.DataContext is not ShellViewModel shell) return;
-        var dialog = new CustomerPickerWindow(viewModel.Customers, viewModel.SelectedCustomer, shell.Customers)
-        {
-            Owner = Window.GetWindow(this)
-        };
-        if (dialog.ShowDialog() == true) viewModel.SelectedCustomer = dialog.SelectedCustomer;
+        shell.Customers.New();
+        var customer = shell.Customers.EditedCustomer;
+        var dialog = new CustomerEditWindow(shell.Customers) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() != true) return;
+        await viewModel.LoadCustomersAsync();
+        viewModel.SelectedCustomer = viewModel.Customers.FirstOrDefault(item => item.ClienteID == customer.ClienteID);
     }
 
     /* Confirma condiciones y procesa venta. */
@@ -66,9 +104,9 @@ public partial class PosView : UserControl
         }
         else
         {
-            if (viewModel.SelectedCustomer is null || viewModel.CreditDueDate is null)
+            if (viewModel.SelectedCustomer is null)
             {
-                viewModel.StatusMessage = "Selecciona un cliente y la fecha de vencimiento del crédito.";
+                viewModel.StatusMessage = "Selecciona un cliente para el crédito.";
                 return;
             }
             if (!viewModel.IsManager)

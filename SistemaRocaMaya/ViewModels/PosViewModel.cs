@@ -19,17 +19,13 @@ Atributos:
 - _cajaService: Accede al servicio de caja.
 - _configuracionService: Accede al servicio de configuración.
 - _searchText: Recibe criterio textual de búsqueda.
-- _selectedProduct: Conserva el producto actualmente seleccionado.
 - _selectedCustomer: Conserva el cliente actualmente seleccionado.
 - _selectedPaymentMethod: Conserva forma de pago seleccionada.
 - _activeCashSession: Conserva sesión de caja abierta.
 - _canOpenCashWithoutAuthorization: Indica permiso para abrir directamente.
-- _quantity: Recibe cantidad de producto solicitada.
 - _openingAmount: Recibe fondo inicial de caja.
 - _closingAmount: Recibe efectivo contado al cierre.
 - _cashReceived: Recibe efectivo entregado al cobrar.
-- _creditDueDate: Recibe vencimiento del crédito solicitado.
-- _interestRate: Recibe tasa del crédito solicitado.
 - _authorizationCode: Recibe código para autorizar operaciones.
 - Products: Agrupa productos disponibles para selección.
 - FilteredProducts: Filtra las tarjetas por nombre o código al escribir.
@@ -38,7 +34,6 @@ Atributos:
 - PaymentMethods: Ofrece formas de pago disponibles.
 - IsCashOpen: Indica existencia de caja abierta.
 - CashActionLabel: Describe acción disponible para caja.
-- CashStatusText: Describe sesión de caja actual.
 - TotalAmount: Calcula importe total del conjunto.
 - TotalText: Presenta importe total con formato.
 - Change: Calcula cambio del efectivo recibido.
@@ -70,9 +65,6 @@ public partial class PosViewModel : ViewModelBase
     private string _searchText = "";
 
     [ObservableProperty]
-    private Producto? _selectedProduct;
-
-    [ObservableProperty]
     private Cliente? _selectedCustomer;
 
     [ObservableProperty]
@@ -80,15 +72,11 @@ public partial class PosViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCashOpen))]
-    [NotifyPropertyChangedFor(nameof(CashStatusText))]
     [NotifyPropertyChangedFor(nameof(CashActionLabel))]
     private SesionCaja? _activeCashSession;
 
     [ObservableProperty]
     private bool _canOpenCashWithoutAuthorization;
-
-    [ObservableProperty]
-    private int _quantity = 1;
 
     [ObservableProperty]
     private decimal _openingAmount;
@@ -101,12 +89,6 @@ public partial class PosViewModel : ViewModelBase
     private decimal _cashReceived;
 
     [ObservableProperty]
-    private DateTime? _creditDueDate;
-
-    [ObservableProperty]
-    private decimal _interestRate;
-
-    [ObservableProperty]
     private string _authorizationCode = "";
 
     public ObservableCollection<Producto> Products { get; } = [];
@@ -116,8 +98,6 @@ public partial class PosViewModel : ViewModelBase
     public IReadOnlyList<TipoPago> PaymentMethods { get; } = Enum.GetValues<TipoPago>();
     public bool IsCashOpen => ActiveCashSession is not null;
     public string CashActionLabel => IsCashOpen ? "Cerrar caja" : "Abrir caja";
-    public string CashStatusText => ActiveCashSession is null ? "Caja cerrada"
-        : $"Caja abierta · Esperado: {Money(ActiveCashSession.MontoEsperado ?? 0m)}";
     public decimal TotalAmount => CartItems.Sum(item => item.LineTotal);
     public string TotalText => Money(TotalAmount);
     public decimal Change => Math.Max(0m, CashReceived - TotalAmount);
@@ -140,6 +120,9 @@ public partial class PosViewModel : ViewModelBase
     [RelayCommand]
     public override Task LoadAsync() => RunAsync(RefreshAsync);
 
+    public Task LoadCustomersAsync() => RunAsync(async () =>
+        ReplaceItems(Customers, await _clienteService.ObtenerTodosAsync()));
+
     partial void OnSearchTextChanged(string value) => FilteredProducts.Refresh();
 
     /* Filtra los productos cargados sin consultar la base en cada pulsación. */
@@ -156,15 +139,42 @@ public partial class PosViewModel : ViewModelBase
     public void AddProduct(Producto? product)
     {
         if (IsBusy) return;
-        product ??= SelectedProduct;
-        if (product is null || Quantity <= 0)
+        if (product is null) return;
+        var available = product.Cantidad ?? 0;
+        var item = CartItems.FirstOrDefault(row => row.Product.ProductoID == product.ProductoID);
+        if (available <= 0 || item?.Quantity >= available)
         {
-            StatusMessage = "Selecciona un producto e indica una cantidad válida.";
+            StatusMessage = $"Solo hay {available} unidades disponibles de {product.Nombre}.";
             return;
         }
-        CartItems.Add(new(product, Quantity, product.PrecioVenta ?? 0m));
-        Quantity = 1;
+        if (item is not null)
+        {
+            TryChangeQuantity(item, item.Quantity + 1);
+            return;
+        }
+        CartItems.Add(new(product, 1, product.PrecioVenta ?? 0m));
+        StatusMessage = "";
         RefreshTotals();
+    }
+
+    public int GetAvailableQuantity(CartItemViewModel item) =>
+        Products.FirstOrDefault(product => product.ProductoID == item.Product.ProductoID)?.Cantidad ?? 0;
+
+    /* Conserva cantidades válidas y actualiza los importes del carrito. */
+    public bool TryChangeQuantity(CartItemViewModel item, int quantity)
+    {
+        if (IsBusy || !CartItems.Contains(item)) return false;
+        var available = GetAvailableQuantity(item);
+        if (quantity <= 0 || quantity > available)
+        {
+            StatusMessage = $"La cantidad debe estar entre 1 y {available}.";
+            return false;
+        }
+        if (item.Quantity == quantity) return true;
+        item.Quantity = quantity;
+        StatusMessage = "";
+        RefreshTotals();
+        return true;
     }
 
     /* Retira detalle del carrito actual. */
@@ -191,17 +201,18 @@ public partial class PosViewModel : ViewModelBase
         if (!IsManager && !Authentication.EsModoEmpleado)
             throw new InvalidOperationException("Inicia sesión antes de registrar ventas.");
         if (CartItems.Count == 0) throw new InvalidOperationException("Agrega productos a la venta.");
+        if (CartItems.Any(item => item.Quantity <= 0 || item.Quantity > GetAvailableQuantity(item)))
+            throw new InvalidOperationException("Revisa las cantidades: no pueden superar las existencias disponibles.");
         Credito? credit = null;
         if (SelectedPaymentMethod == TipoPago.Credito)
         {
-            if (SelectedCustomer is null || CreditDueDate is null)
-                throw new InvalidOperationException("Selecciona cliente y vencimiento para el crédito.");
+            if (SelectedCustomer is null)
+                throw new InvalidOperationException("Selecciona un cliente para el crédito.");
             await AuthorizeAsync(false);
             credit = new Credito
             {
                 ClienteID = SelectedCustomer.ClienteID,
-                FechaVencimiento = DateOnly.FromDateTime(CreditDueDate.Value),
-                TasaInteres = InterestRate
+                TasaInteres = 0m
             };
         }
         else if (CashReceived < TotalAmount)
@@ -292,8 +303,6 @@ public partial class PosViewModel : ViewModelBase
         CartItems.Clear();
         CashReceived = 0m;
         SelectedCustomer = null;
-        CreditDueDate = null;
-        InterestRate = 0m;
         AuthorizationCode = "";
         RefreshTotals();
     }

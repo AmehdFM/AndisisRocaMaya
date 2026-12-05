@@ -91,7 +91,7 @@ public partial class CustomersViewModel : ViewModelBase
     [RelayCommand]
     public Task SaveAsync() => RunAsync(async () =>
     {
-        RequireManager();
+        if (EditedCustomer.ClienteID != 0 || !Authentication.EsModoEmpleado) RequireManager();
         if (EditedCustomer.ClienteID == 0)
             await _clienteService.CrearAsync(EditedCustomer);
         else

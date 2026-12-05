@@ -229,7 +229,7 @@ public partial class CreditsViewModel : ViewModelBase
             [new("Cliente", 2), new("Vencimiento"), new("Saldo", Numeric: true), new("Días mora", Numeric: true),
                 new("Vigente", Numeric: true), new("1–30 días", Numeric: true), new("31–60 días", Numeric: true),
                 new("61–90 días", Numeric: true), new("Más de 90", Numeric: true)],
-            rows.Select(row => new ReportRow([row.ClienteNombre, row.FechaVencimiento.ToString("dd/MM/yyyy"),
+            rows.Select(row => new ReportRow([row.ClienteNombre, row.FechaVencimiento?.ToString("dd/MM/yyyy") ?? "Sin vencimiento",
                 Money(row.Saldo), row.DiasMora.ToString(), Money(row.Vigente), Money(row.Mora1A30),
                 Money(row.Mora31A60), Money(row.Mora61A90), Money(row.MoraMayor90)])).ToArray(),
             landscape: true, notes: [$"Saldo total: {Money(rows.Sum(row => row.Saldo))}"]);

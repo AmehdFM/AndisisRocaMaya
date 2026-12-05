@@ -179,7 +179,7 @@
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="CRÉDITO" Binding="{Binding CreditoCodigo}" Width="*"/>
                                     <DataGridTextColumn Header="INICIO" Binding="{Binding FechaInicio, StringFormat={}{0:dd/MM/yyyy}}" Width="110"/>
-                                    <DataGridTextColumn Header="VENCIMIENTO" Binding="{Binding FechaVencimiento, StringFormat={}{0:dd/MM/yyyy}}" Width="120"/>
+                                    <DataGridTextColumn Header="VENCIMIENTO" Binding="{Binding FechaVencimiento, StringFormat={}{0:dd/MM/yyyy}, TargetNullValue='Sin vencimiento'}" Width="120"/>
                                     <DataGridTextColumn Header="ESTADO" Binding="{Binding Estado, Converter={StaticResource EnumLabel}}" Width="*"/>
                                     <DataGridTextColumn Header="CAPITAL PENDIENTE" Binding="{Binding SaldoCapital, StringFormat='L {0:N2}'}" Width="150" ElementStyle="{StaticResource NumericCellTextStyle}"/>
                                     <DataGridTextColumn Header="INTERÉS PENDIENTE" Binding="{Binding SaldoInteres, StringFormat='L {0:N2}'}" Width="150" ElementStyle="{StaticResource NumericCellTextStyle}"/>
@@ -212,7 +212,7 @@
                         <DataGrid ItemsSource="{Binding AgingCustomers}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="CLIENTE" Binding="{Binding ClienteNombre}" Width="*" MinWidth="95"/>
-                                <DataGridTextColumn Header="VENCIMIENTO" Binding="{Binding FechaVencimiento, StringFormat={}{0:dd/MM/yyyy}}" Width="*" MinWidth="95"/>
+                                <DataGridTextColumn Header="VENCIMIENTO" Binding="{Binding FechaVencimiento, StringFormat={}{0:dd/MM/yyyy}, TargetNullValue='Sin vencimiento'}" Width="*" MinWidth="95"/>
                                 <DataGridTextColumn Header="DÍAS MORA" Binding="{Binding DiasMora}" Width="*" MinWidth="95"/>
                                 <DataGridTextColumn Header="SALDO" Binding="{Binding Saldo, StringFormat='L {0:N2}'}" Width="*" MinWidth="95"/>
                                 <DataGridTextColumn Header="VIGENTE" Binding="{Binding Vigente, StringFormat='L {0:N2}'}" Width="*" MinWidth="95"/>

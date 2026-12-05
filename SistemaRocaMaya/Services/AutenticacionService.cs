@@ -35,7 +35,7 @@ public class AutenticacionService : IAutenticacionService
     public async Task<ResultadoAccesoGerencia> IniciarSesionAsync(string nombreUsuario, string contrasena)
     {
         CerrarSesion();
-        if (string.IsNullOrWhiteSpace(nombreUsuario) || !ManagerCredentials.HasValidUsernameCharacters(nombreUsuario))
+        if (string.IsNullOrWhiteSpace(nombreUsuario))
             return ResultadoAccesoGerencia.UsuarioNoExiste;
 
         var usuario = await _context.Usuario.AsNoTracking().SingleOrDefaultAsync(u =>

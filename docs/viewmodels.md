@@ -28,7 +28,7 @@ Los ViewModels usan los modelos actuales y reciben las interfaces de servicios p
 | AccountingViewModel | Consultar indicadores, diario, mayor y estados financieros; exportar o imprimir la sección seleccionada. |
 | SettingsViewModel | Configuración de empresa, usuarios, contraseñas y códigos de autorización mediante servicios. |
 
-`CartItemViewModel` y `PurchaseEntryViewModel` son filas inmutables de formulario con el producto y los importes ingresados. El total mostrado es orientativo del formulario; los servicios validan y recalculan los importes persistidos.
+`CartItemViewModel` notifica cambios de cantidad y total de la fila; PosViewModel valida cantidades positivas y existencias. `PurchaseEntryViewModel` conserva las filas de compras. Los servicios validan y recalculan los importes persistidos.
 
 FiadoViewModel y ClientesAbonosViewModel se eliminaron: el crédito de una venta se prepara en PosViewModel y los abonos se registran en CreditsViewModel. Ninguno conserva clientes o saldos paralelos.
 
@@ -36,7 +36,7 @@ FiadoViewModel y ClientesAbonosViewModel se eliminaron: el crédito de una venta
 
 ShellViewModel expone `Sections` y `CurrentViewModel`. La vista deberá usar un contenido enlazado al ViewModel activo, con plantillas para cada pantalla, en lugar de mantener un conjunto de propiedades Visibility. La sección Kardex PEPS utiliza InventoryViewModel.
 
-Las secciones de gerencia requieren un usuario activo autenticado. Gerencia inicia en Ventas; Resumen se eliminó y Caja queda solo en el modo empleado. El modo empleado conserva Caja, Clientes, Crédito e Inventario. Las operaciones de creación/edición de catálogos requieren gerencia. La apertura de caja y el registro de abonos respetan las opciones de configuración o solicitan un código de autorización. Una venta a crédito de empleado requiere autorización por operación.
+Las secciones de gerencia requieren un usuario activo autenticado. Gerencia inicia en Ventas; Resumen se eliminó y Caja queda solo en el modo empleado. El modo empleado conserva Caja, Clientes, Crédito e Inventario y puede crear clientes desde Caja; la edición de clientes existentes y las demás modificaciones de catálogos requieren gerencia. La apertura de caja y el registro de abonos respetan las opciones de configuración o solicitan un código de autorización. Una venta a crédito de empleado requiere autorización por operación.
 
 No se permite cambiar el estado de la cuenta con sesión abierta. Para cerrar sesión debe haber terminado la operación de la pantalla. El empleado debe cerrar la caja; gerencia puede salir sin operar una caja abierta. El formulario y los ViewModels pertenecen a la sesión: al iniciar otra sesión se crean instancias nuevas.
 
@@ -47,6 +47,8 @@ El comando consulta los datos, construye el documento y solicita guardar o impri
 AccountingViewModel tiene un único `ExportCommand` y un único `PrintCommand` que operan sobre `SelectedSection`. Inventario, compras, créditos y ventas tienen comandos específicos para sus reportes. Ventas exporta la sesión y las facturas mostradas para que coincidan con sus cuatro importes; los demás reportes vuelven a consultar sus datos al exportar.
 
 Las ventas al contado se asocian por MovimientoCaja y las de crédito por la secuencia de aperturas: VentaService exige una caja abierta al registrar cualquier factura. Esto contempla sesiones de varios días sin añadir una fecha de cierre ni cambiar el esquema. Las cantidades divididas por PEPS se agrupan por factura y producto.
+
+Los créditos nuevos de Caja se registran sin vencimiento y con interés cero. Admiten abonos y aparecen como vigentes, sin días de mora, en antigüedad de saldos. Los créditos que ya tienen fecha mantienen su clasificación por vencimiento.
 
 ## Integración con vistas
 
