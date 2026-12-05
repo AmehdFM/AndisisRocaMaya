@@ -1,5 +1,7 @@
 using SistemaRocaMaya.Services;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SistemaRocaMaya.Models;
@@ -23,7 +25,6 @@ Atributos:
 - _activeCashSession: Conserva sesión de caja abierta.
 - _canOpenCashWithoutAuthorization: Indica permiso para abrir directamente.
 - _quantity: Recibe cantidad de producto solicitada.
-- _lineTax: Recibe impuesto correspondiente al detalle.
 - _openingAmount: Recibe fondo inicial de caja.
 - _closingAmount: Recibe efectivo contado al cierre.
 - _cashReceived: Recibe efectivo entregado al cobrar.
@@ -31,6 +32,7 @@ Atributos:
 - _interestRate: Recibe tasa del crédito solicitado.
 - _authorizationCode: Recibe código para autorizar operaciones.
 - Products: Agrupa productos disponibles para selección.
+- FilteredProducts: Filtra las tarjetas por nombre o código al escribir.
 - Customers: Agrupa clientes disponibles para selección.
 - CartItems: Agrupa detalles de venta pendientes.
 - PaymentMethods: Ofrece formas de pago disponibles.
@@ -44,7 +46,7 @@ Atributos:
 Métodos:
 - PosViewModel(): Recibe servicios para registrar ventas.
 - LoadAsync(): Carga productos, clientes y caja.
-- SearchAsync(): Busca productos usando filtro actual.
+- MatchesSearch(): Compara un producto con el texto de búsqueda.
 - AddProduct(): Agrega producto al detalle pendiente.
 - RemoveCartItem(): Retira detalle del carrito actual.
 - ClearCart(): Vacía carrito cuando está disponible.
@@ -89,9 +91,6 @@ public partial class PosViewModel : ViewModelBase
     private int _quantity = 1;
 
     [ObservableProperty]
-    private decimal _lineTax;
-
-    [ObservableProperty]
     private decimal _openingAmount;
 
     [ObservableProperty]
@@ -111,6 +110,7 @@ public partial class PosViewModel : ViewModelBase
     private string _authorizationCode = "";
 
     public ObservableCollection<Producto> Products { get; } = [];
+    public ICollectionView FilteredProducts { get; }
     public ObservableCollection<Cliente> Customers { get; } = [];
     public ObservableCollection<CartItemViewModel> CartItems { get; } = [];
     public IReadOnlyList<TipoPago> PaymentMethods { get; } = Enum.GetValues<TipoPago>();
@@ -132,16 +132,24 @@ public partial class PosViewModel : ViewModelBase
         _ventaService = ventaService;
         _cajaService = cajaService;
         _configuracionService = configuracionService;
+        FilteredProducts = CollectionViewSource.GetDefaultView(Products);
+        FilteredProducts.Filter = MatchesSearch;
     }
 
     /* Carga productos, clientes y caja. */
     [RelayCommand]
     public override Task LoadAsync() => RunAsync(RefreshAsync);
 
-    /* Busca productos usando filtro actual. */
-    [RelayCommand]
-    public Task SearchAsync() => RunAsync(async () =>
-        ReplaceItems(Products, await _productoService.BuscarAsync(SearchText)));
+    partial void OnSearchTextChanged(string value) => FilteredProducts.Refresh();
+
+    /* Filtra los productos cargados sin consultar la base en cada pulsación. */
+    private bool MatchesSearch(object item)
+    {
+        var product = (Producto)item;
+        var text = SearchText.Trim();
+        return text.Length == 0 || product.Nombre?.Contains(text, StringComparison.OrdinalIgnoreCase) == true
+            || product.ProductoCodigo?.Contains(text, StringComparison.OrdinalIgnoreCase) == true;
+    }
 
     /* Agrega producto al detalle pendiente. */
     [RelayCommand]
@@ -149,14 +157,13 @@ public partial class PosViewModel : ViewModelBase
     {
         if (IsBusy) return;
         product ??= SelectedProduct;
-        if (product is null || Quantity <= 0 || LineTax < 0)
+        if (product is null || Quantity <= 0)
         {
-            StatusMessage = "Selecciona un producto e indica una cantidad e impuesto válidos.";
+            StatusMessage = "Selecciona un producto e indica una cantidad válida.";
             return;
         }
-        CartItems.Add(new(product, Quantity, product.PrecioVenta ?? 0m, LineTax));
+        CartItems.Add(new(product, Quantity, product.PrecioVenta ?? 0m));
         Quantity = 1;
-        LineTax = 0m;
         RefreshTotals();
     }
 
@@ -210,8 +217,7 @@ public partial class PosViewModel : ViewModelBase
         {
             ProductoID = item.Product.ProductoID,
             Cantidad = item.Quantity,
-            PrecioUnitario = item.UnitPrice,
-            Impuesto = item.Tax
+            PrecioUnitario = item.UnitPrice
         }).ToArray();
         await _ventaService.RegistrarAsync(invoice, lines, credit);
         ResetCart();
@@ -272,7 +278,7 @@ public partial class PosViewModel : ViewModelBase
     /* Actualiza catálogos, caja y permisos. */
     private async Task RefreshAsync()
     {
-        ReplaceItems(Products, await _productoService.BuscarAsync(SearchText));
+        ReplaceItems(Products, await _productoService.ObtenerTodosAsync());
         ReplaceItems(Customers, await _clienteService.ObtenerTodosAsync());
         ActiveCashSession = await _cajaService.ObtenerSesionAbiertaAsync();
         var configuration = await _configuracionService.ObtenerAsync();

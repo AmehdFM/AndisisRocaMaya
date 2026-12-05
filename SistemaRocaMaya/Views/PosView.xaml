@@ -29,6 +29,7 @@
         </Grid.Style>
         <Grid.RowDefinitions>
             <RowDefinition Height="76" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="34" />
         </Grid.RowDefinitions>
@@ -37,25 +38,21 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="Caja" Style="{StaticResource ReportHeadingText}" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
             </StackPanel>
-            <StackPanel Grid.Column="1" Margin="0,0,14,0" VerticalAlignment="Center">
-                <TextBlock Text="{Binding CashStatusText}" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}"
-                           HorizontalAlignment="Right" Margin="0,0,0,4" />
-                <Button Style="{StaticResource AppButton}" Content="{Binding CashActionLabel}" Click="ToggleCashSession_Click"
-                        MinWidth="112" HorizontalAlignment="Right" />
-            </StackPanel>
-            <Button Style="{StaticResource AppButton}" Grid.Column="2" MinWidth="150"
-                    Command="{Binding DataContext.ToggleFocusCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                    Content="Enfoque (F11 / Esc)" />
-            <Image Grid.Column="3" Source="{StaticResource ReportWordmark}" Style="{StaticResource ReportWordmarkImage}" Margin="12,0" />
+            <Image Grid.Column="1" Source="{StaticResource ReportWordmark}" Style="{StaticResource ReportWordmarkImage}" Margin="12,0" />
         </Grid>
 
-        <Grid Grid.Row="1">
+        <DockPanel Grid.Row="1" Margin="16,0,16,8">
+            <Button DockPanel.Dock="Right" Style="{StaticResource AppButton}" Content="{Binding CashActionLabel}"
+                    Click="ToggleCashSession_Click" MinWidth="112" Margin="12,0,0,0" />
+            <TextBlock Text="{Binding CashStatusText}" VerticalAlignment="Center" FontSize="11"
+                       Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+        </DockPanel>
+
+        <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="360" />
@@ -68,37 +65,26 @@
                 </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Grid>
-                        <TextBox x:Name="ProductSearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Height="34" Padding="10,0" VerticalContentAlignment="Center"
-                                 FontSize="14" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1" />
-                        <TextBlock Text="Buscar por código o nombre de producto" Margin="14,0,0,0"
-                                   VerticalAlignment="Center" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" FontSize="13"
-                                   IsHitTestVisible="False">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Text, ElementName=ProductSearchBox}" Value="">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                    </Grid>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                        <Button Content="Buscar" Command="{Binding SearchCommand}" />
-                        <TextBlock Text="Impuesto de línea" VerticalAlignment="Center" Margin="10,0,6,0" FontSize="11" />
-                        <TextBox Width="75" Text="{Binding LineTax, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
-                    </StackPanel>
+                    <TextBox x:Name="ProductSearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Height="34" Padding="10,0" VerticalContentAlignment="Center"
+                             FontSize="14" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1" />
+                    <TextBlock Text="Buscar por código o nombre de producto" Margin="14,0,0,0"
+                               VerticalAlignment="Center" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" FontSize="13"
+                               IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=ProductSearchBox}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                 </Grid>
 
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
-                    <ItemsControl ItemsSource="{Binding Products}">
+                    <ItemsControl ItemsSource="{Binding FilteredProducts}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <WrapPanel />
@@ -181,11 +167,6 @@
 
                     <StackPanel Grid.Row="2" Margin="0,12,0,0">
                         <Border Height="1" Background="{StaticResource RocaMayaDividerBrush}" Margin="0,0,0,12" />
-                        <Grid>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <TextBlock Text="Importe con impuestos" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" FontSize="12" />
-                            <TextBlock Grid.Column="1" Text="{Binding TotalText}" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" FontSize="12" />
-                        </Grid>
                         <Grid Margin="0,9,0,15">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                             <TextBlock Text="Total" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" FontSize="16" FontWeight="Bold" />
@@ -225,7 +206,7 @@
             </Border>
         </Grid>
 
-        <Border Grid.Row="2" Background="{StaticResource RocaMayaBlueSurfaceBrush}">
+        <Border Grid.Row="3" Background="{StaticResource RocaMayaBlueSurfaceBrush}">
             <DockPanel Margin="24,0" LastChildFill="False">
                 <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center"
                            FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
