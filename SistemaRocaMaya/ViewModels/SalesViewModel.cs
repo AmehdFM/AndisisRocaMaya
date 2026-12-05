@@ -27,10 +27,10 @@ public partial class SalesViewModel : ViewModelBase
     public ObservableCollection<SesionCaja> CashSessions { get; } = [];
     public ObservableCollection<VentaSesion> Sales { get; } = [];
     public bool HasSelectedSession => SelectedSession is not null;
-    private decimal CashTotal => Sales.Where(s => s.Factura.TipoPago == TipoPago.Contado).Sum(s => s.Factura.Total ?? 0m);
+    private decimal CashTotal => Sales.Where(row => row.TipoPago is "Contado" or "Abono").Sum(row => row.Total);
     public string InitialFundText => Money(SelectedSession?.MontoInicial ?? 0m);
     public string CashTotalText => Money(CashTotal);
-    public string ExpectedText => Money((SelectedSession?.MontoInicial ?? 0m) + CashTotal);
+    public string ExpectedText => Money(SelectedSession?.MontoEsperado ?? 0m);
     public string CountedText => SelectedSession?.MontoRealContado is decimal counted ? Money(counted) : "Pendiente";
 
     public SalesViewModel(ICajaService cajaService, IReporteService reporteService,
@@ -105,16 +105,19 @@ public partial class SalesViewModel : ViewModelBase
         var session = SelectedSession ?? throw new InvalidOperationException("Selecciona una sesión de caja.");
         var sales = Sales.ToArray();
         var initial = session.MontoInicial ?? 0m;
-        var cash = sales.Where(s => s.Factura.TipoPago == TipoPago.Contado).Sum(s => s.Factura.Total ?? 0m);
+
         return new TableReportDocument(await GetCompanyNameAsync(_configuracionService),
-            "Ventas en efectivo por turno",
+            "Ventas y abonos por turno",
             $"{session.Fecha:dd/MM/yyyy} · {session.HoraApertura:HH:mm} – {(session.HoraCierre.HasValue ? session.HoraCierre.Value.ToString("HH:mm") : "En curso")}",
-            [new("Factura"), new("Hora"), new("Productos y cantidades", 3), new("Total venta", Numeric: true), new("Pago")],
-            sales.Select(sale => new ReportRow([sale.Factura.FacturaVentaCodigo ?? "",
-                sale.Factura.Fecha?.ToString("HH:mm") ?? "", sale.Productos, Money(sale.Factura.Total ?? 0m),
-                sale.Factura.TipoPago == TipoPago.Credito ? "Crédito" : "Contado"])).ToArray(),
-            notes: [$"Fondo inicial: {Money(initial)}", $"Total efectivo: {Money(cash)}",
-                $"Esperado: {Money(initial + cash)}",
+            [new("Factura", 1.5f), new("Hora", .6f), new("Cliente", 1.4f), new("Producto", 2),
+                new("Cantidad", .8f, Numeric: true), new("Precio", 1, Numeric: true),
+                new("Total", 1, Numeric: true), new("Tipo de pago", 1)],
+            sales.Select(row => new ReportRow([row.Factura, row.Fecha?.ToString("HH:mm") ?? "", row.Cliente,
+                row.Producto, row.Cantidad?.ToString() ?? "—", row.Precio is decimal precio ? Money(precio) : "—",
+                Money(row.Total), row.TipoPago])).ToArray(),
+            landscape: true,
+            notes: [$"Fondo inicial: {Money(initial)}", $"Efectivo de ventas y abonos: {CashTotalText}",
+                $"Esperado: {ExpectedText}",
                 $"Contado al cierre: {(session.MontoRealContado.HasValue ? Money(session.MontoRealContado.Value) : "Pendiente")}"]);
     }
 }

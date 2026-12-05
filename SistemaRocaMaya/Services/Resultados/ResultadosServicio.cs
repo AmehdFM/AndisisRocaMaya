@@ -2,8 +2,8 @@ using SistemaRocaMaya.Models;
 
 namespace SistemaRocaMaya.Services.Resultados;
 
-/* Agrupa una factura con los productos y cantidades vendidos, sin repetir su total. */
-public sealed record VentaSesion(FacturaVenta Factura, string Productos);
+public sealed record VentaSesion(string Factura, DateTime? Fecha, string Cliente, string Producto,
+    int? Cantidad, decimal? Precio, decimal Total, string TipoPago);
 
 /*
 Representa cantidades consumidas desde entradas antiguas con su costo unitario.

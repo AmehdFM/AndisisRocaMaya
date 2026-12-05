@@ -112,28 +112,31 @@
                 </Grid>
                 <Grid Grid.Column="2" Visibility="{Binding HasSelectedSession, Converter={StaticResource BoolVisibility}}">
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                    <TextBlock Text="Ventas de la sesión" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"
+                    <TextBlock Text="Ventas y abonos de la sesión" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"
                                Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
                     <DataGrid x:Name="SalesTable" Grid.Row="1" ItemsSource="{Binding Sales}" AutoGenerateColumns="False" IsReadOnly="True"
                               CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" GridLinesVisibility="Horizontal"
                               ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="FACTURA" Binding="{Binding Factura.FacturaVentaCodigo}" Width="95">
+                            <DataGridTextColumn Header="FACTURA" Binding="{Binding Factura}" Width="95">
                                 <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock">
                                     <Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Padding" Value="4,6" />
                                 </Style></DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Header="HORA" Binding="{Binding Factura.Fecha, StringFormat=HH:mm}" Width="55" />
-                            <DataGridTextColumn Header="PRODUCTOS Y CANTIDADES" Binding="{Binding Productos}" Width="*" MinWidth="130">
+                            <DataGridTextColumn Header="HORA" Binding="{Binding Fecha, StringFormat=HH:mm}" Width="55" />
+                            <DataGridTextColumn Header="CLIENTE" Binding="{Binding Cliente}" Width="115" />
+                            <DataGridTextColumn Header="PRODUCTO" Binding="{Binding Producto}" Width="*" MinWidth="125">
                                 <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock">
                                     <Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Padding" Value="4,6" />
                                 </Style></DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Header="TOTAL VENTA" Binding="{Binding Factura.Total, StringFormat='L {0:N2}'}" Width="95" />
-                            <DataGridTextColumn Header="PAGO" Binding="{Binding Factura.TipoPago, Converter={StaticResource EnumLabel}}" Width="70" />
+                            <DataGridTextColumn Header="CANTIDAD" Binding="{Binding Cantidad, TargetNullValue=—}" Width="75" />
+                            <DataGridTextColumn Header="PRECIO" Binding="{Binding Precio, StringFormat='L {0:N2}', TargetNullValue=—}" Width="85" />
+                            <DataGridTextColumn Header="TOTAL" Binding="{Binding Total, StringFormat='L {0:N2}'}" Width="95" />
+                            <DataGridTextColumn Header="TIPO DE PAGO" Binding="{Binding TipoPago}" Width="100" />
                         </DataGrid.Columns>
                     </DataGrid>
-                    <TextBlock Grid.Row="1" Text="No hay ventas en esta sesión." HorizontalAlignment="Center" VerticalAlignment="Center"
+                    <TextBlock Grid.Row="1" Text="No hay ventas ni abonos en esta sesión." HorizontalAlignment="Center" VerticalAlignment="Center"
                                Foreground="{StaticResource RocaMayaTextSecondaryBrush}" IsHitTestVisible="False">
                         <TextBlock.Style><Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Collapsed" />
@@ -146,7 +149,7 @@
                             <TextBlock Text="{Binding InitialFundText}" Style="{StaticResource SummaryValue}" />
                         </StackPanel></Border>
                         <Border Style="{StaticResource SummaryCard}"><StackPanel>
-                            <TextBlock Text="TOTAL EFECTIVO" Style="{StaticResource SummaryLabel}" />
+                            <TextBlock Text="EFECTIVO DE VENTAS Y ABONOS" Style="{StaticResource SummaryLabel}" />
                             <TextBlock Text="{Binding CashTotalText}" Style="{StaticResource SummaryValue}" />
                         </StackPanel></Border>
                         <Border Style="{StaticResource SummaryCard}"><StackPanel>

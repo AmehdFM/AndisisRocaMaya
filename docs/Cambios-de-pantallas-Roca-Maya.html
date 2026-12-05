@@ -130,6 +130,13 @@ a { color: #16577a; }
 </div>
 <p><a href="../SistemaRocaMaya/Views/InventoryView.xaml">Inventario</a> · <a href="../SistemaRocaMaya/Views/CreditsView.xaml">Crédito</a> · <a href="../SistemaRocaMaya/Services/CreditoService.cs">Consulta y cobro</a></p>
 </section>
+<section id="detalle-turno-caja">
+<h2>Ventas · Detalle del turno de caja</h2>
+<p>Al seleccionar una apertura, la tabla y el PDF muestran Factura, Hora, Cliente, Producto, Cantidad, Precio, Total y Tipo de pago. El precio es unitario y el total de producto incluye su impuesto.</p>
+<p>Las ventas al contado muestran «Consumidor final». Para crédito y abono se muestra el cliente asociado. Cada abono aparece una sola vez, vinculado a la factura original y con el importe cobrado. Producto, cantidad y precio quedan sin valor en esa fila.</p>
+<p>El resumen distingue el efectivo de ventas y abonos del efectivo esperado de la sesión, que también incorpora los demás ingresos y egresos de caja.</p>
+<p><a href="../SistemaRocaMaya/Views/SalesView.xaml">Tabla</a> · <a href="../SistemaRocaMaya/Services/ReporteService.cs">Consulta por turno</a> · <a href="../SistemaRocaMaya/ViewModels/SalesViewModel.cs">PDF</a></p>
+</section>
 </main>
 </body>
 </html>

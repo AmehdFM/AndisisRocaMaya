@@ -92,11 +92,37 @@ public class ReporteService : IReporteService
                               join p in _context.Producto on d.ProductoID equals p.ProductoID
                               where ids.Contains(d.FacturaVentaID ?? 0)
                               orderby d.FacturaVentaDetalleID
-                              select new { d.FacturaVentaID, d.ProductoID, p.Nombre, d.Cantidad }).ToListAsync();
+                              select new { d.FacturaVentaID, d.ProductoID, p.Nombre, d.Cantidad,
+                                  d.PrecioUnitario, d.Subtotal, d.Impuesto }).ToListAsync();
+        var abonos = await (from movimiento in _context.MovimientoCaja.AsNoTracking()
+                            join abono in _context.AbonoCredito on movimiento.AbonoCreditoID equals (int?)abono.AbonoCreditoID
+                            join credito in _context.Credito on abono.CreditoID equals (int?)credito.CreditoID
+                            join factura in _context.FacturaVenta on credito.FacturaVentaID equals (int?)factura.FacturaVentaID
+                            where movimiento.SesionCajaID == sesionCajaId && movimiento.TipoMovimiento == TipoMovimientoCaja.Ingreso
+                            orderby movimiento.MovimientoCajaID
+                            select new { factura.FacturaVentaCodigo, abono.Fecha, credito.ClienteID, abono.MontoTotal })
+            .ToListAsync();
+        var clientesIds = facturas.Where(f => f.TipoPago == TipoPago.Credito).Select(f => f.ClienteID)
+            .Concat(abonos.Select(a => a.ClienteID)).OfType<int>().Distinct().ToArray();
+        var clientes = await _context.Cliente.AsNoTracking().Where(c => clientesIds.Contains(c.ClienteID))
+            .ToDictionaryAsync(c => c.ClienteID, c => c.Nombre);
+        string NombreCliente(int? id) => id is int clienteId ? clientes.GetValueOrDefault(clienteId) ?? "—" : "—";
+
         var porFactura = detalles.ToLookup(d => d.FacturaVentaID);
-        return facturas.Select(f => new VentaSesion(f, string.Join("\n", porFactura[f.FacturaVentaID]
-            .GroupBy(d => new { d.ProductoID, d.Nombre })
-            .Select(producto => $"{producto.Sum(d => d.Cantidad ?? 0)} × {producto.Key.Nombre}")))).ToArray();
+        var filasVentas = facturas.SelectMany(factura =>
+        {
+            var esCredito = factura.TipoPago == TipoPago.Credito;
+            return porFactura[factura.FacturaVentaID]
+                .GroupBy(linea => new { linea.ProductoID, linea.Nombre, linea.PrecioUnitario })
+                .Select(grupo => new VentaSesion(factura.FacturaVentaCodigo ?? "", factura.Fecha,
+                    esCredito ? NombreCliente(factura.ClienteID) : "Consumidor final", grupo.Key.Nombre ?? "",
+                    grupo.Sum(linea => linea.Cantidad ?? 0), grupo.Key.PrecioUnitario,
+                    grupo.Sum(linea => (linea.Subtotal ?? 0m) + (linea.Impuesto ?? 0m)),
+                    esCredito ? "Crédito" : "Contado"));
+        });
+        var filasAbonos = abonos.Select(abono => new VentaSesion(abono.FacturaVentaCodigo ?? "", abono.Fecha,
+            NombreCliente(abono.ClienteID), "—", null, null, abono.MontoTotal ?? 0m, "Abono"));
+        return filasVentas.Concat(filasAbonos).OrderBy(fila => fila.Fecha).ToArray();
     }
 
     /* Construye movimientos valorizados del producto. */
