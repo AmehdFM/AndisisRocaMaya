@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
+using SistemaRocaMaya.Models;
 using SistemaRocaMaya.Services.Reports;
 using SistemaRocaMaya.Views;
 using SistemaRocaMaya.ViewModels;
@@ -10,7 +11,26 @@ using SistemaRocaMaya.ViewModels;
 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-HN");
 CheckCatalog();
 CheckCashCount();
+CheckSaleReference();
 CheckReports();
+
+static void CheckSaleReference()
+{
+    var prefix = CodigoVenta.Prefijo(new DateTime(2026, 12, 5));
+    var code = CodigoVenta.Formatear(prefix, 1);
+    Require(code == "vt2612050001", "La referencia de venta incluye fecha y cuatro dígitos.");
+    Require(CodigoVenta.TryLeerConsecutivo("VT2612050099", prefix, out var next) && next == 99,
+        "El consecutivo se reconoce aunque la referencia anterior esté en mayúsculas.");
+    Require(!CodigoVenta.EsDiario("vt2612320001") && !CodigoVenta.EsDiario("vt2612050000"),
+        "Las fechas y consecutivos inválidos no se toman como referencias diarias.");
+    var daily = ReferenciaDocumento.CrearVenta(1, code);
+    var legacy = ReferenciaDocumento.CrearVenta(2, "VEN-00000000000000000000000000000001");
+    var external = ReferenciaDocumento.CrearVenta(3, "001-001-01-00000001");
+    Require(daily.Texto == code && daily.Folio is null && daily.TextoParaReporte == code,
+        "El código diario se muestra como referencia de venta.");
+    Require(legacy.Texto == "Venta 2" && legacy.CodigoOriginal?.StartsWith("VEN-") == true &&
+        external.Folio == "001-001-01-00000001", "Las ventas anteriores conservan su referencia y folio.");
+}
 
 static void CheckCatalog()
 {

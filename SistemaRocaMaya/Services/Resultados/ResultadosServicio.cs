@@ -5,7 +5,7 @@ namespace SistemaRocaMaya.Services.Resultados;
 public sealed record VentaSesion(int FacturaVentaID, string Factura, DateTime? Fecha, string Cliente, string Producto,
     int? Cantidad, decimal? Precio, decimal Total, string TipoPago, decimal? TotalFactura = null)
 {
-    public ReferenciaDocumento Referencia => ReferenciaDocumento.Crear("Venta", FacturaVentaID, Factura, "VEN-");
+    public ReferenciaDocumento Referencia => ReferenciaDocumento.CrearVenta(FacturaVentaID, Factura);
 }
 
 /*

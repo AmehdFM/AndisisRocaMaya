@@ -6,7 +6,7 @@ public sealed record FacturaCreditoCliente(Credito Credito, FacturaVenta? Factur
     IReadOnlyList<ProductoCreditoCliente> Productos, IReadOnlyList<AbonoCredito> Abonos)
 {
     public ReferenciaDocumento Referencia => Credito.FacturaVentaID is int id
-        ? ReferenciaDocumento.Crear("Venta", id, Factura?.FacturaVentaCodigo, "VEN-")
+        ? ReferenciaDocumento.CrearVenta(id, Factura?.FacturaVentaCodigo)
         : ReferenciaDocumento.Crear("Crédito", Credito.CreditoID, Credito.CreditoCodigo, "CRE-");
     public DateTime? Fecha => Factura?.Fecha ?? Credito.FechaInicio?.ToDateTime(TimeOnly.MinValue);
     public decimal Saldo => (Credito.SaldoCapital ?? 0m) + (Credito.SaldoInteres ?? 0m);
