@@ -76,7 +76,7 @@ public partial class PurchasesViewModel : ViewModelBase
     private decimal? _salePrice;
 
     [ObservableProperty]
-    private DateTime _reportStartDate = DateTime.Today.AddMonths(-1);
+    private DateTime _reportStartDate = DateTime.Today;
 
     [ObservableProperty]
     private DateTime _reportEndDate = DateTime.Today;

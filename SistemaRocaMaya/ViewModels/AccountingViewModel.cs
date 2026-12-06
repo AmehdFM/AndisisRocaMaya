@@ -19,7 +19,7 @@ public partial class AccountingViewModel : ViewModelBase
     private Func<ReportIssuer, ReportDocument>? _buildReport;
 
     [ObservableProperty] private string _selectedSection = "Resumen contable";
-    [ObservableProperty] private DateTime _startDate = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    [ObservableProperty] private DateTime _startDate = DateTime.Today;
     [ObservableProperty] private DateTime _endDate = DateTime.Today;
     [ObservableProperty] private int _selectedYear = DateTime.Today.Year;
     [ObservableProperty] private int _selectedMonth = DateTime.Today.Month;
