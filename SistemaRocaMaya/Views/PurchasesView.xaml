@@ -34,6 +34,7 @@
                         <StackPanel>
                             <TextBlock Text="Proveedor" FontWeight="SemiBold" />
                             <ComboBox x:Name="SupplierPicker" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}"
+                                      IsEnabled="{Binding CanChangeSupplier}"
                                       IsEditable="True" IsTextSearchEnabled="True"
                                       TextSearch.TextPath="Nombre" AutomationProperties.Name="Buscar proveedor">
                                 <ComboBox.ItemTemplate>
@@ -47,30 +48,12 @@
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
                             <TextBlock Text="Producto" FontWeight="SemiBold" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
-                            <DockPanel>
+                            <DockPanel IsEnabled="{Binding HasSupplier}">
                                 <Button DockPanel.Dock="Right" Content="+ Crear producto" Style="{StaticResource ModuleFilterButton}"
                                         Margin="{StaticResource RocaMaya.Spacing.SM.StartThickness}" Click="CreateProduct_Click" />
                                 <ComboBox ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}"
-                                          IsEditable="True" IsTextSearchEnabled="True" DisplayMemberPath="Nombre"
-                                          TextSearch.TextPath="Nombre" AutomationProperties.Name="Buscar producto del proveedor" />
+                                          DisplayMemberPath="Nombre" AutomationProperties.Name="Producto" />
                             </DockPanel>
-                            <CheckBox Content="Buscar en todo el catálogo" IsChecked="{Binding ShowAllProducts}"
-                                      Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
-                            <views:CatalogSearch Placeholder="Filtrar por nombre o código" />
-                            <Expander Header="Tabla de productos">
-                                <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding Products}"
-                                          SelectedItem="{Binding SelectedProduct}" MaxHeight="192"
-                                          AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
-                                          HeadersVisibility="Column" AutomationProperties.Name="Productos para comprar">
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Producto" Binding="{Binding Nombre}" Width="*" ElementStyle="{StaticResource ModuleCellText}" />
-                                        <DataGridTextColumn Header="Código" Binding="{Binding ProductoID}" Width="*" ElementStyle="{StaticResource ModuleCellText}" />
-                                        <DataGridTextColumn Header="Existencia" Binding="{Binding Cantidad}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" />
-                                        <DataGridTextColumn Header="Costo actual" Binding="{Binding Costo, StringFormat='L {0:N2}'}" Width="Auto"
-                                                            ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
-                                    </DataGrid.Columns>
-                                </DataGrid>
-                            </Expander>
                             <Border Style="{StaticResource ModuleRecordCard}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
                                 <StackPanel>
                                     <TextBlock Text="{Binding SelectedProduct.Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -85,10 +68,6 @@
                                     <TextBlock Text="{Binding LineSubtotal, StringFormat='Subtotal · L {0:N2}'}" FontWeight="SemiBold" />
                                 </StackPanel>
                             </Border>
-                            <Expander Header="Impuesto de la línea" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
-                                <TextBox x:Name="LineTaxInput" Style="{StaticResource ModalField}" AutomationProperties.Name="Impuesto de la línea"
-                                         Text="{Binding LineTax, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
-                            </Expander>
                             <Button HorizontalAlignment="Right" Content="Agregar al carrito" Click="AddToCart_Click"
                                     Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
                                 <Button.Style>
@@ -100,7 +79,7 @@
                                             <DataTrigger Binding="{Binding (Validation.HasError), ElementName=UnitCostInput}" Value="True">
                                                 <Setter Property="IsEnabled" Value="False" />
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding (Validation.HasError), ElementName=LineTaxInput}" Value="True">
+                                            <DataTrigger Binding="{Binding SelectedProduct}" Value="{x:Null}">
                                                 <Setter Property="IsEnabled" Value="False" />
                                             </DataTrigger>
                                         </Style.Triggers>
@@ -113,7 +92,7 @@
                         <WrapPanel DockPanel.Dock="Top" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                             <StackPanel Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                                 <TextBlock Text="Fecha de compra" />
-                                <DatePicker SelectedDate="{Binding PurchaseDate}" AutomationProperties.Name="Fecha de compra" />
+                                <TextBlock x:Name="PurchaseDateLabel" FontWeight="SemiBold" Margin="0,6,0,0" />
                             </StackPanel>
                             <StackPanel>
                                 <TextBlock Text="Tipo de pago" />
@@ -135,20 +114,21 @@
                             <TextBlock Text="Total de compra" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
                         </DockPanel>
                     </Border>
-                    <DataGrid Style="{StaticResource ModuleDataGrid}"  ItemsSource="{Binding ProductRows}" AutoGenerateColumns="False" IsReadOnly="True"
+                    <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding ProductRows}" AutoGenerateColumns="False" IsReadOnly="True"
                               CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" RowHeaderWidth="0"
                               Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderThickness="0" FontSize="11" MinHeight="100"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="Carrito de compras"
                               GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource RocaMaya.Color.Border.Subtle.Brush}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="PRODUCTO" Binding="{Binding Name}" Width="1.5*" />
-                            <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="CANTIDAD" Binding="{Binding Quantity}" Width="Auto" />
-                            <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="COSTO UNIT." Binding="{Binding UnitCost, StringFormat='L {0:N2}'}" Width="Auto" />
-                            <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="IMPUESTO" Binding="{Binding Tax, StringFormat='L {0:N2}'}" Width="Auto" />
-                            <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="TOTAL" Binding="{Binding LineTotal, StringFormat='L {0:N2}'}" Width="Auto" />
+                            <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="Producto" Binding="{Binding Name}" Width="*" MinWidth="76" />
+                            <DataGridTextColumn ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="Cant." Binding="{Binding Quantity}" Width="Auto" />
+                            <DataGridTextColumn ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="Costo unit." Binding="{Binding UnitCost, StringFormat='L {0:N2}'}" Width="Auto" />
+                            <DataGridTextColumn ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="Total" Binding="{Binding LineTotal, StringFormat='L {0:N2}'}" Width="Auto" />
                             <DataGridTemplateColumn Header="" Width="Auto">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Button Content="Quitar" Style="{StaticResource CatalogButton}"
+                                                MinWidth="0" MinHeight="{StaticResource RocaMaya.Button.Sizes.XS.MinHeight}" Padding="6,0"
                                                 Command="{Binding DataContext.RemoveProductCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                 CommandParameter="{Binding}" />
                                     </DataTemplate>

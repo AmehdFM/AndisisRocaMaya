@@ -3,21 +3,20 @@ using SistemaRocaMaya.Models;
 namespace SistemaRocaMaya.ViewModels;
 
 /*
-Representa productos de compra con cantidades, costos e impuestos asociados.
+Representa productos de compra con sus cantidades y costos.
 
 Atributos:
 - Name: Presenta nombre del producto asociado.
-- LineTotal: Calcula importe total incluyendo impuesto.
+- LineTotal: Calcula el importe a partir de la cantidad y el costo unitario.
 - Product: Conserva producto asociado al detalle.
 - Quantity: Indica cantidad correspondiente al producto.
 - UnitCost: Conserva costo unitario del producto.
-- Tax: Conserva impuesto aplicado al detalle.
 
 Métodos:
 Ninguno.
 */
-public sealed record PurchaseEntryViewModel(Producto Product, int Quantity, decimal UnitCost, decimal Tax)
+public sealed record PurchaseEntryViewModel(Producto Product, int Quantity, decimal UnitCost)
 {
     public string Name => Product.Nombre ?? "";
-    public decimal LineTotal => Quantity * UnitCost + Tax;
+    public decimal LineTotal => Quantity * UnitCost;
 }

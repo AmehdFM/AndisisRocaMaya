@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SistemaRocaMaya.Models;
-using SistemaRocaMaya.Services;
 using SistemaRocaMaya.Services.Interfaces;
 using SistemaRocaMaya.Services.Reports;
 using SistemaRocaMaya.Services.Resultados;
@@ -21,12 +20,9 @@ Atributos:
 - _selectedSupplier: Conserva el proveedor actualmente seleccionado.
 - _selectedProduct: Conserva el producto actualmente seleccionado.
 - _selectedReportSupplier: Conserva proveedor del reporte solicitado.
-- _purchaseDate: Recibe fecha de compra solicitada.
 - _selectedPaymentMethod: Conserva forma de pago seleccionada.
 - _quantity: Recibe cantidad de producto solicitada.
 - _unitCost: Recibe costo unitario del detalle.
-- _lineTax: Recibe impuesto correspondiente al detalle.
-- _productSearchText: Recibe criterio para buscar productos.
 - _reportProductSearchText: Recibe filtro textual del reporte.
 - _reportStartDate: Delimita inicio del reporte solicitado.
 - _reportEndDate: Delimita final del reporte solicitado.
@@ -61,6 +57,7 @@ public partial class PurchasesViewModel : ViewModelBase
     private readonly IConfiguracionService _configuracionService;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSupplier))]
     private Proveedor? _selectedSupplier;
 
     [ObservableProperty]
@@ -68,9 +65,6 @@ public partial class PurchasesViewModel : ViewModelBase
 
     [ObservableProperty]
     private Proveedor? _selectedReportSupplier;
-
-    [ObservableProperty]
-    private DateTime _purchaseDate = DateTime.Today;
 
     [ObservableProperty]
     private TipoPago _selectedPaymentMethod = TipoPago.Contado;
@@ -82,18 +76,7 @@ public partial class PurchasesViewModel : ViewModelBase
     private decimal _unitCost;
 
     [ObservableProperty]
-    private decimal _lineTax;
-
-    [ObservableProperty]
     private string _reportProductSearchText = "";
-
-    [ObservableProperty]
-    private string _searchText = "";
-
-    [ObservableProperty]
-    private bool _showAllProducts;
-
-    private string _appliedProductSearch = "";
 
     [ObservableProperty]
     private DateTime _reportStartDate = DateTime.Today.AddMonths(-1);
@@ -113,6 +96,8 @@ public partial class PurchasesViewModel : ViewModelBase
 
     public ObservableCollection<HistorialCompraProveedor> PurchaseCostRows { get; } = [];
     public IReadOnlyList<TipoPago> PaymentMethods { get; } = Enum.GetValues<TipoPago>();
+    public bool HasSupplier => SelectedSupplier is not null;
+    public bool CanChangeSupplier => ProductRows.Count == 0;
     public string PurchaseTotalText => Money(ProductRows.Sum(row => row.LineTotal));
 
     /* Recibe servicios para registrar compras. */
@@ -125,6 +110,11 @@ public partial class PurchasesViewModel : ViewModelBase
         _proveedorService = proveedorService;
         _reporteService = reporteService;
         _configuracionService = configuracionService;
+        ProductRows.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(CanChangeSupplier));
+            OnPropertyChanged(nameof(PurchaseTotalText));
+        };
     }
 
     /* Carga catálogos y compras registradas. */
@@ -153,20 +143,12 @@ public partial class PurchasesViewModel : ViewModelBase
     }
 
     partial void OnSelectedSupplierChanged(Proveedor? value) => FilterProducts();
-    partial void OnShowAllProductsChanged(bool value) => FilterProducts();
 
     partial void OnSelectedReportSupplierChanged(Proveedor? value) => _appliedPurchaseReport = null;
     partial void OnReportStartDateChanged(DateTime value) => _appliedPurchaseReport = null;
     partial void OnReportEndDateChanged(DateTime value) => _appliedPurchaseReport = null;
     partial void OnReportProductSearchTextChanged(string value) => _appliedPurchaseReport = null;
 
-    [RelayCommand]
-    private void Search()
-    {
-        if (!IsManager || IsBusy) return;
-        _appliedProductSearch = SearchText.Trim();
-        FilterProducts();
-    }
     partial void OnSelectedProductChanged(Producto? value) => UnitCost = value?.Costo ?? 0m;
     partial void OnQuantityChanged(int value) => OnPropertyChanged(nameof(LineSubtotal));
     partial void OnUnitCostChanged(decimal value) => OnPropertyChanged(nameof(LineSubtotal));
@@ -174,8 +156,6 @@ public partial class PurchasesViewModel : ViewModelBase
     public Task SelectNewProductAsync(int productId) => RunAsync(async () =>
     {
         RequireManager();
-        SearchText = "";
-        _appliedProductSearch = "";
         await RefreshProductsAsync();
         SelectedProduct = Products.FirstOrDefault(item => item.ProductoID == productId);
     });
@@ -204,9 +184,9 @@ public partial class PurchasesViewModel : ViewModelBase
         var supplierId = SelectedSupplier?.ProveedorID;
         var productId = SelectedProduct?.ProductoID;
         var unitCost = UnitCost;
-        var matches = _catalog.Where(product =>
-            (ShowAllProducts || supplierId.HasValue && product.ProveedorID == supplierId) &&
-            ProductoService.CoincideConBusqueda(product, _appliedProductSearch)).ToArray();
+        var matches = supplierId is int id
+            ? _catalog.Where(product => product.ProveedorID == id).ToArray()
+            : [];
         ReplaceItems(Products, matches);
         SelectedProduct = matches.FirstOrDefault(product => product.ProductoID == productId);
         if (SelectedProduct is not null) UnitCost = unitCost;
@@ -217,16 +197,15 @@ public partial class PurchasesViewModel : ViewModelBase
     public void AddProduct()
     {
         if (IsBusy) return;
-        if (!IsManager || SelectedProduct is null || Quantity <= 0 || UnitCost < 0 || LineTax < 0)
+        if (!IsManager || SelectedSupplier is null || SelectedProduct is null ||
+            SelectedProduct.ProveedorID != SelectedSupplier.ProveedorID || Quantity <= 0 || UnitCost < 0)
         {
-            StatusMessage = "Selecciona un producto e indica cantidad, costo e impuesto válidos.";
+            StatusMessage = "Selecciona un producto del proveedor e indica una cantidad y un costo válidos.";
             return;
         }
-        ProductRows.Add(new(SelectedProduct, Quantity, UnitCost, LineTax));
+        ProductRows.Add(new(SelectedProduct, Quantity, UnitCost));
         Quantity = 1;
         UnitCost = SelectedProduct.Costo ?? 0m;
-        LineTax = 0m;
-        OnPropertyChanged(nameof(PurchaseTotalText));
     }
 
     /* Retira detalle de compra pendiente. */
@@ -235,7 +214,6 @@ public partial class PurchasesViewModel : ViewModelBase
     {
         if (IsBusy || row is null) return;
         ProductRows.Remove(row);
-        OnPropertyChanged(nameof(PurchaseTotalText));
     }
 
     /* Registra compra y actualiza consultas. */
@@ -244,23 +222,23 @@ public partial class PurchasesViewModel : ViewModelBase
     {
         RequireManager();
         var supplier = SelectedSupplier ?? throw new InvalidOperationException("Selecciona un proveedor.");
+        if (ProductRows.Any(row => row.Product.ProveedorID != supplier.ProveedorID))
+            throw new InvalidOperationException("Quita del carrito los productos que no correspondan al proveedor seleccionado.");
         var invoice = new FacturaCompra
         {
             ProveedorID = supplier.ProveedorID,
-            Fecha = PurchaseDate.Date.Add(DateTime.Now.TimeOfDay),
+            Fecha = DateTime.Now,
             TipoPago = SelectedPaymentMethod
         };
         var lines = ProductRows.Select(row => new FacturaCompraDetalle
         {
             ProductoID = row.Product.ProductoID,
             Cantidad = row.Quantity,
-            CostoUnitario = row.UnitCost,
-            Impuesto = row.Tax
+            CostoUnitario = row.UnitCost
         }).ToArray();
         await _compraService.RegistrarAsync(invoice, lines);
         _appliedPurchaseReport = null;
         ProductRows.Clear();
-        OnPropertyChanged(nameof(PurchaseTotalText));
         await RefreshPurchasesAsync();
         await RefreshProductsAsync();
         StatusMessage = "Compra registrada.";

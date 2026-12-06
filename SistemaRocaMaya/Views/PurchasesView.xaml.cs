@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using SistemaRocaMaya.Models;
 using SistemaRocaMaya.ViewModels;
 
@@ -7,7 +8,23 @@ namespace SistemaRocaMaya.Views;
 
 public partial class PurchasesView : UserControl
 {
-    public PurchasesView() => InitializeComponent();
+    private readonly DispatcherTimer _purchaseDateTimer = new();
+
+    public PurchasesView()
+    {
+        InitializeComponent();
+        Loaded += (_, _) => UpdatePurchaseDate();
+        Unloaded += (_, _) => _purchaseDateTimer.Stop();
+        _purchaseDateTimer.Tick += (_, _) => UpdatePurchaseDate();
+    }
+
+    private void UpdatePurchaseDate()
+    {
+        var now = DateTime.Now;
+        PurchaseDateLabel.Text = now.ToString("dd/MM/yyyy");
+        _purchaseDateTimer.Interval = now.Date.AddDays(1) - now;
+        _purchaseDateTimer.Start();
+    }
 
     private async void Tabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -55,7 +72,7 @@ public partial class PurchasesView : UserControl
     private void AddToCart_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is PurchasesViewModel viewModel && !Validation.GetHasError(QuantityInput) &&
-            !Validation.GetHasError(UnitCostInput) && !Validation.GetHasError(LineTaxInput))
+            !Validation.GetHasError(UnitCostInput))
             viewModel.AddProduct();
     }
 
@@ -69,6 +86,7 @@ public partial class PurchasesView : UserControl
             return;
         }
 
+        UpdatePurchaseDate();
         await viewModel.RegisterPurchaseAsync();
     }
 }
