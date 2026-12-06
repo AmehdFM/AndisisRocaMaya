@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using SistemaRocaMaya.Services;
@@ -6,63 +7,106 @@ using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
 
-/*
-Transfiere credenciales desde controles protegidos para actualizar accesos del sistema.
-Atributos:
-Ninguno.
-Métodos:
-- SettingsView: Inicializa componentes visuales de configuración.
-- ClearPassword_Click: Vacía control de contraseña actual.
-- SaveUser_Click: Transfiere contraseña y guarda usuario.
-- ChangePassword_Click: Transfiere contraseña y solicita actualización.
-- SaveEmployeeCode_Click: Actualiza código de acceso laboral.
-- SaveAuthorizationCode_Click: Actualiza código supervisor de autorización.
-*/
 public partial class SettingsView : UserControl
 {
-    /* Inicializa componentes visuales de configuración. */
     public SettingsView()
     {
         InitializeComponent();
+        Unloaded += (_, _) => ResetPasswordEditor();
         EmployeeCodeBox.MaxLength = AuthorizationCodeBox.MaxLength = AutenticacionService.MaxEmployeeCodeLength;
         DataObject.AddPastingHandler(EmployeeCodeBox, Code_Pasting);
         DataObject.AddPastingHandler(AuthorizationCodeBox, Code_Pasting);
     }
 
-    /* Vacía control de contraseña actual. */
-    private void ClearPassword_Click(object sender, RoutedEventArgs e)
+    private string NewPassword => VisiblePasswordBox.Visibility == Visibility.Visible
+        ? VisiblePasswordBox.Text : UserPasswordBox.Password;
+
+    private void ChangePassword_Click(object sender, RoutedEventArgs e)
     {
-        UserPasswordBox.Clear();
-        UserPasswordFeedback.ErrorMessage = UserNameFeedback.ErrorMessage = LoginNameFeedback.ErrorMessage = null;
+        PasswordSummary.Visibility = Visibility.Collapsed;
+        PasswordEditor.Visibility = Visibility.Visible;
+        UserPasswordBox.Focus();
     }
 
-    /* Transfiere contraseña y guarda usuario. */
-    private async void SaveUser_Click(object sender, RoutedEventArgs e)
+    private void TogglePasswordVisibility_Click(object sender, RoutedEventArgs e)
     {
-        if (DataContext is not SettingsViewModel { IsBusy: false } viewModel) return;
-        var valid = UserNameFeedback.Validate() & LoginNameFeedback.Validate();
-        if (viewModel.EditedUser.UsuarioID == 0) valid &= ValidateUserPassword();
-        if (!valid) return;
-        viewModel.Password = UserPasswordBox.Password;
-        UserPasswordBox.Clear();
-        await viewModel.SaveUserAsync();
+        var reveal = VisiblePasswordBox.Visibility != Visibility.Visible;
+        SetPasswordVisibility(reveal);
+        if (reveal) VisiblePasswordBox.Focus();
+        else UserPasswordBox.Focus();
     }
 
-    /* Transfiere contraseña y solicita actualización. */
-    private async void ChangePassword_Click(object sender, RoutedEventArgs e)
+    private void SetPasswordVisibility(bool reveal)
     {
-        if (DataContext is not SettingsViewModel { IsBusy: false } viewModel) return;
-        if (viewModel.EditedUser.UsuarioID == 0 || !ValidateUserPassword()) return;
-        viewModel.Password = UserPasswordBox.Password;
-        UserPasswordBox.Clear();
-        await viewModel.ChangePasswordAsync();
+        var error = UserPasswordFeedback.ErrorMessage;
+        if (reveal)
+        {
+            VisiblePasswordBox.Text = UserPasswordBox.Password;
+            UserPasswordBox.Clear();
+        }
+        else if (VisiblePasswordBox.Visibility == Visibility.Visible)
+        {
+            UserPasswordBox.Password = VisiblePasswordBox.Text;
+            VisiblePasswordBox.Clear();
+        }
+
+        VisiblePasswordBox.Visibility = reveal ? Visibility.Visible : Visibility.Collapsed;
+        UserPasswordBox.Visibility = reveal ? Visibility.Collapsed : Visibility.Visible;
+        PasswordVisibilityButton.Content = reveal ? "Ocultar" : "Mostrar";
+        AutomationProperties.SetName(PasswordVisibilityButton,
+            reveal ? "Ocultar nueva contraseña" : "Mostrar nueva contraseña");
+        UserPasswordFeedback.ErrorMessage = error;
     }
 
-    private bool ValidateUserPassword()
+    private async void ConfirmPassword_Click(object sender, RoutedEventArgs e)
     {
-        UserPasswordFeedback.ErrorMessage = string.IsNullOrEmpty(UserPasswordBox.Password)
-            ? "Ingrese la contraseña." : ManagerCredentials.PasswordError(UserPasswordBox.Password);
-        return UserPasswordFeedback.ErrorMessage is null;
+        if (DataContext is not SettingsViewModel { IsManager: true, IsBusy: false } viewModel) return;
+        var password = NewPassword;
+        UserPasswordFeedback.ErrorMessage = string.IsNullOrEmpty(password)
+            ? "Ingrese la contraseña." : ManagerCredentials.PasswordError(password);
+        if (UserPasswordFeedback.ErrorMessage is not null) return;
+
+        SetPasswordVisibility(reveal: false);
+        if (!ConfirmationWindow.AskWarning(Window.GetWindow(this), "Cambiar contraseña",
+                "¿Estás seguro de que deseas cambiar la contraseña? Asegúrese de no olvidarla.", "Cambiar contraseña"))
+        {
+            UserPasswordBox.Focus();
+            return;
+        }
+
+        UserPasswordBox.Clear();
+        await viewModel.ChangePasswordAsync(password);
+        if (viewModel.LastOperationSucceeded)
+        {
+            ResetPasswordEditor();
+            ChangePasswordButton.Focus();
+        }
+        else
+        {
+            UserPasswordBox.Focus();
+        }
+    }
+
+    private void CancelPassword_Click(object sender, RoutedEventArgs e)
+    {
+        ResetPasswordEditor();
+        ChangePasswordButton.Focus();
+    }
+
+    private void SettingsTab_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (ReferenceEquals(sender, e.Source) && IsLoaded && sender is TabControl tabs && tabs.SelectedItem != UserTab)
+            ResetPasswordEditor();
+    }
+
+    private void ResetPasswordEditor()
+    {
+        UserPasswordBox.Clear();
+        VisiblePasswordBox.Clear();
+        SetPasswordVisibility(reveal: false);
+        UserPasswordFeedback.ErrorMessage = null;
+        PasswordEditor.Visibility = Visibility.Collapsed;
+        PasswordSummary.Visibility = Visibility.Visible;
     }
 
     private void UserPassword_Changed(object sender, RoutedEventArgs e) => UserPasswordFeedback.ErrorMessage = null;

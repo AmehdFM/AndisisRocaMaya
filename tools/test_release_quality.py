@@ -24,7 +24,7 @@ class ReleaseQualityTests(unittest.TestCase):
             "CustomerEditForm.xaml": (1, 1),
             "SupplierFields.xaml": (1, 1),
             "ProductEditForm.xaml": (1, 0),
-            "SettingsView.xaml": (3, 1),
+            "SettingsView.xaml": (1, 1),
         }
         for filename, (names, phones) in forms.items():
             view = Xml.parse(VIEWS / filename).getroot()
@@ -33,6 +33,17 @@ class ReleaseQualityTests(unittest.TestCase):
                              ["Juan Pérez"] * names, filename)
             self.assertEqual([node.get("Placeholder") for node in fields if node.get("Rule") == "Phone"],
                              ["00000000"] * phones, filename)
+
+    def test_settings_user_tab_offers_only_current_account_password_change(self):
+        settings = Xml.parse(VIEWS / "SettingsView.xaml").getroot()
+        user = next(tab for tab in settings.iter(WPF + "TabItem") if tab.get("Header") == "Usuario")
+        self.assertFalse(list(user.iter(WPF + "DataGrid")))
+        self.assertTrue(any(label.get("Text") == "{Binding CurrentUsername}" for label in user.iter(WPF + "TextBlock")))
+        self.assertEqual([button.get("Content") for button in user.iter(WPF + "Button")],
+                         ["Cambiar contraseña", "Mostrar", "Confirmar", "Cancelar"])
+        editable, = user.iter(WPF + "PasswordBox")
+        self.assertIsNone(editable.get("Password"))
+        self.assertEqual(next(user.iter(WPF + "TextBox")).get("Visibility"), "Collapsed")
 
     def test_product_amounts_precede_supplier_and_both_purchase_forms_show_price_errors(self):
         xaml_name = "{http://schemas.microsoft.com/winfx/2006/xaml}Name"

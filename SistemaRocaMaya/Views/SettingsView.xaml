@@ -7,74 +7,44 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <ContentControl Style="{StaticResource ModulePageHeader}" Content="Configuración"/>
-        <TabControl Grid.Row="1" Background="Transparent" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}">
-            <TabItem Header="Usuarios">
-                <Grid Margin="14">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <Grid Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Margin="0,0,12,0">
-                            <StackPanel Margin="0,0,0,10">
-                                <TextBlock Text="Nombre" Margin="0,0,0,4"/>
-                                <views:FieldFeedback x:Name="UserNameFeedback" Rule="Name" Placeholder="Juan Pérez">
-                                    <TextBox Style="{StaticResource ModalField}" Text="{Binding EditedUser.Nombre, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
-                                </views:FieldFeedback>
-                            </StackPanel>
-                            <StackPanel Margin="0,0,0,10">
-                                <TextBlock Text="Nombre de usuario" Margin="0,0,0,4"/>
-                                <views:FieldFeedback x:Name="LoginNameFeedback" Rule="Name" Placeholder="Juan Pérez">
-                                    <TextBox Style="{StaticResource ModalField}" Text="{Binding EditedUser.NombreUsuario, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
-                                </views:FieldFeedback>
-                            </StackPanel>
+        <TabControl Grid.Row="1" SelectionChanged="SettingsTab_Changed" Background="Transparent" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}">
+            <TabItem x:Name="UserTab" Header="Usuario">
+                <StackPanel HorizontalAlignment="Left" Width="400"
+                            Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
+                    <TextBlock Text="Usuario actual" Style="{StaticResource AnalyticsKpiLabel}" />
+                    <TextBlock Text="{Binding CurrentUsername}" Style="{StaticResource AnalyticsKpiValue}" TextWrapping="Wrap"
+                               Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}" />
+                    <StackPanel x:Name="PasswordSummary">
+                        <TextBlock Text="Contraseña" Style="{StaticResource AnalyticsKpiLabel}" />
+                        <TextBlock Text="••••••••" AutomationProperties.Name="Contraseña oculta"
+                                   Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}" />
+                        <Button x:Name="ChangePasswordButton" Content="Cambiar contraseña" Click="ChangePassword_Click"
+                                HorizontalAlignment="Left" Style="{StaticResource CatalogPrimaryButton}" />
+                    </StackPanel>
+                    <StackPanel x:Name="PasswordEditor" Visibility="Collapsed">
+                        <TextBlock Text="Nueva contraseña" Style="{StaticResource AnalyticsKpiLabel}"
+                                   Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}" />
+                        <views:FieldFeedback x:Name="UserPasswordFeedback">
+                            <DockPanel>
+                                <Button x:Name="PasswordVisibilityButton" DockPanel.Dock="Right" Content="Mostrar"
+                                        Click="TogglePasswordVisibility_Click" Style="{StaticResource ModuleFilterButton}"
+                                        AutomationProperties.Name="Mostrar nueva contraseña"
+                                        Margin="{StaticResource RocaMaya.Spacing.SM.StartThickness}" />
+                                <Grid>
+                                    <PasswordBox x:Name="UserPasswordBox" Padding="8" PasswordChanged="UserPassword_Changed"
+                                                 AutomationProperties.Name="Nueva contraseña" />
+                                    <TextBox x:Name="VisiblePasswordBox" Style="{StaticResource ModalField}" Visibility="Collapsed"
+                                             TextChanged="UserPassword_Changed" AutomationProperties.Name="Nueva contraseña" />
+                                </Grid>
+                            </DockPanel>
+                        </views:FieldFeedback>
+                        <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
+                            <Button Content="Confirmar" Click="ConfirmPassword_Click" Style="{StaticResource CatalogPrimaryButton}"
+                                    Margin="{StaticResource RocaMaya.Spacing.XS.EndThickness}" />
+                            <Button Content="Cancelar" Click="CancelPassword_Click" Style="{StaticResource ModuleFilterButton}" />
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Margin="0,0,12,0">
-                            <CheckBox Content="Activo" IsChecked="{Binding EditedUser.Activo}">
-                                <CheckBox.Style><Style TargetType="CheckBox">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers><DataTrigger Binding="{Binding EditedUser.UsuarioID}" Value="0">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger></Style.Triggers>
-                                </Style></CheckBox.Style>
-                            </CheckBox>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2" Margin="0,0,12,0">
-                            <TextBlock Text="Contraseña" Margin="0,0,0,4"/>
-                            <views:FieldFeedback x:Name="UserPasswordFeedback">
-                                <PasswordBox x:Name="UserPasswordBox" Padding="8" PasswordChanged="UserPassword_Changed"/>
-                            </views:FieldFeedback>
-                            <Button Content="Cambiar contraseña" Click="ChangePassword_Click" Style="{StaticResource CatalogButton}" Margin="0,8,0,0"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="3">
-                            <Button Content="Nuevo usuario" Command="{Binding NewUserCommand}" Click="ClearPassword_Click" Style="{StaticResource CatalogButton}" Margin="0,0,0,8"/>
-                            <Button Content="Guardar usuario" Click="SaveUser_Click" Style="{StaticResource CatalogPrimaryButton}"/>
-                        </StackPanel>
-                    </Grid>
-                    <DataGrid Style="{StaticResource ModuleDataGrid}" x:Name="UsersGrid" Grid.Row="1" ItemsSource="{Binding Users}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}" GridLinesVisibility="Horizontal">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="NOMBRE" Binding="{Binding Nombre}" Width="2*"/>
-                            <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="USUARIO" Binding="{Binding NombreUsuario}" Width="*"/>
-                            <DataGridCheckBoxColumn Header="ACTIVO" Binding="{Binding Activo}" Width="80"/>
-                            <DataGridTemplateColumn Header="ACCIONES" Width="Auto">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal">
-                                            <Button Content="Editar" Command="{Binding DataContext.EditUserCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Click="ClearPassword_Click" Style="{StaticResource CatalogButton}" Margin="0,0,8,0"/>
-                                            <Button Content="Activar / desactivar" Command="{Binding DataContext.ToggleUserStateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Style="{StaticResource CatalogButton}"/>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
+                    </StackPanel>
+                </StackPanel>
             </TabItem>
             <TabItem Header="Empresa y permisos">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
