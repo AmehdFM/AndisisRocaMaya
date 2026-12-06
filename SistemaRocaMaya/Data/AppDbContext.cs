@@ -51,6 +51,7 @@ public class AppDbContext : DbContext
     public DbSet<AsientoContable> AsientoContable => Set<AsientoContable>();
     public DbSet<AsientoContableDetalle> AsientoContableDetalle => Set<AsientoContableDetalle>();
     public DbSet<Usuario> Usuario => Set<Usuario>();
+    public DbSet<IndicadoresMes> IndicadoresMes => Set<IndicadoresMes>();
     public DbSet<Configuracion> Configuracion => Set<Configuracion>();
 
     /* Configura conexión SQLite cuando falta. */
@@ -65,6 +66,13 @@ public class AppDbContext : DbContext
     /* Configura tablas, conversiones y relaciones. */
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<IndicadoresMes>(entity =>
+        {
+            entity.ToTable("IndicadoresMes");
+            entity.HasKey(e => e.Mes);
+            entity.Property(e => e.Valores).IsRequired();
+        });
+
         modelBuilder.Entity<Proveedor>(entity =>
         {
             entity.ToTable("Proveedor");

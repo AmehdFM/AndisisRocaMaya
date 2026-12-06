@@ -59,6 +59,7 @@ public sealed record FilaMayor(DateTime? Fecha, string Codigo, string Descripcio
     decimal Debe, decimal Haber, decimal Saldo, int? AsientoContableID = null)
 {
     public ReferenciaDocumento Referencia => ReferenciaDocumento.Crear("Asiento", AsientoContableID, Codigo, "ASI-");
+    public string ConceptoVisible => Fecha.HasValue ? Descripcion : $"{Descripcion} · L {Saldo:N2}";
 }
 
 /*
@@ -75,7 +76,14 @@ Métodos:
 Ninguno.
 */
 public sealed record FilaKardex(DateTime Fecha, ReferenciaDocumento Referencia, int Entrada, int Salida,
-    decimal CostoUnitario, int Existencia, decimal ValorExistencia);
+    decimal CostoUnitario, int Existencia, decimal ValorExistencia)
+{
+    public decimal? CostoEntrada => Entrada == 0 ? null : CostoUnitario;
+    public decimal? TotalEntrada => Entrada == 0 ? null : Entrada * CostoUnitario;
+    public decimal? CostoSalida => Salida == 0 ? null : CostoUnitario;
+    public decimal? TotalSalida => Salida == 0 ? null : Salida * CostoUnitario;
+    public decimal? CostoExistencia => Existencia == 0 ? null : ValorExistencia / Existencia;
+}
 
 /*
 Agrupa importes contables por cuenta calculando saldos según naturaleza registrada.

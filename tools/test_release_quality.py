@@ -21,24 +21,29 @@ class ReleaseQualityTests(unittest.TestCase):
     def test_accounting_keeps_report_filters_actions_and_tables(self):
         view = Xml.parse(VIEWS / "AccountingView.xaml").getroot()
         self.assertCountEqual([node.get("SelectedDate") for node in view.iter(WPF + "DatePicker")],
-                              ["{Binding StartDate}", "{Binding EndDate}", "{Binding CutoffDate}"])
+                              ["{Binding StartDate}", "{Binding EndDate}"])
         self.assertCountEqual([node.get("Command") for node in view.iter(WPF + "Button") if node.get("Command")],
                               ["{Binding RefreshCommand}", "{Binding ExportCommand}", "{Binding PrintCommand}"])
         accounts = next(node for node in view.iter(WPF + "ListBox") if node.get("ItemsSource") == "{Binding LedgerAccounts}")
         self.assertEqual(accounts.get("SelectedItem"), "{Binding SelectedAccount}")
+        self.assertCountEqual(
+            [node.get("AutomationProperties.Name") for node in view.iter(WPF + "ComboBox")], ["Mes", "Año"])
         expected_columns = {
-            "{Binding JournalEntries}": ["FECHA", "ASIENTO", "DESCRIPCIÓN", "CÓDIGO", "CUENTA", "DEBE", "HABER"],
-            "{Binding LedgerEntries}": ["FECHA", "ASIENTO", "DESCRIPCIÓN", "DEBE", "HABER", "SALDO"],
-            "{Binding IncomeStatement.Cuentas}": ["GRUPO", "CÓDIGO", "CUENTA", "DEBE", "HABER", "SALDO"],
-            "{Binding FinancialPositionAccounts}": ["GRUPO", "CÓDIGO", "CUENTA", "DEBE", "HABER", "SALDO"],
+            "{Binding JournalEntries}": ["Hora", "Asiento", "Código", "Cuenta", "Concepto", "Abonado", "Acreditado"],
+            "{Binding LedgerEntries}": ["Fecha", "Asiento", "Concepto", "Abonado", "Acreditado"],
         }
         self.assertEqual({
             table.get("ItemsSource"): [column.get("Header") for column in table.iter()
                                       if column.tag in (WPF + "DataGridTextColumn", WPF + "DataGridTemplateColumn")]
             for table in view.iter(WPF + "DataGrid")
         }, expected_columns)
+        self.assertIn("{Binding JournalDays}", [node.get("ItemsSource") for node in view.iter(WPF + "ListBox")])
+        self.assertIn("{Binding ManagementIndicators}", [node.get("ItemsSource") for node in view.iter(WPF + "TabControl")])
+        self.assertCountEqual([node.get("ItemsSource") for node in view.iter(WPF + "ItemsControl")
+                               if node.get("ItemsSource") != "{Binding Lines}"],
+                              ["{Binding IncomeLines}", "{Binding AssetLines}", "{Binding LiabilityLines}"])
 
-    def test_product_kardex_keeps_date_filters_and_report_actions(self):
+    def test_product_kardex_groups_movement_columns_without_date_filters(self):
         view = Xml.parse(VIEWS / "InventoryView.xaml")
         panel = next(node for node in view.iter(WPF + "DockPanel")
                      if any(child.get("Text") == "Kardex PEPS" for child in node))
@@ -46,8 +51,13 @@ class ReleaseQualityTests(unittest.TestCase):
         key = content.get("ContentTemplate").removeprefix("{StaticResource ").removesuffix("}")
         template = next(node for node in view.iter(WPF + "DataTemplate")
                         if node.get("{http://schemas.microsoft.com/winfx/2006/xaml}Key") == key)
-        self.assertCountEqual([node.get("SelectedDate") for node in template.iter(WPF + "DatePicker")],
-                              ["{Binding StartDate}", "{Binding EndDate}"])
+        self.assertEqual(list(template.iter(WPF + "DatePicker")), [])
+        groups = []
+        for header in template.iter(WPF + "DataGridTemplateColumn.Header"):
+            groups.append([label.get("Text") for label in header.iter(WPF + "TextBlock")])
+        self.assertEqual(groups, [["Entradas", "Cantidad", "Costo", "Total"],
+                                  ["Salidas", "Cantidad", "Costo unit.", "Total"],
+                                  ["Existencias", "Cantidad", "Costo unit.", "Total"]])
         self.assertCountEqual([node.get("Command") for node in template.iter(WPF + "Button") if node.get("Command")],
                               ["{Binding LoadHistoryCommand}", "{Binding ExportKardexCommand}", "{Binding PrintKardexCommand}"])
 

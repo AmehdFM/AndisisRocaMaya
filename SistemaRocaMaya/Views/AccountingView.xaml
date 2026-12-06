@@ -1,252 +1,305 @@
-<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:scottPlot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF" x:Class="SistemaRocaMaya.Views.AccountingView" FontFamily="{DynamicResource RocaMaya.Typography.Family}">
+<UserControl x:Class="SistemaRocaMaya.Views.AccountingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:scottPlot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
+             FontFamily="{DynamicResource RocaMaya.Typography.Family}">
     <UserControl.Resources>
-        <Style x:Key="AccountingDataGrid" TargetType="DataGrid" BasedOn="{StaticResource ModuleDataGrid}">
+        <Style x:Key="AccountingGrid" TargetType="DataGrid" BasedOn="{StaticResource ModuleDataGrid}">
             <Setter Property="AutoGenerateColumns" Value="False" />
             <Setter Property="IsReadOnly" Value="True" />
             <Setter Property="CanUserAddRows" Value="False" />
-            <Setter Property="CanUserDeleteRows" Value="False" />
-            <Setter Property="CanUserResizeRows" Value="False" />
             <Setter Property="HeadersVisibility" Value="Column" />
             <Setter Property="RowHeaderWidth" Value="0" />
         </Style>
-        <Style x:Key="AccountingCriteria" TargetType="TextBlock" BasedOn="{StaticResource ReportMetadataText}">
-            <Setter Property="Margin" Value="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
+        <Style x:Key="JournalLine" TargetType="TextBlock" BasedOn="{StaticResource ModuleCellText}">
+            <Setter Property="MinHeight" Value="{StaticResource RocaMaya.DataGrid.Density.Compact.RowMinHeight}" />
+            <Setter Property="TextWrapping" Value="NoWrap" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style x:Key="StatementRow" TargetType="Grid">
+            <Setter Property="Margin" Value="{StaticResource RocaMaya.Spacing.XS.TopThickness}" />
+            <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Surface.Default.Brush}" />
             <Style.Triggers>
-                <DataTrigger Binding="{Binding AppliedCriteria}" Value="">
-                    <Setter Property="Visibility" Value="Collapsed" />
+                <DataTrigger Binding="{Binding Level}" Value="0">
+                    <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Surface.Secondary.Brush}" />
+                    <Setter Property="TextElement.FontWeight" Value="Bold" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Level}" Value="1">
+                    <Setter Property="TextElement.FontWeight" Value="SemiBold" />
                 </DataTrigger>
             </Style.Triggers>
         </Style>
-        <Style x:Key="AccountingSummaryCell" TargetType="StackPanel">
-            <Setter Property="Margin" Value="{StaticResource RocaMaya.Layout.ContainerPadding.Thickness}" />
-        </Style>
-        <Style x:Key="AccountingSummaryLabel" TargetType="TextBlock" BasedOn="{StaticResource AnalyticsKpiLabel}">
-            <Setter Property="TextWrapping" Value="Wrap" />
-        </Style>
-        <Style x:Key="AccountingSummaryValue" TargetType="TextBlock" BasedOn="{StaticResource AnalyticsKpiValue}">
-            <Setter Property="TextWrapping" Value="Wrap" />
-        </Style>
+        <DataTemplate x:Key="StatementLine">
+            <Grid Style="{StaticResource StatementRow}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Concept}" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource ModuleCellText}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Level}" Value="1"><Setter Property="Margin" Value="12,0,0,0" /></DataTrigger>
+                                <DataTrigger Binding="{Binding Level}" Value="2"><Setter Property="Margin" Value="24,0,0,0" /></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Grid.Column="1" Text="{Binding Amount, StringFormat='L {0:N2}', TargetNullValue=''}"
+                           Style="{StaticResource ModuleCellNumber}" />
+            </Grid>
+        </DataTemplate>
     </UserControl.Resources>
-    <Grid Background="{StaticResource RocaMaya.Color.Surface.Page.Brush}" Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-        <ContentControl Style="{StaticResource ModulePageHeader}" Content="{Binding SelectedSection}"/>
-        <StackPanel Grid.Row="1" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
+
+    <DockPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}"
+               Background="{StaticResource RocaMaya.Color.Surface.Page.Brush}"
+               IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
+        <ContentControl DockPanel.Dock="Top" Style="{StaticResource ModulePageHeader}" Content="{Binding SelectedSection}" />
+        <StackPanel DockPanel.Dock="Top" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
             <WrapPanel>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="Desde" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <DatePicker AutomationProperties.Name="Desde" SelectedDate="{Binding StartDate}" Width="130" Margin="0,0,12,0"/>
+                <StackPanel Orientation="Horizontal" Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Resumen contable'}">
+                    <TextBlock Text="Desde" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                    <DatePicker AutomationProperties.Name="Desde" SelectedDate="{Binding StartDate}" Width="130" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                    <TextBlock Text="Hasta" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                    <DatePicker AutomationProperties.Name="Hasta" SelectedDate="{Binding EndDate}" Width="130" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                 </StackPanel>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="Hasta" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <DatePicker AutomationProperties.Name="Hasta" SelectedDate="{Binding EndDate}" Width="130" Margin="0,0,12,0"/>
+                <StackPanel Orientation="Horizontal"
+                            Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Libro diario|Libro mayor|Estado de resultados|Estado de situación financiera'}">
+                    <TextBlock Text="Mes" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                    <ComboBox ItemsSource="{Binding Months}" SelectedValuePath="Number" DisplayMemberPath="Name"
+                              SelectedValue="{Binding SelectedMonth}" AutomationProperties.Name="Mes" MinWidth="124"
+                              Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                    <TextBlock Text="Año" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                    <ComboBox ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" AutomationProperties.Name="Año"
+                              MinWidth="84" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Estado de situación financiera'}">
-                    <TextBlock Text="Fecha de corte" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <DatePicker AutomationProperties.Name="Fecha de corte" SelectedDate="{Binding CutoffDate}" Width="130" Margin="0,0,12,0"/>
-                </StackPanel>
-                <Button Style="{StaticResource ModuleFilterButton}" Content="Actualizar" Command="{Binding RefreshCommand}" Margin="0,0,8,0"/>
-                <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportCommand}" Margin="0,0,8,0"/>
-                <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintCommand}"/>
+                <Button Style="{StaticResource ModuleFilterPrimaryButton}" Content="Actualizar" Command="{Binding RefreshCommand}"
+                        Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportCommand}"
+                        Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintCommand}" />
             </WrapPanel>
-            <TextBlock Text="{Binding AppliedCriteria, StringFormat='Consulta aplicada · {0}'}"
-                       Style="{StaticResource AccountingCriteria}" TextWrapping="Wrap"
-                       AutomationProperties.LiveSetting="Polite" />
-            <TextBlock Text="Hay filtros pendientes. Pulsa Actualizar para aplicarlos a la vista."
+            <TextBlock Text="{Binding AppliedCriteria}" TextWrapping="Wrap" Style="{StaticResource ReportMetadataText}" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Text="Pulsa Actualizar para aplicar los filtros." TextWrapping="Wrap"
                        Visibility="{Binding HasPendingFilters, Converter={StaticResource BoolVisibility}}"
-                       Foreground="{StaticResource RocaMaya.Color.Status.Warning.Foreground.Brush}" TextWrapping="Wrap"
+                       Foreground="{StaticResource RocaMaya.Color.Status.Warning.Foreground.Brush}" />
+            <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Style="{StaticResource ReportMetadataText}"
                        AutomationProperties.LiveSetting="Polite" />
         </StackPanel>
-        <Grid Grid.Row="2">
-            <ScrollViewer Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Resumen contable'}" VerticalScrollBarVisibility="Auto">
-                <StackPanel>
-                    <ItemsControl ItemsSource="{Binding ManagementIndicators}" Style="{StaticResource AnalyticsKpiGroup}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Style="{StaticResource AccountingSummaryCell}">
-                                    <TextBlock Text="{Binding Nombre}" TextWrapping="Wrap" Style="{StaticResource AccountingSummaryLabel}" />
-                                    <TextBlock Text="{Binding Valor, StringFormat={}{0:N2}, TargetNullValue=Sin datos}" Style="{StaticResource AccountingSummaryValue}" />
-                                    <TextBlock Text="{Binding Unidad}" Style="{StaticResource AnalyticsKpiComparison}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <TabControl ItemsSource="{Binding ManagementIndicators}" SelectedIndex="0" Margin="0,12,0,0" Background="Transparent" BorderThickness="0">
-                        <TabControl.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding Nombre}"/>
-                            </DataTemplate>
-                        </TabControl.ItemTemplate>
-                        <TabControl.ContentTemplate>
-                            <DataTemplate>
-                                <HeaderedContentControl Style="{StaticResource AnalyticsChart}">
-                                    <HeaderedContentControl.Header>
-                                        <DockPanel Margin="0,0,0,8">
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Valor, StringFormat={}{0:N2}, TargetNullValue=Sin datos}" FontSize="20" FontWeight="SemiBold"/>
-                                            <TextBlock Text="{Binding Nombre}" Style="{StaticResource AnalyticsChartTitle}" VerticalAlignment="Center"/>
-                                        </DockPanel>
-                                    </HeaderedContentControl.Header>
-                                    <StackPanel>
-                                        <DockPanel Margin="0,0,0,4">
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding ThresholdLabel}" Foreground="{StaticResource RocaMaya.Color.Status.Warning.Foreground.Brush}"/>
-                                            <TextBlock Text="{Binding Unidad}" Style="{StaticResource ReportMetadataText}"/>
-                                        </DockPanel>
-                                        <scottPlot:WpfPlot Height="{StaticResource RocaMaya.Chart.Sizes.MD.Height}" Loaded="IndicatorPlot_Loaded" DataContextChanged="IndicatorPlot_DataContextChanged"
-                                                           AutomationProperties.Name="{Binding Nombre}"/>
-                                        <ItemsControl ItemsSource="{Binding Months}" Margin="0,5,0,0">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <StackPanel HorizontalAlignment="Center">
-                                                        <TextBlock Text="{Binding Label}" HorizontalAlignment="Center"/>
-                                                        <TextBlock Text="{Binding Value}" HorizontalAlignment="Center" FontSize="11" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}"/>
-                                                    </StackPanel>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                        <TextBlock Text="{Binding ChartMessage}" Style="{StaticResource ReportMetadataText}" Margin="0,4,0,0"/>
-                                        <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" Margin="0,12,0,3"/>
-                                    </StackPanel>
-                                </HeaderedContentControl>
-                            </DataTemplate>
-                        </TabControl.ContentTemplate>
-                    </TabControl>
-                    <TextBlock Text="{Binding IndicatorChartPeriod}" TextWrapping="Wrap" Style="{StaticResource ReportMetadataText}" Margin="0,6,0,0"/>
-                </StackPanel>
-            </ScrollViewer>
-            <DataGrid Style="{StaticResource AccountingDataGrid}" ItemsSource="{Binding JournalEntries}" Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Libro diario'}">
-                <DataGrid.Columns>
-                    <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="FECHA" Binding="{Binding Fecha, StringFormat={}{0:dd/MM/yyyy}}" Width="100"/>
-                    <DataGridTemplateColumn Header="ASIENTO" SortMemberPath="AsientoContableID" Width="Auto">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}"
-                                                Padding="{StaticResource RocaMaya.DataGrid.Density.Compact.Padding}" />
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
-                    <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="DESCRIPCIÓN" Binding="{Binding Descripcion}" Width="2*"/>
-                    <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="CÓDIGO" Binding="{Binding CuentaCodigo}" Width="100"/>
-                    <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="CUENTA" Binding="{Binding CuentaNombre}" Width="2*"/>
-                    <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="DEBE" Binding="{Binding Debe, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}"/>
-                    <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="HABER" Binding="{Binding Haber, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}"/>
-                </DataGrid.Columns>
-            </DataGrid>
-            <Grid Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Libro mayor'}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="240"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <ListBox Style="{StaticResource ModuleList}" AutomationProperties.Name="Cuenta contable"
-                         ItemsSource="{Binding LedgerAccounts}" SelectedItem="{Binding SelectedAccount}"
-                         Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+
+        <Grid>
+            <TabControl ItemsSource="{Binding ManagementIndicators}" SelectedItem="{Binding SelectedIndicator}"
+                        Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Resumen contable'}">
+                <TabControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Nombre}" /></DataTemplate></TabControl.ItemTemplate>
+                <TabControl.ContentTemplate>
+                    <DataTemplate>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="{StaticResource RocaMaya.Layout.ContainerPadding.Thickness}">
+                                <TextBlock Text="{Binding Nombre}" Style="{StaticResource AnalyticsChartTitle}" />
+                                <TextBlock Text="{Binding ValueText}" Margin="{StaticResource RocaMaya.Spacing.XS.TopThickness}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource AnalyticsKpiValue}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Status}" Value="Favorable">
+                                                    <Setter Property="Foreground" Value="{StaticResource RocaMaya.Color.Status.Success.Foreground.Brush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="Desfavorable">
+                                                    <Setter Property="Foreground" Value="{StaticResource RocaMaya.Color.Status.Error.Foreground.Brush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Ideal}" FontWeight="SemiBold" />
+                                <scottPlot:WpfPlot Height="{StaticResource RocaMaya.Chart.Sizes.MD.Height}" Loaded="Plot_Loaded"
+                                                   DataContextChanged="Plot_DataContextChanged" AutomationProperties.Name="{Binding Nombre}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DataTemplate>
+                </TabControl.ContentTemplate>
+            </TabControl>
+
+            <Grid Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Libro diario'}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="180" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding JournalDays}" SelectedItem="{Binding SelectedJournalDay}"
+                         AutomationProperties.Name="Día del libro diario" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel Margin="6">
-                                <TextBlock Text="{Binding CuentaContableCodigo}" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding Nombre}" TextWrapping="Wrap"/>
+                            <StackPanel Margin="{StaticResource RocaMaya.Layout.ContainerPadding.Thickness}">
+                                <TextBlock Text="Libro diario" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding StringFormat=dd/MM/yyyy}" />
                             </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
-                <DataGrid Style="{StaticResource AccountingDataGrid}" ItemsSource="{Binding LedgerEntries}" Grid.Column="1">
+                <DataGrid Grid.Column="1" Style="{StaticResource AccountingGrid}" ItemsSource="{Binding JournalEntries}"
+                          AutomationProperties.Name="Asientos del día" CanUserSortColumns="False" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                     <DataGrid.Columns>
-                        <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="FECHA" Binding="{Binding Fecha, StringFormat={}{0:dd/MM/yyyy}}" Width="100"/>
-                        <DataGridTemplateColumn Header="ASIENTO" SortMemberPath="AsientoContableID" Width="Auto">
+                        <DataGridTextColumn Header="Hora" Binding="{Binding Date, StringFormat=HH:mm}" Width="60" ElementStyle="{StaticResource ModuleCellText}" />
+                        <DataGridTemplateColumn Header="Asiento" Width="94">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}"
-                                                    Padding="{StaticResource RocaMaya.DataGrid.Density.Compact.Padding}" />
+                                    <ContentControl Content="{Binding Reference}" ContentTemplate="{StaticResource ModuleDocumentReference}" />
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="DESCRIPCIÓN" Binding="{Binding Descripcion}" Width="*"/>
-                        <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="DEBE" Binding="{Binding Debe, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}"/>
-                        <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="HABER" Binding="{Binding Haber, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}"/>
-                        <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="SALDO" Binding="{Binding Saldo, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}"/>
+                        <DataGridTemplateColumn Header="Código" Width="85">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ItemsControl ItemsSource="{Binding Lines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding CuentaCodigo}" Style="{StaticResource JournalLine}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Cuenta" Width="160">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ItemsControl ItemsSource="{Binding Lines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding CuentaNombre}" ToolTip="{Binding CuentaNombre}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource JournalLine}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Debe}" Value="0">
+                                                                    <Setter Property="Margin" Value="24,0,0,0" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Concepto" Binding="{Binding Concept}" Width="*" MinWidth="130" ElementStyle="{StaticResource ModuleCellText}" />
+                        <DataGridTemplateColumn Header="Abonado" Width="106">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ItemsControl ItemsSource="{Binding Lines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Debe, StringFormat='L #,##0.00;-L #,##0.00; '}" Style="{StaticResource JournalLine}" TextAlignment="Right" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Acreditado" Width="106">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ItemsControl ItemsSource="{Binding Lines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Haber, StringFormat='L #,##0.00;-L #,##0.00; '}" Style="{StaticResource JournalLine}" TextAlignment="Right" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>
-            <Grid Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Estado de resultados'}">
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                <Border Style="{StaticResource AnalyticsSurface}">
-                    <UniformGrid Columns="4">
-                        <StackPanel Style="{StaticResource AccountingSummaryCell}">
-                            <TextBlock Text="Ingresos" Style="{StaticResource AccountingSummaryLabel}"/>
-                            <TextBlock Text="{Binding IncomeStatement.Ingresos, StringFormat='L {0:N2}'}" Style="{StaticResource AccountingSummaryValue}"/>
-                        </StackPanel>
-                        <StackPanel Style="{StaticResource AccountingSummaryCell}">
-                            <TextBlock Text="Costos" Style="{StaticResource AccountingSummaryLabel}"/>
-                            <TextBlock Text="{Binding IncomeStatement.Costos, StringFormat='L {0:N2}'}" Style="{StaticResource AccountingSummaryValue}"/>
-                        </StackPanel>
-                        <StackPanel Style="{StaticResource AccountingSummaryCell}">
-                            <TextBlock Text="Gastos" Style="{StaticResource AccountingSummaryLabel}"/>
-                            <TextBlock Text="{Binding IncomeStatement.Gastos, StringFormat='L {0:N2}'}" Style="{StaticResource AccountingSummaryValue}"/>
-                        </StackPanel>
-                        <StackPanel Style="{StaticResource AccountingSummaryCell}">
-                            <TextBlock Text="Utilidad neta" Style="{StaticResource AccountingSummaryLabel}"/>
-                            <TextBlock Text="{Binding IncomeStatement.UtilidadNeta, StringFormat='L {0:N2}'}" Style="{StaticResource AccountingSummaryValue}"/>
-                        </StackPanel>
-                    </UniformGrid>
-                </Border>
-                <DataGrid Grid.Row="1" Style="{StaticResource AccountingDataGrid}" ItemsSource="{Binding IncomeStatement.Cuentas}" Margin="0,12,0,0">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="GRUPO" Binding="{Binding TipoCuenta, Converter={StaticResource EnumLabel}}" Width="1.2*"/>
-                        <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="CÓDIGO" Binding="{Binding Codigo}" Width="100"/>
-                        <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="CUENTA" Binding="{Binding Nombre}" Width="2*"/>
-                        <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="DEBE" Binding="{Binding Debe, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}"/>
-                        <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="HABER" Binding="{Binding Haber, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}"/>
-                        <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="SALDO" Binding="{Binding Saldo, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}"/>
-                    </DataGrid.Columns>
-                </DataGrid>
+
+            <Grid Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Libro mayor'}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="218" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding LedgerAccounts}"
+                         SelectedItem="{Binding SelectedAccount}" SelectionChanged="LedgerAccount_SelectionChanged"
+                         AutomationProperties.Name="Cuenta contable" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="{StaticResource RocaMaya.Layout.ContainerPadding.Thickness}">
+                                <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding CuentaContableCodigo}" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <DockPanel Grid.Column="1">
+                    <Border DockPanel.Dock="Bottom" Style="{StaticResource AnalyticsSurface}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
+                        <UniformGrid Columns="3">
+                            <TextBlock Text="{Binding LedgerDebits, StringFormat='Total abonado · L {0:N2}'}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding LedgerCredits, StringFormat='Total acreditado · L {0:N2}'}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding LedgerBalance, StringFormat='Saldo al cierre · L {0:N2}'}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        </UniformGrid>
+                    </Border>
+                    <DataGrid Style="{StaticResource AccountingGrid}" ItemsSource="{Binding LedgerEntries}" AutomationProperties.Name="Movimientos de la cuenta">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yyyy}" Width="90" ElementStyle="{StaticResource ModuleCellText}" />
+                            <DataGridTemplateColumn Header="Asiento" SortMemberPath="AsientoContableID" Width="94">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Concepto" Binding="{Binding ConceptoVisible}" Width="*" MinWidth="110" ElementStyle="{StaticResource ModuleCellText}" />
+                            <DataGridTextColumn Header="Abonado" Binding="{Binding Debe, StringFormat='L {0:N2}'}"
+                                                Width="Auto" HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
+                            <DataGridTextColumn Header="Acreditado" Binding="{Binding Haber, StringFormat='L {0:N2}'}"
+                                                Width="Auto" HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
             </Grid>
-            <Grid Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Estado de situación financiera'}">
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                <Border Style="{StaticResource AnalyticsSurface}">
-                    <UniformGrid Columns="5">
-                        <StackPanel Style="{StaticResource AccountingSummaryCell}">
-                            <TextBlock Text="Activos" Style="{StaticResource AccountingSummaryLabel}"/>
-                            <TextBlock Text="{Binding FinancialPosition.Activos, StringFormat='L {0:N2}'}" Style="{StaticResource AccountingSummaryValue}"/>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Estado de resultados'}">
+                <StackPanel>
+                    <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
+                        <TextBlock DockPanel.Dock="Right" Text="Saldo" FontWeight="SemiBold" />
+                        <TextBlock Text="Concepto" FontWeight="SemiBold" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding IncomeLines}" ItemTemplate="{StaticResource StatementLine}" />
+                    <Border Style="{StaticResource AnalyticsSurface}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
+                        <UniformGrid Columns="3">
+                            <TextBlock Text="{Binding IncomeStatement.Ingresos, StringFormat='Ingresos · L {0:N2}'}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding IncomeStatement.Gastos, StringFormat='Gastos · L {0:N2}'}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding IncomeStatement.UtilidadNeta, StringFormat='Utilidad neta · L {0:N2}'}" FontWeight="Bold" TextWrapping="Wrap" />
+                        </UniformGrid>
+                    </Border>
+                    <TextBlock Text="Ingresos, gastos y utilidad neta por mes" Style="{StaticResource AnalyticsChartTitle}"
+                               Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
+                    <scottPlot:WpfPlot DataContext="{Binding IncomeChart}" Height="{StaticResource RocaMaya.Chart.Sizes.MD.Height}"
+                                       Loaded="Plot_Loaded" DataContextChanged="Plot_DataContextChanged" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Estado de situación financiera'}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                            <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
+                                <TextBlock DockPanel.Dock="Right" Text="Saldo" FontWeight="SemiBold" />
+                                <TextBlock Text="Cuenta" FontWeight="SemiBold" />
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding AssetLines}" ItemTemplate="{StaticResource StatementLine}" />
                         </StackPanel>
-                        <StackPanel Style="{StaticResource AccountingSummaryCell}">
-                            <TextBlock Text="Pasivos" Style="{StaticResource AccountingSummaryLabel}"/>
-                            <TextBlock Text="{Binding FinancialPosition.Pasivos, StringFormat='L {0:N2}'}" Style="{StaticResource AccountingSummaryValue}"/>
+                        <StackPanel Grid.Column="1" Margin="{StaticResource RocaMaya.Spacing.SM.StartThickness}">
+                            <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
+                                <TextBlock DockPanel.Dock="Right" Text="Saldo" FontWeight="SemiBold" />
+                                <TextBlock Text="Cuenta" FontWeight="SemiBold" />
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding LiabilityLines}" ItemTemplate="{StaticResource StatementLine}" />
                         </StackPanel>
-                        <StackPanel Style="{StaticResource AccountingSummaryCell}">
-                            <TextBlock Text="Patrimonio" Style="{StaticResource AccountingSummaryLabel}"/>
-                            <TextBlock Text="{Binding FinancialPosition.Patrimonio, StringFormat='L {0:N2}'}" Style="{StaticResource AccountingSummaryValue}"/>
-                        </StackPanel>
-                        <StackPanel Style="{StaticResource AccountingSummaryCell}">
-                            <TextBlock Text="Resultado acumulado" Style="{StaticResource AccountingSummaryLabel}"/>
-                            <TextBlock Text="{Binding FinancialPosition.ResultadoAcumulado, StringFormat='L {0:N2}'}" Style="{StaticResource AccountingSummaryValue}"/>
-                        </StackPanel>
-                        <StackPanel Style="{StaticResource AccountingSummaryCell}">
-                            <TextBlock Text="Diferencia" Style="{StaticResource AccountingSummaryLabel}"/>
-                            <TextBlock Text="{Binding FinancialPosition.Diferencia, StringFormat='L {0:N2}'}" Style="{StaticResource AccountingSummaryValue}"/>
-                        </StackPanel>
-                    </UniformGrid>
-                </Border>
-                <DataGrid Grid.Row="1" Style="{StaticResource AccountingDataGrid}" ItemsSource="{Binding FinancialPositionAccounts}" Margin="0,12,0,0">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="GRUPO" Binding="{Binding TipoCuenta, Converter={StaticResource EnumLabel}}" Width="1.2*"/>
-                        <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="CÓDIGO" Binding="{Binding Codigo}" Width="100"/>
-                        <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="CUENTA" Binding="{Binding Nombre}" Width="2*"/>
-                        <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="DEBE" Binding="{Binding Debe, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}"/>
-                        <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="HABER" Binding="{Binding Haber, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}"/>
-                        <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="SALDO" Binding="{Binding Saldo, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Grid>
+                    </Grid>
+                    <TextBlock Text="{Binding PositionDifference, StringFormat='Diferencia contable · L {0:N2}'}"
+                               Style="{StaticResource ReportMetadataText}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
+                    <TextBlock Text="Activos y pasivos" Style="{StaticResource AnalyticsChartTitle}"
+                               Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
+                    <scottPlot:WpfPlot DataContext="{Binding PositionChart}" Height="{StaticResource RocaMaya.Chart.Sizes.MD.Height}"
+                                       Loaded="Plot_Loaded" DataContextChanged="Plot_DataContextChanged" />
+                </StackPanel>
+            </ScrollViewer>
         </Grid>
-        <TextBlock Grid.Row="3" Text="{Binding StatusMessage}" TextWrapping="Wrap" Style="{StaticResource ReportMetadataText}" Margin="0,8,0,0"/>
-    </Grid>
+    </DockPanel>
 </UserControl>

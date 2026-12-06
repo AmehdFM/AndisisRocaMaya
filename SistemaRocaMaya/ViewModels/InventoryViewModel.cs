@@ -21,8 +21,6 @@ Atributos:
 - _searchText: Recibe criterio textual de búsqueda.
 - _selectedProduct: Conserva el producto actualmente seleccionado.
 - _editedProduct: Conserva datos del producto editable.
-- _startDate: Delimita inicio del período consultado.
-- _endDate: Delimita final del período consultado.
 - Products: Agrupa productos disponibles para selección.
 - AvailableEntries: Agrupa capas disponibles del inventario.
 - SelectedProductHistory: Contiene movimientos del producto seleccionado.
@@ -64,12 +62,6 @@ public partial class InventoryViewModel : ViewModelBase
     [ObservableProperty]
     private Producto _editedProduct = ModelFactory.CrearProducto();
 
-    [ObservableProperty]
-    private DateTime _startDate = DateTime.Today.AddMonths(-1);
-
-    [ObservableProperty]
-    private DateTime _endDate = DateTime.Today;
-
     public ObservableCollection<Producto> Products { get; } = [];
     public ObservableCollection<FacturaCompraDetalle> AvailableEntries { get; } = [];
     private ReportSnapshot<FilaKardex>? _appliedKardex;
@@ -101,9 +93,6 @@ public partial class InventoryViewModel : ViewModelBase
     /* Busca productos usando filtro actual. */
     [RelayCommand]
     public Task SearchAsync() => RunAsync(RefreshAsync);
-
-    partial void OnStartDateChanged(DateTime value) => _appliedKardex = null;
-    partial void OnEndDateChanged(DateTime value) => _appliedKardex = null;
 
     /* Limpia movimientos al cambiar producto. */
     partial void OnSelectedProductChanged(Producto? value)
@@ -169,10 +158,8 @@ public partial class InventoryViewModel : ViewModelBase
     {
         RequireManager();
         var product = SelectedProduct ?? throw new InvalidOperationException("Selecciona un producto.");
-        var from = DateOnly.FromDateTime(StartDate);
-        var to = DateOnly.FromDateTime(EndDate);
         var entries = await _inventarioService.ObtenerEntradasDisponiblesAsync(product.ProductoID);
-        var snapshot = await QueryKardexAsync(product, from, to);
+        var snapshot = await QueryKardexAsync(product);
         if (SelectedProduct?.ProductoID != product.ProductoID) return;
         ReplaceItems(AvailableEntries, entries);
         ReplaceItems(SelectedProductHistory, snapshot.Rows);
@@ -194,22 +181,26 @@ public partial class InventoryViewModel : ViewModelBase
     {
         RequireManager();
         var product = SelectedProduct ?? throw new InvalidOperationException("Selecciona un producto.");
-        var snapshot = _appliedKardex ?? await QueryKardexAsync(product,
-            DateOnly.FromDateTime(StartDate), DateOnly.FromDateTime(EndDate));
+        var snapshot = _appliedKardex ?? await QueryKardexAsync(product);
         ReplaceItems(SelectedProductHistory, snapshot.Rows);
         _appliedKardex = snapshot;
         return new TableReportDocument(await GetReportIssuerAsync(_configuracionService), "Kardex PEPS", snapshot.Criteria,
-            [new("Fecha"), new("Referencia"), new("Entrada", Numeric: true), new("Salida", Numeric: true),
-                new("Costo", Numeric: true), new("Existencia", Numeric: true), new("Valor", Numeric: true)],
+            [new("Fecha"), new("Concepto", 1.6f),
+                new("Cantidad", Numeric: true, Group: "Entradas"), new("Costo", Numeric: true, Group: "Entradas"), new("Total", Numeric: true, Group: "Entradas"),
+                new("Cantidad", Numeric: true, Group: "Salidas"), new("Costo unit.", Numeric: true, Group: "Salidas"), new("Total", Numeric: true, Group: "Salidas"),
+                new("Cantidad", Numeric: true, Group: "Existencias"), new("Costo unit.", Numeric: true, Group: "Existencias"), new("Total", Numeric: true, Group: "Existencias")],
             snapshot.Rows.Select(row => new ReportRow([row.Fecha.ToString("dd/MM/yyyy"), row.Referencia.TextoParaReporte,
-                row.Entrada.ToString(), row.Salida.ToString(), Money(row.CostoUnitario),
-                row.Existencia.ToString(), Money(row.ValorExistencia)])).ToArray(), landscape: true);
+                row.Entrada == 0 ? "" : row.Entrada.ToString(), Format(row.CostoEntrada), Format(row.TotalEntrada),
+                row.Salida == 0 ? "" : row.Salida.ToString(), Format(row.CostoSalida), Format(row.TotalSalida),
+                row.Existencia.ToString(), Format(row.CostoExistencia), Money(row.ValorExistencia)])).ToArray(), landscape: true);
+
+        static string Format(decimal? amount) => amount.HasValue ? Money(amount.Value) : "";
     }
 
-    private async Task<ReportSnapshot<FilaKardex>> QueryKardexAsync(Producto product, DateOnly from, DateOnly to)
+    private async Task<ReportSnapshot<FilaKardex>> QueryKardexAsync(Producto product)
     {
-        var criteria = $"{product.ProductoID} · {product.Nombre} · {from:dd/MM/yyyy} – {to:dd/MM/yyyy}";
-        var rows = await _reporteService.ObtenerKardexAsync(product.ProductoID, from, to);
+        var criteria = $"{product.ProductoID} · {product.Nombre} · Todos los movimientos";
+        var rows = await _reporteService.ObtenerKardexAsync(product.ProductoID, DateOnly.MinValue, DateOnly.MaxValue);
         return new(criteria, rows.ToArray());
     }
 

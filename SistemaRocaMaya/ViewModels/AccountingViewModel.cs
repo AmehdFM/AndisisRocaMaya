@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SistemaRocaMaya.Models;
@@ -8,125 +9,49 @@ using SistemaRocaMaya.Services.Resultados;
 
 namespace SistemaRocaMaya.ViewModels;
 
-/*
-Coordina consultas contables y presenta reportes financieros para la gerencia.
-
-Atributos:
-- _contabilidadService: Accede al servicio de contabilidad.
-- _reporteService: Accede al servicio de reportes.
-- _configuracionService: Accede al servicio de configuración.
-- _selectedSection: Identifica sección contable actualmente seleccionada.
-- _startDate: Delimita inicio del período consultado.
-- _endDate: Delimita final del período consultado.
-- _cutoffDate: Determina fecha del balance consultado.
-- _selectedAccount: Conserva la cuenta actualmente seleccionada.
-- _incomeStatement: Conserva resultados del período consultado.
-- _financialPosition: Conserva situación financiera del corte.
-- FinancialPositionAccounts: Selecciona cuentas patrimoniales del balance.
-- Sections: Enumera secciones disponibles para navegación.
-- LedgerAccounts: Agrupa cuentas disponibles para consultar.
-- JournalEntries: Contiene movimientos del diario consultado.
-- LedgerEntries: Contiene movimientos del mayor consultado.
-- ManagementIndicators: Agrupa indicadores financieros para presentación.
-- _indicatorChartPeriod: Describe intervalo mensual del gráfico.
-
-Métodos:
-- AccountingViewModel(): Recibe servicios para coordinar contabilidad.
-- LoadAsync(): Carga cuentas y sección contable.
-- RefreshAsync(): Actualiza consulta contable actualmente seleccionada.
-- SelectSection(): Selecciona una sección contable válida.
-- ExportAsync(): Exporta reporte contable actualmente seleccionado.
-- PrintAsync(): Imprime reporte contable actualmente seleccionado.
-- RefreshSectionAsync(): Actualiza datos según sección contable.
-- LoadIndicatorsAsync(): Consulta resumen y seis mensualidades.
-- CreateReportAsync(): Construye documento contable actualmente seleccionado.
-*/
 public partial class AccountingViewModel : ViewModelBase
 {
+    private static readonly CultureInfo Spanish = CultureInfo.GetCultureInfo("es-HN");
     private readonly IContabilidadService _contabilidadService;
     private readonly IReporteService _reporteService;
     private readonly IConfiguracionService _configuracionService;
+    private IReadOnlyList<FilaDiario> _journal = [];
+    private Func<ReportIssuer, ReportDocument>? _buildReport;
 
-    [ObservableProperty]
-    private string _selectedSection = "Resumen contable";
-
-    [ObservableProperty]
-    private DateTime _startDate = new(DateTime.Today.Year, DateTime.Today.Month, 1);
-
-    [ObservableProperty]
-    private DateTime _endDate = DateTime.Today;
-
-    [ObservableProperty]
-    private DateTime _cutoffDate = DateTime.Today;
-
-    [ObservableProperty]
-    private CuentaContable? _selectedAccount;
-
-    [ObservableProperty]
-    private EstadoResultadosReporte? _incomeStatement;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FinancialPositionAccounts))]
-    private SituacionFinancieraReporte? _financialPosition;
-
-    public IReadOnlyList<SaldoCuentaReporte> FinancialPositionAccounts => FinancialPosition?.Cuentas
-        .Where(account => account.TipoCuenta is TipoCuenta.Activo or TipoCuenta.Pasivo or TipoCuenta.Patrimonio)
-        .ToArray() ?? [];
-
-    private (string Section, Func<ReportIssuer, ReportDocument> Build)? _appliedReport;
+    [ObservableProperty] private string _selectedSection = "Resumen contable";
+    [ObservableProperty] private DateTime _startDate = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    [ObservableProperty] private DateTime _endDate = DateTime.Today;
+    [ObservableProperty] private int _selectedYear = DateTime.Today.Year;
+    [ObservableProperty] private int _selectedMonth = DateTime.Today.Month;
+    [ObservableProperty] private DateOnly? _selectedJournalDay;
+    [ObservableProperty] private CuentaContable? _selectedAccount;
+    [ObservableProperty] private AccountingIndicatorViewModel? _selectedIndicator;
+    [ObservableProperty] private string _appliedCriteria = "";
+    [ObservableProperty] private bool _hasPendingFilters;
+    [ObservableProperty] private decimal _ledgerDebits;
+    [ObservableProperty] private decimal _ledgerCredits;
+    [ObservableProperty] private decimal _ledgerBalance;
+    [ObservableProperty] private EstadoResultadosReporte? _incomeStatement;
+    [ObservableProperty] private ReportChart? _incomeChart;
+    [ObservableProperty] private ReportChart? _positionChart;
+    [ObservableProperty] private decimal _positionDifference;
 
     public static IReadOnlyList<string> Sections { get; } =
-    [
-        "Resumen contable", "Libro diario", "Libro mayor",
-        "Estado de resultados", "Estado de situación financiera"
-    ];
+        ["Resumen contable", "Libro diario", "Libro mayor", "Estado de resultados", "Estado de situación financiera"];
 
+    public IReadOnlyList<CalendarMonth> Months { get; } = Enumerable.Range(1, 12)
+        .Select(month => new CalendarMonth(month, Spanish.DateTimeFormat.GetMonthName(month))).ToArray();
+
+    public ObservableCollection<int> Years { get; } = [];
     public ObservableCollection<CuentaContable> LedgerAccounts { get; } = [];
-    public ObservableCollection<FilaDiario> JournalEntries { get; } = [];
+    public ObservableCollection<DateOnly> JournalDays { get; } = [];
+    public ObservableCollection<AccountingJournalEntry> JournalEntries { get; } = [];
     public ObservableCollection<FilaMayor> LedgerEntries { get; } = [];
     public ObservableCollection<AccountingIndicatorViewModel> ManagementIndicators { get; } = [];
+    public ObservableCollection<AccountingReportLine> IncomeLines { get; } = [];
+    public ObservableCollection<AccountingReportLine> AssetLines { get; } = [];
+    public ObservableCollection<AccountingReportLine> LiabilityLines { get; } = [];
 
-    [ObservableProperty]
-    private string _indicatorChartPeriod = "";
-
-    [ObservableProperty]
-    private string _appliedCriteria = "";
-
-    [ObservableProperty]
-    private bool _hasPendingFilters;
-
-    partial void OnSelectedSectionChanged(string value)
-    {
-        _appliedReport = null;
-        AppliedCriteria = "";
-        HasPendingFilters = false;
-    }
-
-    partial void OnStartDateChanged(DateTime value) => InvalidateRange();
-    partial void OnEndDateChanged(DateTime value) => InvalidateRange();
-
-    partial void OnCutoffDateChanged(DateTime value)
-    {
-        if (SelectedSection == "Estado de situación financiera") InvalidateReport();
-    }
-
-    partial void OnSelectedAccountChanged(CuentaContable? value)
-    {
-        if (SelectedSection == "Libro mayor") InvalidateReport();
-    }
-
-    private void InvalidateRange()
-    {
-        if (SelectedSection != "Estado de situación financiera") InvalidateReport();
-    }
-
-    private void InvalidateReport()
-    {
-        _appliedReport = null;
-        HasPendingFilters = AppliedCriteria.Length > 0;
-    }
-
-    /* Recibe servicios para coordinar contabilidad. */
     public AccountingViewModel(IContabilidadService contabilidadService, IReporteService reporteService,
         IConfiguracionService configuracionService, IAutenticacionService authentication) : base(authentication)
     {
@@ -135,140 +60,228 @@ public partial class AccountingViewModel : ViewModelBase
         _configuracionService = configuracionService;
     }
 
-    /* Carga cuentas y sección contable. */
     [RelayCommand]
     public override Task LoadAsync() => RunAsync(async () =>
     {
         RequireManager();
-        var selectedId = SelectedAccount?.CuentaContableID;
-        var accounts = await _contabilidadService.ObtenerCuentasAsync();
-        ReplaceItems(LedgerAccounts, accounts);
-        SelectedAccount = accounts.FirstOrDefault(account => account.CuentaContableID == selectedId)
-            ?? accounts.FirstOrDefault();
+        var firstYear = (await _reporteService.ObtenerPrimeraFechaContableAsync())?.Year ?? DateTime.Today.Year;
+        var minimumYear = Math.Min(SelectedYear, Math.Min(firstYear, DateTime.Today.Year));
+        var selectedYear = SelectedYear;
+        ReplaceItems(Years, Enumerable.Range(minimumYear, DateTime.Today.Year - minimumYear + 1).Reverse());
+        SelectedYear = selectedYear;
+        if (SelectedSection == "Libro mayor")
+        {
+            var selectedId = SelectedAccount?.CuentaContableID;
+            var accounts = await _contabilidadService.ObtenerCuentasAsync();
+            ReplaceItems(LedgerAccounts, accounts);
+            SelectedAccount = accounts.FirstOrDefault(account => account.CuentaContableID == selectedId)
+                ?? accounts.FirstOrDefault();
+        }
         await RefreshSectionAsync();
     });
 
-    /* Actualiza consulta contable actualmente seleccionada. */
     [RelayCommand]
     public Task RefreshAsync() => RunAsync(RefreshSectionAsync);
 
-    /* Selecciona una sección contable válida. */
     public void SelectSection(string section)
     {
         if (!Sections.Contains(section)) throw new ArgumentException("Sección contable no válida.");
         SelectedSection = section;
     }
 
-    /* Exporta reporte contable actualmente seleccionado. */
-    [RelayCommand]
-    public Task ExportAsync() => RunAsync(async () =>
+    partial void OnSelectedSectionChanged(string value)
     {
-        var section = SelectedSection;
-        ExportReport(await CreateReportAsync(section));
-    });
-
-    /* Imprime reporte contable actualmente seleccionado. */
-    [RelayCommand]
-    public Task PrintAsync() => RunAsync(async () =>
-        PrintReport(await CreateReportAsync(SelectedSection)));
-
-    /* Actualiza datos según sección contable. */
-    private async Task RefreshSectionAsync()
-    {
-        var section = SelectedSection;
-        var (criteria, build) = await QuerySectionAsync(section);
-        _appliedReport = (section, build);
-        AppliedCriteria = criteria;
+        _buildReport = null;
+        AppliedCriteria = "";
         HasPendingFilters = false;
     }
 
-    /* Consulta resumen y seis mensualidades. */
-    private async Task LoadIndicatorsAsync(IReadOnlyList<IndicadorFinanciero> summary, DateOnly to)
-    {
-        var lastMonth = new DateOnly(to.Year, to.Month, 1);
-        var firstMonth = lastMonth.AddMonths(-5);
-        var series = summary.ToDictionary(indicator => indicator.Nombre, _ => new List<IndicatorMonth>());
-        for (var offset = 0; offset < 6; offset++)
-        {
-            var start = firstMonth.AddMonths(offset);
-            var end = offset == 5 ? to : start.AddMonths(1).AddDays(-1);
-            var monthly = await _reporteService.ObtenerIndicadoresAsync(start, end);
-            foreach (var indicator in monthly)
-                series[indicator.Nombre].Add(new(start.ToString("MMM yyyy"), indicator.Valor, indicator.Unidad));
-        }
+    partial void OnStartDateChanged(DateTime value) => InvalidateReport();
+    partial void OnEndDateChanged(DateTime value) => InvalidateReport();
+    partial void OnSelectedMonthChanged(int value) => InvalidateReport();
+    partial void OnSelectedYearChanged(int value) => InvalidateReport();
+    partial void OnSelectedAccountChanged(CuentaContable? value) => InvalidateReport();
+    partial void OnSelectedJournalDayChanged(DateOnly? value) => DisplayJournalDay();
 
-        IndicatorChartPeriod = $"Evolución mensual · {firstMonth:dd/MM/yyyy} – {to:dd/MM/yyyy}. "
-            + "El último mes llega hasta la fecha Hasta. El valor superior corresponde al rango Desde–Hasta.";
-        ReplaceItems(ManagementIndicators, summary.Select(indicator => new AccountingIndicatorViewModel(
-            indicator.Nombre, indicator.Valor, indicator.Unidad, series[indicator.Nombre])));
+    private void InvalidateReport()
+    {
+        _buildReport = null;
+        HasPendingFilters = AppliedCriteria.Length > 0;
     }
 
-    /* Construye el documento con el resultado que se mostró para la sección activa. */
-    private async Task<ReportDocument> CreateReportAsync(string section)
+    [RelayCommand]
+    public Task ExportAsync() => RunAsync(async () => ExportReport(await CreateReportAsync()));
+
+    [RelayCommand]
+    public Task PrintAsync() => RunAsync(async () => PrintReport(await CreateReportAsync()));
+
+    private async Task<ReportDocument> CreateReportAsync()
     {
         RequireManager();
-        if (_appliedReport is not { } applied || applied.Section != section)
-            await RefreshSectionAsync();
-        return _appliedReport!.Value.Build(await GetReportIssuerAsync(_configuracionService));
+        if (_buildReport is null) await RefreshSectionAsync();
+        return _buildReport!(await GetReportIssuerAsync(_configuracionService));
     }
 
-    private async Task<(string Criteria, Func<ReportIssuer, ReportDocument> Build)> QuerySectionAsync(string section)
+    private async Task RefreshSectionAsync()
     {
         RequireManager();
-        var from = DateOnly.FromDateTime(StartDate);
-        var to = DateOnly.FromDateTime(EndDate);
-        var cutoff = DateOnly.FromDateTime(CutoffDate);
-        var account = SelectedAccount;
-        var period = $"{from:dd/MM/yyyy} – {to:dd/MM/yyyy}";
-        switch (section)
+        var month = new DateOnly(SelectedYear, SelectedMonth, 1);
+        var lastDay = new DateOnly(month.Year, month.Month, DateTime.DaysInMonth(month.Year, month.Month));
+        var period = $"{month:dd/MM/yyyy} – {lastDay:dd/MM/yyyy}";
+        switch (SelectedSection)
         {
             case "Resumen contable":
-                var indicators = await _reporteService.ObtenerIndicadoresAsync(from, to);
-                await LoadIndicatorsAsync(indicators, to);
-                return (period, issuer => new FinancialIndicatorsDocument(issuer, from, to, indicators));
+                await LoadIndicatorsAsync();
+                break;
             case "Libro diario":
-                var journal = await _reporteService.ObtenerLibroDiarioAsync(from, to);
-                ReplaceItems(JournalEntries, journal);
-                return (period, issuer => new TableReportDocument(issuer, "Libro diario", period,
-                    [new("Fecha"), new("Asiento"), new("Descripción", 2), new("Cuenta", 2),
-                        new("Debe", Numeric: true), new("Haber", Numeric: true)],
-                    journal.Select(row => new ReportRow([row.Fecha.ToString("dd/MM/yyyy"), row.Referencia.TextoParaReporte,
-                        row.Descripcion, $"{row.CuentaCodigo} · {row.CuentaNombre}", Money(row.Debe), Money(row.Haber)])).ToArray(),
-                    landscape: true));
+                await LoadJournalAsync(month, lastDay);
+                break;
             case "Libro mayor":
-                if (account is null) throw new InvalidOperationException("Selecciona una cuenta contable.");
-                var accountCriteria = $"{account.CuentaContableCodigo} · {account.Nombre} · {period}";
-                var ledger = await _reporteService.ObtenerLibroMayorAsync(account.CuentaContableID, from, to);
-                ReplaceItems(LedgerEntries, ledger);
-                return (accountCriteria, issuer => new TableReportDocument(issuer, "Libro mayor", accountCriteria,
-                    [new("Fecha"), new("Asiento"), new("Descripción", 2), new("Debe", Numeric: true),
-                        new("Haber", Numeric: true), new("Saldo", Numeric: true)],
-                    ledger.Select(row => new ReportRow([row.Fecha?.ToString("dd/MM/yyyy") ?? "", row.Referencia.TextoParaReporte,
-                        row.Descripcion, Money(row.Debe), Money(row.Haber), Money(row.Saldo)])).ToArray(),
-                    landscape: true));
+                await LoadLedgerAsync(month, lastDay, period);
+                break;
             case "Estado de resultados":
-                var income = await _reporteService.ObtenerEstadoResultadosAsync(from, to);
-                IncomeStatement = income;
-                return (period, issuer => CreateIncomeStatement(issuer, period, income));
+                await LoadIncomeAsync(month, lastDay, period);
+                break;
             case "Estado de situación financiera":
-                var position = await _reporteService.ObtenerSituacionFinancieraAsync(cutoff);
-                FinancialPosition = position;
-                return ($"Corte al {cutoff:dd/MM/yyyy}", issuer => new FinancialPositionDocument(issuer, cutoff, position));
-            default:
-                throw new InvalidOperationException("Selecciona una sección contable válida.");
+                await LoadPositionAsync(lastDay);
+                break;
         }
+        HasPendingFilters = false;
     }
 
-    private static TableReportDocument CreateIncomeStatement(ReportIssuer issuer, string period, EstadoResultadosReporte income)
+    private async Task LoadIndicatorsAsync()
     {
-        var rows = income.Cuentas.Select(row => new ReportRow(
-            [row.Codigo, row.Nombre, Money(row.TipoCuenta == TipoCuenta.Ingreso
-                ? row.Haber - row.Debe : row.Debe - row.Haber)])).ToList();
-        rows.Add(new(["", "Total ingresos", Money(income.Ingresos)], IsTotal: true));
-        rows.Add(new(["", "Total costos", Money(income.Costos)], IsTotal: true));
-        rows.Add(new(["", "Total gastos", Money(income.Gastos)], IsTotal: true));
-        rows.Add(new(["", "Utilidad neta", Money(income.UtilidadNeta)], IsTotal: true));
-        return new TableReportDocument(issuer, "Estado de resultados", period,
-            [new("Código"), new("Cuenta", 2), new("Importe", Numeric: true)], rows);
+        var selectedName = SelectedIndicator?.Nombre;
+        var from = DateOnly.FromDateTime(StartDate);
+        var to = DateOnly.FromDateTime(EndDate);
+        var current = await _reporteService.ObtenerIndicadoresAsync(from, to);
+        var month = new DateOnly(to.Year, to.Month, 1);
+        var count = Math.Min(6, (month.Year - 1) * 12 + month.Month - 1);
+        var history = new List<(DateOnly Month, IReadOnlyList<IndicadorFinanciero> Values)>();
+        for (var offset = count; offset > 0; offset--)
+        {
+            var previous = month.AddMonths(-offset);
+            history.Add((previous, await _reporteService.ObtenerIndicadoresMesAsync(previous)));
+        }
+        ReplaceItems(ManagementIndicators, current.Select(indicator => new AccountingIndicatorViewModel(
+            indicator.Nombre, indicator.Valor, indicator.Unidad, history.Select(point => new IndicatorMonth(
+                point.Month.ToString("MMM yy", Spanish),
+                point.Values.FirstOrDefault(value => value.Nombre == indicator.Nombre)?.Valor))
+                .Append(new IndicatorMonth("Consulta", indicator.Valor)).ToArray())));
+        SelectedIndicator = ManagementIndicators.FirstOrDefault(indicator => indicator.Nombre == selectedName)
+            ?? ManagementIndicators.FirstOrDefault();
+        AppliedCriteria = $"{from:dd/MM/yyyy} – {to:dd/MM/yyyy}";
+        _buildReport = issuer => new FinancialIndicatorsDocument(issuer, from, to, current);
     }
+
+    private async Task LoadJournalAsync(DateOnly month, DateOnly lastDay)
+    {
+        _journal = await _reporteService.ObtenerLibroDiarioAsync(month, lastDay);
+        var selected = SelectedJournalDay;
+        ReplaceItems(JournalDays, Enumerable.Range(0, lastDay.Day).Select(month.AddDays));
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        SelectedJournalDay = selected.HasValue && JournalDays.Contains(selected.Value) ? selected
+            : JournalDays.Contains(today) ? today : month;
+        DisplayJournalDay();
+        _buildReport = CreateJournalReport;
+    }
+
+    private void DisplayJournalDay()
+    {
+        if (SelectedJournalDay is not DateOnly day)
+        {
+            JournalEntries.Clear();
+            AppliedCriteria = "";
+            return;
+        }
+        AppliedCriteria = day.ToString("dd/MM/yyyy");
+        ReplaceItems(JournalEntries, _journal.Where(row => DateOnly.FromDateTime(row.Fecha) == day)
+            .GroupBy(row => new { row.Fecha, row.AsientoContableID })
+            .Select(group =>
+            {
+                var first = group.First();
+                var lines = group.OrderBy(row => row.Haber != 0m).ToArray();
+                return new AccountingJournalEntry(first.Fecha, first.Referencia, first.Descripcion, lines);
+            }));
+    }
+
+    private TableReportDocument CreateJournalReport(ReportIssuer issuer) =>
+        new(issuer, "Libro diario", AppliedCriteria,
+            [new("Hora"), new("Asiento"), new("Código"), new("Cuenta", 2), new("Concepto", 2),
+                new("Abonado", Numeric: true), new("Acreditado", Numeric: true)],
+            JournalEntries.SelectMany(entry => entry.Lines.Select((line, index) => new ReportRow(
+                [index == 0 ? entry.Date.ToString("HH:mm") : "", index == 0 ? entry.Reference.TextoParaReporte : "",
+                    line.CuentaCodigo, line.Haber != 0m ? $"    {line.CuentaNombre}" : line.CuentaNombre,
+                    index == 0 ? entry.Concept : "", line.Debe == 0m ? "" : Money(line.Debe),
+                    line.Haber == 0m ? "" : Money(line.Haber)]))).ToArray(), landscape: true);
+
+    private async Task LoadLedgerAsync(DateOnly month, DateOnly lastDay, string period)
+    {
+        var account = SelectedAccount ?? throw new InvalidOperationException("Selecciona una cuenta contable.");
+        var ledger = await _reporteService.ObtenerLibroMayorAsync(account.CuentaContableID, month, lastDay);
+        LedgerDebits = ledger.Sum(row => row.Debe);
+        LedgerCredits = ledger.Sum(row => row.Haber);
+        LedgerBalance = ledger.LastOrDefault()?.Saldo ?? 0m;
+        ReplaceItems(LedgerEntries, ledger);
+        var criteria = $"{account.Nombre} · {account.CuentaContableCodigo} · {period}";
+        AppliedCriteria = criteria;
+        _buildReport = issuer => new TableReportDocument(issuer, "Libro mayor", criteria,
+            [new("Fecha"), new("Asiento"), new("Concepto", 2), new("Abonado", Numeric: true), new("Acreditado", Numeric: true)],
+            ledger.Select(row => new ReportRow([row.Fecha?.ToString("dd/MM/yyyy") ?? "", row.Referencia.TextoParaReporte,
+                row.Fecha.HasValue ? row.Descripcion : $"Saldo inicial · {Money(row.Saldo)}", Money(row.Debe), Money(row.Haber)]))
+                .Append(new ReportRow(["", "", "Totales del mes", Money(LedgerDebits), Money(LedgerCredits)], IsTotal: true)).ToArray(),
+            landscape: true, notes: [$"Saldo al cierre: {Money(LedgerBalance)}"]);
+    }
+
+    private async Task LoadIncomeAsync(DateOnly month, DateOnly lastDay, string period)
+    {
+        var income = await _reporteService.ObtenerEstadoResultadosAsync(month, lastDay);
+        var count = Math.Min(6, (month.Year - 1) * 12 + month.Month - 1);
+        var history = new List<(DateOnly Month, EstadoResultadosReporte Report)>();
+        for (var offset = count; offset > 0; offset--)
+        {
+            var previous = month.AddMonths(-offset);
+            history.Add((previous, await _reporteService.ObtenerEstadoResultadosAsync(previous, previous.AddMonths(1).AddDays(-1))));
+        }
+        history.Add((month, income));
+        var chart = new ReportChart("Ingresos, gastos y utilidad neta",
+            history.Select(item => item.Month.ToString("MMM yy", Spanish)).ToArray(),
+            [new("Ingresos", history.Select(item => item.Report.Ingresos).ToArray()),
+                new("Gastos", history.Select(item => item.Report.Gastos).ToArray()),
+                new("Utilidad neta", history.Select(item => item.Report.UtilidadNeta).ToArray())]);
+        var lines = AccountingReportPresentation.Income(income);
+        IncomeStatement = income;
+        IncomeChart = chart;
+        ReplaceItems(IncomeLines, lines);
+        AppliedCriteria = period;
+        _buildReport = issuer => new TableReportDocument(issuer, "Estado de resultados", period,
+            [new("Concepto", 3), new("Saldo", Numeric: true)], ToReportRows(lines),
+            notes: [$"Ingresos: {Money(income.Ingresos)}", $"Gastos: {Money(income.Gastos)}",
+                $"Utilidad neta: {Money(income.UtilidadNeta)}"], chart: chart);
+    }
+
+    private async Task LoadPositionAsync(DateOnly cutoff)
+    {
+        var position = await _reporteService.ObtenerSituacionFinancieraAsync(cutoff);
+        var (assets, liabilities, currentAssets, currentLiabilities) = AccountingReportPresentation.Position(position);
+        var chart = new ReportChart("Activos y pasivos",
+            ["Activo", "Pasivo", "Activo corriente", "Pasivo corriente"],
+            [new("Saldo", [position.Activos, position.Pasivos, currentAssets, currentLiabilities])]);
+        ReplaceItems(AssetLines, assets);
+        ReplaceItems(LiabilityLines, liabilities);
+        PositionChart = chart;
+        PositionDifference = position.Diferencia;
+        var criteria = $"Corte al {cutoff:dd/MM/yyyy}";
+        AppliedCriteria = criteria;
+        _buildReport = issuer => new TableReportDocument(issuer, "Estado de situación financiera", criteria,
+            [new("Cuenta", 3), new("Saldo", Numeric: true)], ToReportRows(assets.Concat(liabilities)),
+            notes: [$"Diferencia contable: {Money(position.Diferencia)}"], chart: chart);
+    }
+
+    private static ReportRow[] ToReportRows(IEnumerable<AccountingReportLine> lines) =>
+        lines.Select(line => new ReportRow(
+            [$"{new string(' ', line.Level * 2)}{line.Concept}", line.Amount is decimal amount ? Money(amount) : ""],
+            IsTotal: line.Level < 2)).ToArray();
 }
+
+public sealed record CalendarMonth(int Number, string Name);

@@ -19,6 +19,14 @@ public class AppDbContextModelSnapshot : ModelSnapshot
     {
         modelBuilder.HasAnnotation("ProductVersion", "8.0.32");
 
+        modelBuilder.Entity("SistemaRocaMaya.Models.IndicadoresMes", entity =>
+        {
+            entity.Property<DateOnly>("Mes").HasColumnType("TEXT");
+            entity.Property<string>("Valores").IsRequired().HasColumnType("TEXT");
+            entity.HasKey("Mes");
+            entity.ToTable("IndicadoresMes");
+        });
+
         modelBuilder.Entity("SistemaRocaMaya.Models.Proveedor", entity =>
         {
             entity.Property<int>("ProveedorID")

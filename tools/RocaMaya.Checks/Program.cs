@@ -131,6 +131,13 @@ static void CheckReports()
     var empty = new TableReportDocument(issuer, "Consulta vacía", "Corte: 05/12/2026", columns, [], chart: chart);
     var portrait = empty.GenerateImages(settings).Single();
     Require(SizeOfPng(portrait) == (612, 792), "Carta vertical con tabla vacía y gráfico.");
+    var kardex = new TableReportDocument(issuer, "Kardex PEPS", "Todos los movimientos",
+        [new("Fecha"), new("Concepto", 1.6f),
+            new("Cantidad", Numeric: true, Group: "Entradas"), new("Costo", Numeric: true, Group: "Entradas"),
+            new("Cantidad", Numeric: true, Group: "Salidas"), new("Costo unit.", Numeric: true, Group: "Salidas"),
+            new("Cantidad", Numeric: true, Group: "Existencias"), new("Costo unit.", Numeric: true, Group: "Existencias")],
+        [new(["06/12/2026", "Compra 42", "6", "L 10.00", "", "", "6", "L 10.00"])], landscape: true);
+    Require(PdfExportService.Generate(kardex).AsSpan().StartsWith("%PDF-"u8), "Kardex con encabezados agrupados.");
     Console.WriteLine($"Documentos: PDF generado, {standard.Length} páginas en ambos modos y Carta vertical ({sw.Elapsed.TotalMilliseconds:F0} ms).");
 }
 
