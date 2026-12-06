@@ -83,17 +83,24 @@
                             </ListBox>
                         </DockPanel>
                         <DockPanel Grid.Column="1">
-                            <Grid DockPanel.Dock="Top" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding SelectedCustomer.Nombre, FallbackValue=''}"
+                                       Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}"
+                                       FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <Border DockPanel.Dock="Bottom" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource AnalyticsSurface}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedCustomer}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
                                 <StackPanel>
-                                    <Button Content="Clientes" Style="{StaticResource ModuleFilterButton}" Click="ShowCustomers_Click"
-                                            HorizontalAlignment="Left" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}" />
-                                    <TextBlock Text="{Binding SelectedCustomer.Nombre, FallbackValue='Selecciona un cliente'}"
-                                               FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="Saldo pendiente" Style="{StaticResource AnalyticsKpiLabel}" />
+                                    <TextBlock Text="{Binding SelectedCustomerBalanceText}" Style="{StaticResource AnalyticsKpiValue}" />
                                 </StackPanel>
-                                <TextBlock Grid.Column="1" Text="{Binding SelectedCustomerBalanceText, StringFormat='Saldo pendiente · {0}'}"
-                                           FontWeight="SemiBold" />
-                            </Grid>
+                            </Border>
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                                 <ItemsControl ItemsSource="{Binding CustomerInvoices}">
                                     <ItemsControl.ItemTemplate>
