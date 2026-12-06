@@ -293,9 +293,13 @@
                             <ItemsControl ItemsSource="{Binding LiabilityLines}" ItemTemplate="{StaticResource StatementLine}" />
                         </StackPanel>
                     </Grid>
-                    <TextBlock Text="{Binding PositionDifference, StringFormat='Diferencia contable · L {0:N2}'}"
-                               Style="{StaticResource ReportMetadataText}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
-                    <TextBlock Text="Activos y pasivos" Style="{StaticResource AnalyticsChartTitle}"
+                    <Border Style="{StaticResource AnalyticsSurface}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
+                        <StackPanel>
+                            <TextBlock Text="Activos = Pasivos + Patrimonio" Style="{StaticResource AnalyticsKpiLabel}" />
+                            <TextBlock Text="{Binding PositionEquation}" Style="{StaticResource AnalyticsKpiValue}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="Activos, pasivos y patrimonio" Style="{StaticResource AnalyticsChartTitle}"
                                Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
                     <scottPlot:WpfPlot DataContext="{Binding PositionChart}" Height="{StaticResource RocaMaya.Chart.Sizes.MD.Height}"
                                        Loaded="Plot_Loaded" DataContextChanged="Plot_DataContextChanged" />

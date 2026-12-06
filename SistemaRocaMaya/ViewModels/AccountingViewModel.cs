@@ -33,7 +33,7 @@ public partial class AccountingViewModel : ViewModelBase
     [ObservableProperty] private EstadoResultadosReporte? _incomeStatement;
     [ObservableProperty] private ReportChart? _incomeChart;
     [ObservableProperty] private ReportChart? _positionChart;
-    [ObservableProperty] private decimal _positionDifference;
+    [ObservableProperty] private string _positionEquation = "";
 
     public static IReadOnlyList<string> Sections { get; } =
         ["Resumen contable", "Libro diario", "Libro mayor", "Estado de resultados", "Estado de situación financiera"];
@@ -265,19 +265,21 @@ public partial class AccountingViewModel : ViewModelBase
     private async Task LoadPositionAsync(DateOnly cutoff)
     {
         var position = await _reporteService.ObtenerSituacionFinancieraAsync(cutoff);
-        var (assets, liabilities, currentAssets, currentLiabilities) = AccountingReportPresentation.Position(position);
-        var chart = new ReportChart("Activos y pasivos",
-            ["Activo", "Pasivo", "Activo corriente", "Pasivo corriente"],
-            [new("Saldo", [position.Activos, position.Pasivos, currentAssets, currentLiabilities])]);
+        var (assets, liabilities) = AccountingReportPresentation.Position(position);
+        var chart = new ReportChart("Activos, pasivos y patrimonio",
+            ["Total activos", "Total pasivos", "Total patrimonio"],
+            [new("Saldo", [position.Activos, position.Pasivos, position.Patrimonio])]);
+        var relation = position.Diferencia == 0m ? "=" : "≠";
+        var equation = $"{Money(position.Activos)} {relation} {Money(position.Pasivos)} + {Money(position.Patrimonio)}";
         ReplaceItems(AssetLines, assets);
         ReplaceItems(LiabilityLines, liabilities);
         PositionChart = chart;
-        PositionDifference = position.Diferencia;
+        PositionEquation = equation;
         var criteria = $"Corte al {cutoff:dd/MM/yyyy}";
         AppliedCriteria = criteria;
         _buildReport = issuer => new TableReportDocument(issuer, "Estado de situación financiera", criteria,
             [new("Cuenta", 3), new("Saldo", Numeric: true)], ToReportRows(assets.Concat(liabilities)),
-            notes: [$"Diferencia contable: {Money(position.Diferencia)}"], chart: chart);
+            notes: [$"Activos = Pasivos + Patrimonio · {equation}"], chart: chart);
     }
 
     private static ReportRow[] ToReportRows(IEnumerable<AccountingReportLine> lines) =>
