@@ -4,7 +4,7 @@
     <Grid Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
         <TextBox x:Name="Input" Style="{StaticResource CatalogSearchBox}"
                  AutomationProperties.Name="{Binding Placeholder, ElementName=Root}"
-                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=500}" />
+                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
         <TextBlock Text="{Binding Placeholder, ElementName=Root}" IsHitTestVisible="False" VerticalAlignment="Center"
                    Margin="{StaticResource RocaMaya.Layout.ContainerPadding.Thickness}"
                    TextTrimming="CharacterEllipsis" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}">

@@ -18,7 +18,7 @@ def relative_luminance(color):
 
 
 class ReleaseQualityTests(unittest.TestCase):
-    def test_search_fields_apply_after_half_a_second_without_search_or_refresh_buttons(self):
+    def test_search_fields_apply_on_text_change_without_search_or_refresh_buttons(self):
         search_fields = []
         for path in VIEWS.glob("*.xaml"):
             view = Xml.parse(path).getroot()
@@ -28,7 +28,8 @@ class ReleaseQualityTests(unittest.TestCase):
             for field in view.iter(WPF + "TextBox"):
                 binding = field.get("Text", "")
                 if "SearchText" in binding:
-                    self.assertIn("Delay=500", binding, path.name)
+                    self.assertIn("UpdateSourceTrigger=PropertyChanged", binding, path.name)
+                    self.assertNotIn("Delay", binding, path.name)
                     self.assertIsNone(field.find(WPF + "TextBox.InputBindings"), path.name)
                     search_fields.append(path.name)
         self.assertCountEqual(search_fields, ["CatalogSearch.xaml", "CreditsView.xaml", "PosView.xaml",

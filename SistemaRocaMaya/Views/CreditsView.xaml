@@ -226,7 +226,7 @@
                             <TextBlock Text="Saldos al" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <DatePicker AutomationProperties.Name="Saldos al" SelectedDate="{Binding AgingAsOfDate}" Width="130"/>
                         </StackPanel>
-                        <TextBox AutomationProperties.Name="Buscar cliente por nombre o número" Style="{StaticResource CatalogSearchBox}" Text="{Binding AgingSearchText, UpdateSourceTrigger=PropertyChanged, Delay=500}" Width="174" Margin="8,0" ToolTip="Buscar cliente por nombre o número" />
+                        <TextBox AutomationProperties.Name="Buscar cliente por nombre o número" Style="{StaticResource CatalogSearchBox}" Text="{Binding AgingSearchText, UpdateSourceTrigger=PropertyChanged}" Width="174" Margin="8,0" ToolTip="Buscar cliente por nombre o número" />
                         <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                             <TextBlock Text="Ordenar por" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                             <ComboBox ItemsSource="{Binding AgingOrders}" SelectedItem="{Binding AgingOrder}"
