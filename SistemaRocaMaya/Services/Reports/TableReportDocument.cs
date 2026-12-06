@@ -4,7 +4,7 @@ using Report = SistemaRocaMaya.Assets.RocaMayaTokens.Report;
 
 namespace SistemaRocaMaya.Services.Reports;
 
-public sealed record ReportColumn(string Title, float Width = 1, bool Numeric = false);
+public sealed record ReportColumn(string Title, float Width = 1, bool Numeric = false, string? Group = null);
 public sealed record ReportRow(IReadOnlyList<string> Cells, bool IsTotal = false);
 
 /// <summary>Compone la tabla, los totales y el gráfico opcional de una consulta.</summary>
@@ -41,15 +41,31 @@ public class TableReportDocument(ReportIssuer issuer, string title, string perio
                 table.ColumnsDefinition(DefineColumns);
                 table.Header(header =>
                 {
-                    foreach (var reportColumn in columns)
+                    if (columns.All(item => item.Group is null))
                     {
-                        var cell = header.Cell().Background(appearance.TableHeader)
-                            .MinHeight(headerHeight, Unit.Millimetre)
-                            .PaddingHorizontal(padding, Unit.Millimetre)
-                            .PaddingVertical(verticalPadding, Unit.Millimetre).AlignMiddle();
-                        if (reportColumn.Numeric) cell = cell.AlignRight();
-                        cell.Text(reportColumn.Title).FontSize(Report.Typography.TableHeader.SizePt)
-                            .FontColor(appearance.TableHeaderText).SemiBold();
+                        foreach (var item in columns) ComposeHeader(header.Cell(), item.Title, item.Numeric);
+                        return;
+                    }
+
+                    var index = 0;
+                    while (index < columns.Count)
+                    {
+                        var item = columns[index];
+                        var position = (uint)index + 1;
+                        if (item.Group is null)
+                        {
+                            ComposeHeader(header.Cell().Row(1).Column(position).RowSpan(2), item.Title, item.Numeric);
+                            index++;
+                            continue;
+                        }
+
+                        var first = index;
+                        while (index < columns.Count && columns[index].Group == item.Group) index++;
+                        ComposeHeader(header.Cell().Row(1).Column(position).ColumnSpan((uint)(index - first)),
+                            item.Group, numeric: false, centered: true);
+                        for (var child = first; child < index; child++)
+                            ComposeHeader(header.Cell().Row(2).Column((uint)child + 1),
+                                columns[child].Title, columns[child].Numeric);
                     }
                 });
                 ComposeRows(table, 0, tailStart);
@@ -82,6 +98,17 @@ public class TableReportDocument(ReportIssuer issuer, string title, string perio
                         .AlignCenter().MaxWidth(Report.ChartSizesMm.Main[0], Unit.Millimetre)
                         .Svg(svg).FitWidth();
         });
+
+        void ComposeHeader(IContainer cell, string label, bool numeric, bool centered = false)
+        {
+            cell = cell.Background(appearance.TableHeader).MinHeight(headerHeight, Unit.Millimetre)
+                .PaddingHorizontal(padding, Unit.Millimetre)
+                .PaddingVertical(verticalPadding, Unit.Millimetre).AlignMiddle();
+            if (centered) cell = cell.AlignCenter();
+            else if (numeric) cell = cell.AlignRight();
+            cell.Text(label).FontSize(Report.Typography.TableHeader.SizePt)
+                .FontColor(appearance.TableHeaderText).SemiBold();
+        }
 
         void DefineColumns(TableColumnsDefinitionDescriptor definition)
         {

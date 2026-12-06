@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using SistemaRocaMaya.Data;
 using SistemaRocaMaya.Models;
@@ -36,6 +37,36 @@ public class ReporteService : IReporteService
     public ReporteService(AppDbContext context)
     {
         _context = context;
+    }
+
+    public async Task<DateOnly?> ObtenerPrimeraFechaContableAsync()
+    {
+        var fecha = await _context.AsientoContable.AsNoTracking()
+            .Where(asiento => asiento.Fecha.HasValue)
+            .OrderBy(asiento => asiento.Fecha).Select(asiento => asiento.Fecha).FirstOrDefaultAsync();
+        return fecha.HasValue ? DateOnly.FromDateTime(fecha.Value) : null;
+    }
+
+    public async Task<IReadOnlyList<IndicadorFinanciero>> ObtenerIndicadoresMesAsync(DateOnly mes)
+    {
+        var inicio = new DateOnly(mes.Year, mes.Month, 1);
+        var fin = new DateOnly(mes.Year, mes.Month, DateTime.DaysInMonth(mes.Year, mes.Month));
+        var hoy = DateOnly.FromDateTime(DateTime.Today);
+        if (inicio > hoy) return [];
+        if (fin >= hoy) return await ObtenerIndicadoresAsync(inicio, hoy);
+
+        var guardado = await _context.IndicadoresMes.AsNoTracking().SingleOrDefaultAsync(item => item.Mes == inicio);
+        if (guardado is not null) return JsonSerializer.Deserialize<IndicadorFinanciero[]>(guardado.Valores)!;
+        var valores = await ObtenerIndicadoresAsync(inicio, fin);
+        if (!valores.Any(item => item.Valor.HasValue)) return valores;
+
+        await _context.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "IndicadoresMes" ("Mes", "Valores")
+            VALUES ({inicio}, {JsonSerializer.Serialize(valores)})
+            ON CONFLICT ("Mes") DO NOTHING
+            """);
+        var persistido = await _context.IndicadoresMes.AsNoTracking().SingleAsync(item => item.Mes == inicio);
+        return JsonSerializer.Deserialize<IndicadorFinanciero[]>(persistido.Valores)!;
     }
 
     /* Construye diario contable del período. */
@@ -144,7 +175,7 @@ public class ReporteService : IReporteService
         var movimientos = compras.Select(c => new MovimientoInventario(c.Fecha!.Value,
                 ReferenciaDocumento.Crear("Compra", c.FacturaCompraID, c.Codigo, "COM-"), c.Id, c.Cantidad ?? 0, 0, c.Costo ?? 0m))
             .Concat(ventas.Select(v => new MovimientoInventario(v.Fecha!.Value,
-                ReferenciaDocumento.Crear("Venta", v.FacturaVentaID, v.Codigo, "VEN-"), v.Id, 0, v.Cantidad ?? 0, v.Costo ?? 0m)))
+                ReferenciaDocumento.CrearVenta(v.FacturaVentaID, v.Codigo), v.Id, 0, v.Cantidad ?? 0, v.Costo ?? 0m)))
             .OrderBy(m => m.Fecha).ThenBy(m => m.Entrada > 0 ? 0 : 1).ThenBy(m => m.Id);
         var filas = new List<FilaKardex>();
         var existencia = 0;
@@ -218,25 +249,20 @@ public class ReporteService : IReporteService
         ValidarPeriodo(desde, hasta);
         var resultados = await ObtenerEstadoResultadosAsync(desde, hasta);
         var cierre = await ObtenerSituacionFinancieraAsync(hasta);
-        var apertura = desde == DateOnly.MinValue ? null : await ObtenerSituacionFinancieraAsync(desde.AddDays(-1));
         var activoCorriente = cierre.Cuentas.Where(c => c.TipoCuenta == TipoCuenta.Activo && c.Codigo.StartsWith("11"))
             .Sum(c => c.Debe - c.Haber);
         var pasivoCorriente = cierre.Cuentas.Where(c => c.TipoCuenta == TipoCuenta.Pasivo && c.Codigo.StartsWith("21"))
             .Sum(c => c.Haber - c.Debe);
-        /* Obtiene saldo contable del inventario. */
-        decimal Inventario(SituacionFinancieraReporte? estado) => estado?.Cuentas
-            .Where(c => c.Codigo == ContabilidadService.CuentaInventario).Sum(c => c.Debe - c.Haber) ?? 0m;
-        var inventario = Inventario(cierre);
-        var promedioInventario = (Inventario(apertura) + inventario) / 2m;
+        var inventario = cierre.Cuentas.Where(c => c.Codigo == ContabilidadService.CuentaInventario)
+            .Sum(c => c.Debe - c.Haber);
         return new IndicadorFinanciero[]
         {
             new("Margen bruto", Dividir(resultados.Ingresos - resultados.Costos, resultados.Ingresos, 100m), "%"),
             new("Margen neto", Dividir(resultados.UtilidadNeta, resultados.Ingresos, 100m), "%"),
             new("Liquidez corriente", Dividir(activoCorriente, pasivoCorriente), "veces"),
             new("Prueba ácida", Dividir(activoCorriente - inventario, pasivoCorriente), "veces"),
-            new("Endeudamiento", Dividir(cierre.Pasivos, cierre.Activos, 100m), "%"),
-            new("Rentabilidad del patrimonio", Dividir(resultados.UtilidadNeta, cierre.Patrimonio, 100m), "%"),
-            new("Rotación de inventario", Dividir(resultados.Costos, promedioInventario), "veces")
+            new("Endeudamiento total", Dividir(cierre.Pasivos, cierre.Activos, 100m), "%"),
+            new("Rentabilidad del patrimonio", Dividir(resultados.UtilidadNeta, cierre.Patrimonio, 100m), "%")
         };
     }
 
@@ -282,7 +308,10 @@ public class ReporteService : IReporteService
                                orderby a.Fecha, a.AsientoContableID, d.AsientoContableDetalleID
                                select new { Asiento = a, Detalle = d, Cuenta = c }).ToListAsync();
         return registros.Select(r => new FilaDiario(r.Asiento.AsientoContableID, r.Asiento.Fecha!.Value,
-            r.Asiento.AsientoContableCodigo ?? "", r.Asiento.Descripcion ?? "", r.Cuenta.CuentaContableID,
+            r.Asiento.AsientoContableCodigo ?? "", r.Asiento.FacturaVentaID is int ventaId
+                ? $"Ingreso por venta fact:{ventaId}"
+                : r.Asiento.FacturaCompraID is int compraId ? $"Compra fact:{compraId}" : r.Asiento.Descripcion ?? "",
+            r.Cuenta.CuentaContableID,
             r.Cuenta.CuentaContableCodigo ?? "", r.Cuenta.Nombre ?? "",
             r.Cuenta.TipoCuenta ?? throw new InvalidOperationException("Una cuenta no tiene clasificación."),
             r.Cuenta.Naturaleza ?? throw new InvalidOperationException("Una cuenta no tiene naturaleza."),

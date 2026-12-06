@@ -78,10 +78,15 @@ public class VentaService : IVentaService
                 ?? throw new InvalidOperationException("Abre la caja antes de registrar ventas.");
             var apertura = sesion.Fecha!.Value.ToDateTime(sesion.HoraApertura!.Value);
             if (factura.Fecha < apertura) throw new ArgumentException("La venta debe pertenecer a la sesión abierta.");
-            factura.FacturaVentaCodigo = string.IsNullOrWhiteSpace(factura.FacturaVentaCodigo)
-                ? $"VEN-{Guid.NewGuid():N}" : factura.FacturaVentaCodigo.Trim();
-            if (await _context.FacturaVenta.AnyAsync(f => f.FacturaVentaCodigo == factura.FacturaVentaCodigo))
+            var codigo = factura.FacturaVentaCodigo?.Trim();
+            if (string.IsNullOrEmpty(codigo)) codigo = await GenerarCodigoAsync(factura.Fecha.Value);
+            var esCodigoDiario = CodigoVenta.EsDiario(codigo);
+            if (esCodigoDiario) codigo = codigo.ToLowerInvariant();
+            if (await _context.FacturaVenta.AnyAsync(f => esCodigoDiario
+                ? f.FacturaVentaCodigo != null && f.FacturaVentaCodigo.ToLower() == codigo
+                : f.FacturaVentaCodigo == codigo))
                 throw new InvalidOperationException("El código de venta ya existe.");
+            factura.FacturaVentaCodigo = codigo;
             foreach (var detalle in detalles)
             {
                 if (detalle.FacturaVentaDetalleID != 0 || detalle.FacturaVentaID.HasValue || detalle.ProductoID is null
@@ -156,4 +161,26 @@ public class VentaService : IVentaService
             await _contabilidadService.RegistrarVentaAsync(factura.FacturaVentaID);
             return factura;
         });
+
+    private async Task<string> GenerarCodigoAsync(DateTime fecha)
+    {
+        var prefijo = CodigoVenta.Prefijo(fecha);
+        // Esta consulta y el registro se ejecutan en la misma transacción de escritura.
+        var existentes = await _context.FacturaVenta
+            .Where(f => f.FacturaVentaCodigo != null && f.FacturaVentaCodigo.ToLower().StartsWith(prefijo)
+                && f.FacturaVentaCodigo.Length == prefijo.Length + CodigoVenta.LongitudConsecutivo)
+            .Select(f => f.FacturaVentaCodigo!).ToListAsync();
+
+        var ultimo = 0;
+        foreach (var codigo in existentes)
+        {
+            if (CodigoVenta.TryLeerConsecutivo(codigo, prefijo, out var numero))
+                ultimo = Math.Max(ultimo, numero);
+        }
+
+        if (ultimo == CodigoVenta.UltimoConsecutivo)
+            throw new InvalidOperationException("Se alcanzó el límite de 9,999 ventas para esta fecha.");
+
+        return CodigoVenta.Formatear(prefijo, ultimo + 1);
+    }
 }

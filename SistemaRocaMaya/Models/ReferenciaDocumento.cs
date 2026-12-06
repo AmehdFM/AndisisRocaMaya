@@ -2,6 +2,9 @@ namespace SistemaRocaMaya.Models;
 
 public sealed record ReferenciaDocumento(string Texto, string? CodigoOriginal, string? Folio)
 {
+    internal static ReferenciaDocumento CrearVenta(int id, string? codigo) =>
+        CodigoVenta.EsDiario(codigo) ? new(codigo!, codigo, null) : Crear("Venta", id, codigo, "VEN-");
+
     internal static ReferenciaDocumento Crear(string tipo, int? id, string? codigo, string prefijoInterno)
     {
         var esInterno = codigo?.StartsWith(prefijoInterno, StringComparison.OrdinalIgnoreCase) == true &&

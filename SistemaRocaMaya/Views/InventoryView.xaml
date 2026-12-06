@@ -4,6 +4,9 @@
              xmlns:views="clr-namespace:SistemaRocaMaya.Views"
              FontFamily="{DynamicResource RocaMaya.Typography.Family}">
     <UserControl.Resources>
+        <Style x:Key="KardexGroupedHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource ModuleGridHeader}">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
         <DataTemplate x:Key="ProductKardex">
             <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
@@ -24,8 +27,6 @@
                     </Grid>
                 </Border>
                 <WrapPanel Grid.Row="1" Margin="0,10,0,0" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}">
-                    <DatePicker AutomationProperties.Name="Desde" SelectedDate="{Binding StartDate}" Width="125" ToolTip="Desde" />
-                    <DatePicker AutomationProperties.Name="Hasta" SelectedDate="{Binding EndDate}" Width="125" Margin="6,0" ToolTip="Hasta" />
                     <Button Style="{StaticResource ModuleFilterButton}" Content="Consultar" Command="{Binding LoadHistoryCommand}" />
                     <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportKardexCommand}" Margin="6,0" />
                     <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintKardexCommand}" />
@@ -36,21 +37,79 @@
                           ItemsSource="{Binding SelectedProductHistory}"
                           AutomationProperties.Name="Movimientos del producto"
                           IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
                           CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yyyy}"
                                             Width="Auto" MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Date.Min}"
                                             ElementStyle="{StaticResource ModuleCellText}" />
-                        <DataGridTextColumn Header="Entrada" Binding="{Binding Entrada}" Width="Auto"
-                                            HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
-                        <DataGridTextColumn Header="Salida" Binding="{Binding Salida}" Width="Auto"
-                                            HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
-                        <DataGridTextColumn Header="Existencia" Binding="{Binding Existencia}" Width="Auto"
-                                            HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
-                        <DataGridTemplateColumn Header="Referencia" Width="*" MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Code.Min}">
+                        <DataGridTemplateColumn Header="Concepto" Width="150">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexGroupedHeader}">
+                            <DataGridTemplateColumn.Header>
+                                <StackPanel>
+                                    <TextBlock Text="Entradas" HorizontalAlignment="Center" />
+                                    <UniformGrid Columns="3">
+                                        <TextBlock Text="Cantidad" TextAlignment="Center" />
+                                        <TextBlock Text="Costo" TextAlignment="Center" />
+                                        <TextBlock Text="Total" TextAlignment="Center" />
+                                    </UniformGrid>
+                                </StackPanel>
+                            </DataGridTemplateColumn.Header>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <UniformGrid Columns="3">
+                                        <TextBlock Text="{Binding Entrada}" Style="{StaticResource ModuleCellNumber}" />
+                                        <TextBlock Text="{Binding CostoEntrada, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                        <TextBlock Text="{Binding TotalEntrada, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                    </UniformGrid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexGroupedHeader}">
+                            <DataGridTemplateColumn.Header>
+                                <StackPanel>
+                                    <TextBlock Text="Salidas" HorizontalAlignment="Center" />
+                                    <UniformGrid Columns="3">
+                                        <TextBlock Text="Cantidad" TextAlignment="Center" />
+                                        <TextBlock Text="Costo unit." TextAlignment="Center" />
+                                        <TextBlock Text="Total" TextAlignment="Center" />
+                                    </UniformGrid>
+                                </StackPanel>
+                            </DataGridTemplateColumn.Header>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <UniformGrid Columns="3">
+                                        <TextBlock Text="{Binding Salida}" Style="{StaticResource ModuleCellNumber}" />
+                                        <TextBlock Text="{Binding CostoSalida, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                        <TextBlock Text="{Binding TotalSalida, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                    </UniformGrid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexGroupedHeader}">
+                            <DataGridTemplateColumn.Header>
+                                <StackPanel>
+                                    <TextBlock Text="Existencias" HorizontalAlignment="Center" />
+                                    <UniformGrid Columns="3">
+                                        <TextBlock Text="Cantidad" TextAlignment="Center" />
+                                        <TextBlock Text="Costo unit." TextAlignment="Center" />
+                                        <TextBlock Text="Total" TextAlignment="Center" />
+                                    </UniformGrid>
+                                </StackPanel>
+                            </DataGridTemplateColumn.Header>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <UniformGrid Columns="3">
+                                        <TextBlock Text="{Binding Existencia}" Style="{StaticResource ModuleCellNumber}" />
+                                        <TextBlock Text="{Binding CostoExistencia, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                        <TextBlock Text="{Binding ValorExistencia, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                    </UniformGrid>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>

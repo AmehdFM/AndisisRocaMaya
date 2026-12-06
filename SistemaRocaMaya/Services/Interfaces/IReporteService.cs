@@ -20,6 +20,9 @@ Métodos:
 */
 public interface IReporteService
 {
+    Task<DateOnly?> ObtenerPrimeraFechaContableAsync();
+    Task<IReadOnlyList<IndicadorFinanciero>> ObtenerIndicadoresMesAsync(DateOnly mes);
+
     /* Construye diario contable del período. */
     Task<IReadOnlyList<FilaDiario>> ObtenerLibroDiarioAsync(DateOnly desde, DateOnly hasta);
     /* Construye mayor con saldos acumulados. */
