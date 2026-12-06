@@ -30,11 +30,16 @@ public partial class PurchasesView : UserControl
     private async void Tabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!ReferenceEquals(e.Source, PurchaseTabs) ||
-            Window.GetWindow(this)?.DataContext is not ShellViewModel shell) return;
+            Window.GetWindow(this)?.DataContext is not ShellViewModel shell ||
+            DataContext is not PurchasesViewModel viewModel) return;
+        if (PurchaseTabs.SelectedItem == HistoryTab)
+        {
+            await viewModel.LoadHistoryIfNeededAsync();
+            return;
+        }
+        viewModel.CancelPendingFilterRefresh();
         if (PurchaseTabs.SelectedItem == SuppliersTab)
             await shell.Suppliers.LoadAsync();
-        else if (PurchaseTabs.SelectedItem == HistoryTab && DataContext is PurchasesViewModel viewModel)
-            await viewModel.LoadHistoryIfNeededAsync();
     }
 
     private async void Supplier_Saved(object? sender, EventArgs e)
@@ -46,10 +51,8 @@ public partial class PurchasesView : UserControl
     private async void SupplierHistory_Requested(object? sender, Proveedor supplier)
     {
         if (DataContext is not PurchasesViewModel { IsBusy: false } viewModel) return;
-        if (sender is SuppliersView { DataContext: SuppliersViewModel suppliers })
-            await viewModel.OpenSupplierHistoryAsync(supplier.ProveedorID, suppliers.StartDate, suppliers.EndDate);
+        await viewModel.OpenSupplierHistoryAsync(supplier.ProveedorID);
         PurchaseTabs.SelectedItem = HistoryTab;
-        HistoryTabs.SelectedItem = SupplierHistoryTab;
     }
 
     private async void CreateProduct_Click(object sender, RoutedEventArgs e)

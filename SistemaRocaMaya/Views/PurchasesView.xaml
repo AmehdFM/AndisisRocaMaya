@@ -166,100 +166,78 @@
                                      HistoryRequested="SupplierHistory_Requested" SupplierSaved="Supplier_Saved" />
             </TabItem>
             <TabItem x:Name="HistoryTab" Header="Historial de compras">
-                <TabControl x:Name="HistoryTabs">
-                    <TabItem x:Name="SupplierHistoryTab" Header="Por proveedor">
-                        <Grid Margin="0,8,0,0">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-                            <WrapPanel Margin="0,0,0,8">
-                                <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
-                                    <TextBlock Text="Desde" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" VerticalAlignment="Center" />
-                                    <DatePicker AutomationProperties.Name="Desde" SelectedDate="{Binding ReportStartDate}" Width="125" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
-                                    <TextBlock Text="Hasta" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" VerticalAlignment="Center" />
-                                    <DatePicker AutomationProperties.Name="Hasta" SelectedDate="{Binding ReportEndDate}" Width="125" />
-                                </StackPanel>
-                                <ComboBox AutomationProperties.Name="Proveedor del reporte" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedReportSupplier}"
-                                          DisplayMemberPath="Nombre" Width="170" Height="32" Margin="12,0,8,0"
-                                          VerticalContentAlignment="Center" ToolTip="Seleccionar proveedor" />
-                                <TextBox AutomationProperties.Name="Buscar producto en el historial" Style="{StaticResource CatalogSearchBox}" Text="{Binding ReportProductSearchText, UpdateSourceTrigger=PropertyChanged, Delay=500}" Width="150"
-                                         Margin="0,0,8,0" VerticalContentAlignment="Center" ToolTip="Buscar por nombre de producto" />
-                                <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportPurchaseReportCommand}" Margin="0,0,8,0" />
-                                <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintPurchaseReportCommand}" />
-                            </WrapPanel>
-                            <Border Grid.Row="1" Padding="12,8" Margin="0,0,0,8" Background="{StaticResource RocaMaya.Color.Surface.Secondary.Brush}"
-                                    BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}" BorderThickness="0,1">
-                                <TextBlock Text="{Binding PurchaseCostRows.Count, StringFormat='Líneas de compra: {0}'}" FontWeight="SemiBold" />
-                            </Border>
-                            <DataGrid Style="{StaticResource ModuleDataGrid}" Grid.Row="2" ItemsSource="{Binding PurchaseCostRows}" AutoGenerateColumns="False" IsReadOnly="True"
-                                      CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" RowHeaderWidth="0"
-                                      Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}" MinRowHeight="27"
-                                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource RocaMaya.Color.Border.Subtle.Brush}">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="FECHA" Binding="{Binding Fecha, StringFormat='{}{0:dd/MM/yyyy}'}" Width="0.9*" ElementStyle="{StaticResource ModuleCellText}" />
-                                    <DataGridTemplateColumn Header="Compra" SortMemberPath="FacturaCompraID" Width="Auto">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}"
-                                                                Padding="{StaticResource RocaMaya.DataGrid.Density.Compact.Padding}" />
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="PRODUCTO" Binding="{Binding ProductoNombre}" Width="1.5*" ElementStyle="{StaticResource ModuleCellText}" />
-                                    <DataGridTextColumn Header="CANTIDAD" Binding="{Binding Cantidad}" Width="0.7*" ElementStyle="{StaticResource ModuleCellNumber}" />
-                                    <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="COSTO UNITARIO" Binding="{Binding CostoUnitario, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" />
-                                    <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="COSTO ANTERIOR" Binding="{Binding CostoAnterior, StringFormat='L {0:N2}', TargetNullValue='Sin compra anterior'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" />
-                                    <DataGridTextColumn Header="VARIACIÓN %" Binding="{Binding VariacionPorcentual, StringFormat='{}{0:N2} %', TargetNullValue='Sin dato'}" Width="*" ElementStyle="{StaticResource ModuleCellNumber}" />
-                                    <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="TOTAL DE LÍNEA" Binding="{Binding Total, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" />
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </Grid>
-                    </TabItem>
-                    <TabItem Header="Compras recientes">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
-                            </Grid.RowDefinitions>
-                            <Border Padding="12,9" Margin="0,0,0,6" Background="{StaticResource RocaMaya.Color.Surface.Secondary.Brush}"
-                                    BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}" BorderThickness="0,0,0,1">
-                                <TextBlock Text="Compras recientes" FontSize="15" FontWeight="SemiBold"
-                                           Foreground="{StaticResource RocaMaya.Color.Text.Heading.Brush}" />
-                            </Border>
-                            <DockPanel Grid.Row="1" Margin="0,0,0,10">
-                                <TextBlock Text="Período seleccionado en el reporte" FontSize="10" TextWrapping="Wrap"
-                                           VerticalAlignment="Center" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" Margin="0,0,6,0" />
-                            </DockPanel>
-                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}">
-                                <ItemsControl ItemsSource="{Binding Purchases}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid MinHeight="72" Margin="10,0">
-                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                                <StackPanel Margin="0,7">
-                                                    <ContentControl Content="{Binding Compra.Referencia}"
-                                                                    ContentTemplate="{StaticResource ModuleDocumentReference}" />
-                                                    <TextBlock Text="{Binding Compra.Fecha, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"
-                                                               Margin="{StaticResource RocaMaya.Spacing.XS.TopThickness}" />
-                                                    <TextBlock Text="{Binding Proveedor}" TextWrapping="Wrap"
-                                                               Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
-                                                </StackPanel>
-                                                <TextBlock Grid.Column="1" Text="{Binding Compra.Total, StringFormat='L {0:N2}'}" VerticalAlignment="Center"
-                                                           FontWeight="SemiBold" Foreground="{StaticResource RocaMaya.Color.Text.Heading.Brush}" />
-                                            <Border Grid.ColumnSpan="2" Height="1" VerticalAlignment="Bottom" Background="{StaticResource RocaMaya.Color.Border.Subtle.Brush}" />
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
-                        </Grid>
-                    </TabItem>
-                </TabControl>
+                <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
+                    <WrapPanel DockPanel.Dock="Top" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
+                        <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                            <TextBlock Text="Proveedor" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.XS.EndThickness}" />
+                            <ComboBox ItemsSource="{Binding ReportSuppliers}" SelectedItem="{Binding SelectedReportSupplier}"
+                                      DisplayMemberPath="Name" Width="190" AutomationProperties.Name="Proveedor" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                            <TextBlock Text="Producto" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.XS.EndThickness}" />
+                            <ComboBox ItemsSource="{Binding ReportProducts}" SelectedItem="{Binding SelectedReportProduct}"
+                                      DisplayMemberPath="Name" Width="190" AutomationProperties.Name="Producto" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                            <TextBlock Text="Desde" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.XS.EndThickness}" />
+                            <DatePicker AutomationProperties.Name="Desde" SelectedDate="{Binding ReportStartDate}" Width="125" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                            <TextBlock Text="Hasta" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.XS.EndThickness}" />
+                            <DatePicker AutomationProperties.Name="Hasta" SelectedDate="{Binding ReportEndDate}" Width="125" />
+                        </StackPanel>
+                        <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportPurchaseReportCommand}"
+                                Margin="{StaticResource RocaMaya.Spacing.XS.EndThickness}" />
+                        <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintPurchaseReportCommand}" />
+                    </WrapPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding PurchaseCostRows.Count, StringFormat='Líneas de compra: {0}'}"
+                               Style="{StaticResource ReportMetadataText}" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}" />
+                    <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding PurchaseHistory}" AutoGenerateColumns="False"
+                              IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
+                              HeadersVisibility="Column" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              VirtualizingPanel.IsVirtualizingWhenGrouping="True" AutomationProperties.Name="Historial de compras">
+                        <DataGrid.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{StaticResource RocaMaya.Color.Surface.Secondary.Brush}"
+                                                Padding="{StaticResource RocaMaya.DataGrid.Density.Compact.Padding}">
+                                            <TextBlock Text="{Binding Items[0].ProductoNombre}" FontWeight="SemiBold" />
+                                        </Border>
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </DataGrid.GroupStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="Auto"
+                                                ElementStyle="{StaticResource ModuleCellText}" />
+                            <DataGridTemplateColumn Header="Compra" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}"
+                                                        Padding="{StaticResource RocaMaya.DataGrid.Density.Compact.Padding}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Proveedor" Binding="{Binding ProveedorNombre}" Width="*"
+                                                MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Name.Min}" ElementStyle="{StaticResource ModuleCellText}" />
+                            <DataGridTextColumn Header="Producto" Binding="{Binding ProductoNombre}" Width="*"
+                                                MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Name.Min}" ElementStyle="{StaticResource ModuleCellText}" />
+                            <DataGridTextColumn Header="Tipo de pago" Binding="{Binding TipoPago, Converter={StaticResource EnumLabel}}" Width="Auto"
+                                                ElementStyle="{StaticResource ModuleCellText}" />
+                            <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="Auto"
+                                                HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
+                            <DataGridTextColumn Header="Costo unitario" Binding="{Binding CostoUnitario, StringFormat='L {0:N2}'}" Width="Auto"
+                                                HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
+                            <DataGridTextColumn Header="Costo anterior" Binding="{Binding CostoAnterior, StringFormat='L {0:N2}', TargetNullValue='Sin compra anterior'}" Width="Auto"
+                                                HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
+                            <DataGridTextColumn Header="Variación %" Binding="{Binding VariacionPorcentual, StringFormat='{}{0:N2} %', TargetNullValue='Sin dato'}" Width="Auto"
+                                                HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
+                            <DataGridTextColumn Header="Total de línea" Binding="{Binding Total, StringFormat='L {0:N2}'}" Width="Auto"
+                                                HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
             </TabItem>
         </TabControl>
     </Grid>

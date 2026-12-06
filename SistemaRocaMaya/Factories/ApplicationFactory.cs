@@ -80,7 +80,7 @@ public class ApplicationFactory : IDisposable
         new CreditsViewModel(_customers, _credits, _reports, _configuration, _authentication),
         new InventoryViewModel(_products, _inventory, _reports, _configuration, _suppliers, _authentication),
         new PurchasesViewModel(_purchases, _products, _suppliers, _reports, _configuration, _authentication),
-        new SuppliersViewModel(_suppliers, _purchases, _authentication),
+        new SuppliersViewModel(_suppliers, _authentication),
         new SalesViewModel(_cash, _reports, _configuration, _authentication),
         new AccountingViewModel(_accounting, _reports, _configuration, _authentication),
         new SettingsViewModel(_configuration, _users, _authentication));

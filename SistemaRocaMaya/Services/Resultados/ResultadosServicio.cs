@@ -183,5 +183,9 @@ public sealed record HistorialCompraProveedor(int FacturaCompraID, string Factur
     DateTime Fecha, int ProductoID, string ProductoNombre, int Cantidad,
     decimal CostoUnitario, decimal? CostoAnterior, decimal? VariacionPorcentual, decimal Total)
 {
+    public int? ProveedorID { get; init; }
+    public string ProveedorNombre { get; init; } = "";
+    public TipoPago? TipoPago { get; init; }
+
     public ReferenciaDocumento Referencia => ReferenciaDocumento.Crear("Compra", FacturaCompraID, FacturaCodigo, "COM-");
 }

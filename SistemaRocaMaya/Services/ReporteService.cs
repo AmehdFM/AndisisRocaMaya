@@ -21,7 +21,7 @@ Métodos:
 - ObtenerSituacionFinancieraAsync(DateOnly fechaCorte): Calcula equilibrio patrimonial al corte.
 - ObtenerAntiguedadSaldosAsync(DateOnly fechaCorte): Clasifica saldos históricos según mora.
 - ObtenerIndicadoresAsync(DateOnly desde, DateOnly hasta): Calcula razones financieras del período.
-- ObtenerHistorialComprasProveedorAsync(int proveedorId, DateOnly desde, DateOnly hasta): Compara costos históricos del proveedor.
+- ObtenerHistorialComprasProveedorAsync(int? proveedorId, DateOnly desde, DateOnly hasta): Compara costos históricos del proveedor.
 - ObtenerDiarioHastaAsync(DateOnly fechaCorte): Consulta movimientos contables hasta corte.
 - AgruparSaldos(IEnumerable<FilaDiario> diario): Agrupa importes calculando saldos naturales.
 - ValidarPeriodo(DateOnly desde, DateOnly hasta): Valida orden cronológico del período.
@@ -267,32 +267,41 @@ public class ReporteService : IReporteService
     }
 
     /* Compara costos históricos del proveedor. */
-    public async Task<IReadOnlyList<HistorialCompraProveedor>> ObtenerHistorialComprasProveedorAsync(int proveedorId, DateOnly desde, DateOnly hasta)
+    public async Task<IReadOnlyList<HistorialCompraProveedor>> ObtenerHistorialComprasProveedorAsync(int? proveedorId, DateOnly desde, DateOnly hasta)
     {
         ValidarPeriodo(desde, hasta);
-        if (!await _context.Proveedor.AnyAsync(p => p.ProveedorID == proveedorId))
+        if (proveedorId.HasValue && !await _context.Proveedor.AnyAsync(p => p.ProveedorID == proveedorId))
             throw new InvalidOperationException("Proveedor no encontrado.");
         var inicio = desde.ToDateTime(TimeOnly.MinValue);
         var fin = hasta.ToDateTime(TimeOnly.MaxValue);
         var compras = await (from d in _context.FacturaCompraDetalle.AsNoTracking()
                              join f in _context.FacturaCompra on d.FacturaCompraID equals f.FacturaCompraID
                              join p in _context.Producto on d.ProductoID equals p.ProductoID
-                             where f.ProveedorID == proveedorId && f.Fecha <= fin
+                             join proveedor in _context.Proveedor on f.ProveedorID equals proveedor.ProveedorID into proveedores
+                             from proveedor in proveedores.DefaultIfEmpty()
+                             where (!proveedorId.HasValue || f.ProveedorID == proveedorId) && f.Fecha <= fin
                              orderby f.Fecha, f.FacturaCompraID, d.FacturaCompraDetalleID
-                             select new { Factura = f, Detalle = d, ProductoNombre = p.Nombre }).ToListAsync();
-        var anteriores = new Dictionary<int, decimal>();
+                             select new { Factura = f, Detalle = d, ProductoNombre = p.Nombre, ProveedorNombre = proveedor.Nombre })
+            .ToListAsync();
+        var anteriores = new Dictionary<(int? Proveedor, int Producto), decimal>();
         var filas = new List<HistorialCompraProveedor>();
         foreach (var compra in compras)
         {
             var productoId = compra.Detalle.ProductoID!.Value;
+            var clave = (compra.Factura.ProveedorID, productoId);
             var costo = compra.Detalle.CostoUnitario ?? 0m;
-            var tieneAnterior = anteriores.TryGetValue(productoId, out var anterior);
+            var tieneAnterior = anteriores.TryGetValue(clave, out var anterior);
             if (compra.Factura.Fecha >= inicio)
                 filas.Add(new(compra.Factura.FacturaCompraID, compra.Factura.FacturaCompraCodigo ?? "",
                     compra.Factura.Fecha!.Value, productoId, compra.ProductoNombre ?? "", compra.Detalle.Cantidad ?? 0,
                     costo, tieneAnterior ? anterior : null, tieneAnterior ? Dividir(costo - anterior, anterior, 100m) : null,
-                    (compra.Detalle.Subtotal ?? 0m) + (compra.Detalle.Impuesto ?? 0m)));
-            anteriores[productoId] = costo;
+                    (compra.Detalle.Subtotal ?? 0m) + (compra.Detalle.Impuesto ?? 0m))
+                {
+                    ProveedorID = compra.Factura.ProveedorID,
+                    ProveedorNombre = compra.ProveedorNombre ?? "Sin proveedor",
+                    TipoPago = compra.Factura.TipoPago
+                });
+            anteriores[clave] = costo;
         }
         return filas;
     }

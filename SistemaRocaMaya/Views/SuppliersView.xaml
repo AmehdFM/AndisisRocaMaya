@@ -3,90 +3,76 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="clr-namespace:SistemaRocaMaya.Views"
              FontFamily="{DynamicResource RocaMaya.Typography.Family}">
-    <DockPanel>
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}" MinHeight="22" Margin="14,6" TextWrapping="Wrap" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
-        <Grid IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}" Background="{StaticResource RocaMaya.Color.Surface.Page.Brush}" Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
-            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-            <Grid Grid.Row="1">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="0.9*" /><ColumnDefinition Width="1.2*" /></Grid.ColumnDefinitions>
-                <Grid Grid.Column="0" Margin="0,0,12,0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <views:CatalogSearch Placeholder="Buscar por nombre, número, teléfono o correo" />
-                    <Button Grid.Row="2" Style="{StaticResource CatalogPrimaryButton}" Content="+ Nuevo proveedor"
-                            HorizontalAlignment="Right" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" Click="CreateSupplier_Click" />
-                    <Border Grid.Row="1" Margin="0,10,0,0" Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}" BorderThickness="0,1,0,0">
-                    <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}" SelectionChanged="Supplier_SelectionChanged" Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderThickness="0">
+    <UserControl.Resources>
+        <ResourceDictionary Source="SupplierFields.xaml" />
+    </UserControl.Resources>
+    <Grid IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}"
+          Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*" />
+            <ColumnDefinition Width="3*" />
+        </Grid.ColumnDefinitions>
+        <Grid Grid.Column="0" Margin="0,0,12,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <views:CatalogSearch Placeholder="Buscar por nombre, número, teléfono o correo" />
+            <Button Grid.Row="2" Style="{StaticResource CatalogPrimaryButton}" Content="+ Nuevo proveedor"
+                    HorizontalAlignment="Right" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" Click="CreateSupplier_Click" />
+            <Border Grid.Row="1" Margin="0,10,0,0" Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}" BorderThickness="0,1,0,0">
+            <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}" Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderThickness="0">
 
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Style="{StaticResource ModuleRecordCard}">
-                                        <DockPanel>
-                                            <Button DockPanel.Dock="Right" Style="{StaticResource ModuleFilterButton}" Content="Ver historial"
-                                                    Tag="{Binding}" Click="History_Click" VerticalAlignment="Center"
-                                                    AutomationProperties.Name="{Binding Nombre, StringFormat='Ver historial de {0}'}" />
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                                <TextBlock Text="{Binding ProveedorID, StringFormat='Proveedor {0}'}" />
-                                                <TextBlock Text="{Binding Telefono}" />
-                                            </StackPanel>
-                                        </DockPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </Border>
-                </Grid>
-                <Grid Grid.Column="1">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                    <Border Background="{StaticResource RocaMaya.Color.Surface.Secondary.Brush}" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}"
-                            BorderThickness="0,0,0,1" Padding="16,10">
-                        <Grid>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="{Binding SelectedSupplier.Nombre, TargetNullValue='Selecciona un proveedor'}"
-                                           FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
-                                <Button Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" Content="Editar proveedor" HorizontalAlignment="Left" Style="{StaticResource CatalogButton}" Click="EditSupplier_Click" Margin="0,6,0,0" />
-                                <TextBlock Text="{Binding SelectedSupplier.Correo, StringFormat='Correo: {0}'}" Margin="0,5,0,0" FontSize="11" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
-                                <TextBlock Text="{Binding SelectedSupplier.Telefono, StringFormat='Teléfono: {0}'}" Margin="0,3,0,0" FontSize="11" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
-                            </StackPanel>
-                            <TextBlock Grid.Column="1" Text="{Binding SelectedSupplierPurchases.Count, StringFormat='Compras: {0}'}"
-                                       VerticalAlignment="Center" Foreground="{StaticResource RocaMaya.Color.Text.Heading.Brush}" FontSize="11" />
-                        </Grid>
-                    </Border>
-                    <TextBlock Grid.Row="1" Text="Historial de compras" Margin="0,16,0,8" FontSize="14"
-                               FontWeight="SemiBold" Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
-                    <WrapPanel Grid.Row="2" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
-                        <DatePicker AutomationProperties.Name="Desde" SelectedDate="{Binding StartDate}" Width="125" ToolTip="Desde" />
-                        <DatePicker AutomationProperties.Name="Hasta" SelectedDate="{Binding EndDate}" Width="125" Margin="6,0" ToolTip="Hasta" />
-                        <Button Style="{StaticResource ModuleFilterButton}" Content="Consultar" Command="{Binding LoadPurchasesCommand}" />
-                    </WrapPanel>
-                    <DataGrid Grid.Row="3" Style="{StaticResource ModuleDataGrid}"
-                              ItemsSource="{Binding SelectedSupplierPurchases}" AutomationProperties.Name="Historial de compras del proveedor"
-                              IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False"
-                              CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column">
-                        <DataGrid.Columns>
-                            <DataGridTemplateColumn Header="Compra" SortMemberPath="FacturaCompraID" Width="*">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}"
-                                                        Padding="{StaticResource RocaMaya.DataGrid.Density.Compact.Padding}" />
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yyyy}"
-                                                Width="Auto" MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Date.Min}"
-                                                ElementStyle="{StaticResource ModuleCellText}" />
-                            <DataGridTextColumn Header="Tipo de pago" Binding="{Binding TipoPago, Converter={StaticResource EnumLabel}}"
-                                                Width="Auto" ElementStyle="{StaticResource ModuleCellText}" />
-                            <DataGridTextColumn Header="Total" Binding="{Binding Total, StringFormat='L {0:N2}'}" Width="Auto"
-                                                MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}"
-                                                HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
-            </Grid>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource ModuleRecordCard}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource ModuleFilterButton}" Content="Ver historial"
+                                            Tag="{Binding}" Click="History_Click" VerticalAlignment="Center"
+                                            AutomationProperties.Name="{Binding Nombre, StringFormat='Ver historial de {0}'}" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding ProveedorID, StringFormat='Proveedor {0}'}" />
+                                        <TextBlock Text="{Binding Telefono}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
         </Grid>
-    </DockPanel>
+        <TextBlock Grid.Column="1" Text="Selecciona un proveedor para editar sus datos."
+                   VerticalAlignment="Top" Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource ReportMetadataText}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedSupplier}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+        <DockPanel Grid.Column="1">
+            <DockPanel.Style>
+                <Style TargetType="DockPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedSupplier}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DockPanel.Style>
+            <Border DockPanel.Dock="Top" Style="{StaticResource ModalHeader}">
+                <TextBlock Text="Datos del proveedor" Style="{StaticResource ModalTitle}" />
+            </Border>
+            <Border DockPanel.Dock="Bottom" Style="{StaticResource ModalFooter}">
+                <Button Content="Guardar" Style="{StaticResource ModalPrimaryButton}" HorizontalAlignment="Right" Click="SaveSupplier_Click" />
+            </Border>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SupplierFields}" />
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
 </UserControl>

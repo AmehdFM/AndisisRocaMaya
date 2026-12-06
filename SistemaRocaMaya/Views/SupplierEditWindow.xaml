@@ -5,8 +5,7 @@
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
         Style="{StaticResource ModalWindow}">
     <Window.Resources>
-        <Style TargetType="TextBox" BasedOn="{StaticResource ModalField}" />
-        <Style TargetType="Button" BasedOn="{StaticResource AppButton}" />
+        <ResourceDictionary Source="SupplierFields.xaml" />
     </Window.Resources>
     <Grid x:Name="FormRoot" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
         <Grid.BindingGroup><BindingGroup /></Grid.BindingGroup>
@@ -18,17 +17,7 @@
             </DockPanel>
         </Border>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
-            <StackPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
-                <TextBlock Text="Nombre del proveedor" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                <TextBox Text="{Binding EditedSupplier.Nombre, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="RTN" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                <TextBox Text="{Binding EditedSupplier.RTN, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="Teléfono" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                <TextBox Text="{Binding EditedSupplier.Telefono, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="Correo" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                <TextBox Text="{Binding EditedSupplier.Correo, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource InlineErrorStatus}" />
-            </StackPanel>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SupplierFields}" />
         </ScrollViewer>
         <Border Grid.Row="2" Style="{StaticResource ModalFooter}">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

@@ -32,7 +32,24 @@ class ReleaseQualityTests(unittest.TestCase):
                     self.assertIsNone(field.find(WPF + "TextBox.InputBindings"), path.name)
                     search_fields.append(path.name)
         self.assertCountEqual(search_fields, ["CatalogSearch.xaml", "CreditsView.xaml", "PosView.xaml",
-                                             "PosView.xaml", "PurchasesView.xaml"])
+                                             "PosView.xaml"])
+
+    def test_purchases_uses_one_history_table_and_an_inline_supplier_form(self):
+        purchases = Xml.parse(VIEWS / "PurchasesView.xaml").getroot()
+        history = next(tab for tab in purchases.iter(WPF + "TabItem") if tab.get("Header") == "Historial de compras")
+        self.assertFalse(list(history.iter(WPF + "TabControl")))
+        self.assertEqual([node.get("ItemsSource") for node in history.iter(WPF + "ComboBox")],
+                         ["{Binding ReportSuppliers}", "{Binding ReportProducts}"])
+        self.assertEqual([node.get("SelectedDate") for node in history.iter(WPF + "DatePicker")],
+                         ["{Binding ReportStartDate}", "{Binding ReportEndDate}"])
+        self.assertEqual([node.get("Content") for node in history.iter(WPF + "Button")], ["Exportar PDF", "Imprimir"])
+        table, = history.iter(WPF + "DataGrid")
+        self.assertIsNotNone(table.find(WPF + "DataGrid.GroupStyle"))
+
+        suppliers = Xml.parse(VIEWS / "SuppliersView.xaml").getroot()
+        self.assertFalse(list(suppliers.iter(WPF + "DataGrid")))
+        editor = next(node for node in suppliers.iter(WPF + "DockPanel") if node.get("Grid.Column") == "1")
+        self.assertEqual([node.get("Content") for node in editor.iter(WPF + "Button")], ["Guardar"])
 
     def test_accounting_keeps_report_filters_actions_and_tables(self):
         view = Xml.parse(VIEWS / "AccountingView.xaml").getroot()

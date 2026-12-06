@@ -16,7 +16,7 @@ Métodos:
 - ObtenerSituacionFinancieraAsync(DateOnly fechaCorte): Calcula equilibrio patrimonial al corte.
 - ObtenerAntiguedadSaldosAsync(DateOnly fechaCorte): Clasifica saldos históricos según mora.
 - ObtenerIndicadoresAsync(DateOnly desde, DateOnly hasta): Calcula razones financieras del período.
-- ObtenerHistorialComprasProveedorAsync(int proveedorId, DateOnly desde, DateOnly hasta): Compara costos históricos del proveedor.
+- ObtenerHistorialComprasProveedorAsync(int? proveedorId, DateOnly desde, DateOnly hasta): Compara costos históricos del proveedor.
 */
 public interface IReporteService
 {
@@ -40,5 +40,5 @@ public interface IReporteService
     /* Calcula razones financieras del período. */
     Task<IReadOnlyList<IndicadorFinanciero>> ObtenerIndicadoresAsync(DateOnly desde, DateOnly hasta);
     /* Compara costos históricos del proveedor. */
-    Task<IReadOnlyList<HistorialCompraProveedor>> ObtenerHistorialComprasProveedorAsync(int proveedorId, DateOnly desde, DateOnly hasta);
+    Task<IReadOnlyList<HistorialCompraProveedor>> ObtenerHistorialComprasProveedorAsync(int? proveedorId, DateOnly desde, DateOnly hasta);
 }

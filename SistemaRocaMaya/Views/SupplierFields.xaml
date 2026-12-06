@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DataTemplate x:Key="SupplierFields">
+        <StackPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
+            <StackPanel.Resources>
+                <Style TargetType="TextBox" BasedOn="{StaticResource ModalField}" />
+                <Style TargetType="TextBlock">
+                    <Setter Property="Margin" Value="{StaticResource RocaMaya.Spacing.XS.TopThickness}" />
+                    <Setter Property="Foreground" Value="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
+                </Style>
+            </StackPanel.Resources>
+            <TextBlock Text="Nombre del proveedor" />
+            <TextBox Text="{Binding EditedSupplier.Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre del proveedor" />
+            <TextBlock Text="RTN" />
+            <TextBox Text="{Binding EditedSupplier.RTN, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="RTN" />
+            <TextBlock Text="Teléfono" />
+            <TextBox Text="{Binding EditedSupplier.Telefono, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Teléfono" />
+            <TextBlock Text="Correo" />
+            <TextBox Text="{Binding EditedSupplier.Correo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Correo" />
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource InlineErrorStatus}" />
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

@@ -5,16 +5,6 @@ using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
 
-/*
-Abre formularios de proveedores y consulta compras del proveedor seleccionado.
-Atributos:
-Ninguno.
-Métodos:
-- SuppliersView: Inicializa componentes visuales de proveedores.
-- CreateSupplier_Click: Abre formulario para crear proveedores.
-- EditSupplier_Click: Abre formulario del proveedor seleccionado.
-- Supplier_SelectionChanged: Carga compras del proveedor seleccionado.
-*/
 public partial class SuppliersView : UserControl
 {
     public event EventHandler<Proveedor>? HistoryRequested;
@@ -27,10 +17,8 @@ public partial class SuppliersView : UserControl
             HistoryRequested?.Invoke(this, supplier);
     }
 
-    /* Inicializa componentes visuales de proveedores. */
     public SuppliersView() => InitializeComponent();
 
-    /* Abre formulario para crear proveedores. */
     private void CreateSupplier_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not SuppliersViewModel { IsManager: true, IsBusy: false } viewModel) return;
@@ -39,19 +27,10 @@ public partial class SuppliersView : UserControl
             SupplierSaved?.Invoke(this, EventArgs.Empty);
     }
 
-    /* Abre formulario del proveedor seleccionado. */
-    private void EditSupplier_Click(object sender, RoutedEventArgs e)
+    private async void SaveSupplier_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not SuppliersViewModel { IsManager: true, IsBusy: false, SelectedSupplier: not null } viewModel) return;
-        viewModel.Edit(viewModel.SelectedSupplier);
-        if (new SupplierEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog() == true)
-            SupplierSaved?.Invoke(this, EventArgs.Empty);
-    }
-
-    /* Carga compras del proveedor seleccionado. */
-    private async void Supplier_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (DataContext is SuppliersViewModel { IsManager: true, IsBusy: false, SelectedSupplier: not null } viewModel)
-            await viewModel.LoadPurchasesAsync();
+        await viewModel.SaveAsync();
+        if (viewModel.LastOperationSucceeded) SupplierSaved?.Invoke(this, EventArgs.Empty);
     }
 }
