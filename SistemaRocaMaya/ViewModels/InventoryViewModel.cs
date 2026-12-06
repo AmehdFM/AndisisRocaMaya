@@ -200,11 +200,9 @@ public partial class InventoryViewModel : ViewModelBase
                 new("Cantidad", Numeric: true, Group: "Salidas"), new("Costo unit.", Numeric: true, Group: "Salidas"), new("Total", Numeric: true, Group: "Salidas"),
                 new("Cantidad", Numeric: true, Group: "Existencias"), new("Costo unit.", Numeric: true, Group: "Existencias"), new("Total", Numeric: true, Group: "Existencias")],
             snapshot.Rows.Select(row => new ReportRow([row.Fecha.ToString("dd/MM/yyyy"), row.Referencia.TextoParaReporte,
-                row.Entrada == 0 ? "" : row.Entrada.ToString(), Format(row.CostoEntrada), Format(row.TotalEntrada),
-                row.Salida == 0 ? "" : row.Salida.ToString(), Format(row.CostoSalida), Format(row.TotalSalida),
-                row.Existencia.ToString(), Format(row.CostoExistencia), Money(row.ValorExistencia)])).ToArray(), landscape: true);
-
-        static string Format(decimal? amount) => amount.HasValue ? Money(amount.Value) : "";
+                row.Entrada.ToString(), Money(row.CostoEntrada), Money(row.TotalEntrada),
+                row.Salida.ToString(), Money(row.CostoSalida), Money(row.TotalSalida),
+                row.Existencia.ToString(), Money(row.CostoExistencia), Money(row.TotalExistencia)])).ToArray(), landscape: true);
     }
 
     private async Task<ReportSnapshot<FilaKardex>> QueryKardexAsync(Producto product)

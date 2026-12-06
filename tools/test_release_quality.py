@@ -131,6 +131,16 @@ class ReleaseQualityTests(unittest.TestCase):
         self.assertEqual(groups, [["Entradas", "Cantidad", "Costo", "Total"],
                                   ["Salidas", "Cantidad", "Costo unit.", "Total"],
                                   ["Existencias", "Cantidad", "Costo unit.", "Total"]])
+        xaml_key = "{http://schemas.microsoft.com/winfx/2006/xaml}Key"
+        styles = {node.get(xaml_key): node for node in view.iter(WPF + "Style") if node.get(xaml_key)}
+        grouped_columns = [column for column in template.iter(WPF + "DataGridTemplateColumn") if column.get("HeaderStyle")]
+        backgrounds = []
+        for column in grouped_columns:
+            key = column.get("HeaderStyle").removeprefix("{StaticResource ").removesuffix("}")
+            background = next(setter.get("Value") for setter in styles[key] if setter.get("Property") == "Background")
+            backgrounds.append(background)
+            self.assertNotIn("TargetNullValue", Xml.tostring(column, encoding="unicode"))
+        self.assertEqual(len(set(backgrounds)), 3)
         self.assertEqual(next(template.iter(WPF + "DataGrid")).get("IsReadOnly"), "True")
         self.assertEqual(list(template.iter(WPF + "Button")), [])
         picker = next(panel.iter(WPF + "ComboBox"))

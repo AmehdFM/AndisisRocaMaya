@@ -78,11 +78,12 @@ Ninguno.
 public sealed record FilaKardex(DateTime Fecha, ReferenciaDocumento Referencia, int Entrada, int Salida,
     decimal CostoUnitario, int Existencia, decimal ValorExistencia)
 {
-    public decimal? CostoEntrada => Entrada == 0 ? null : CostoUnitario;
-    public decimal? TotalEntrada => Entrada == 0 ? null : Entrada * CostoUnitario;
-    public decimal? CostoSalida => Salida == 0 ? null : CostoUnitario;
-    public decimal? TotalSalida => Salida == 0 ? null : Salida * CostoUnitario;
-    public decimal? CostoExistencia => Existencia == 0 ? null : ValorExistencia / Existencia;
+    public decimal CostoEntrada => Entrada == 0 ? 0m : CostoUnitario;
+    public decimal TotalEntrada => Entrada * CostoUnitario;
+    public decimal CostoSalida => Salida == 0 ? 0m : CostoUnitario;
+    public decimal TotalSalida => Salida * CostoUnitario;
+    public decimal CostoExistencia => Existencia == 0 ? 0m : ValorExistencia / Existencia;
+    public decimal TotalExistencia => Existencia == 0 ? 0m : ValorExistencia;
 }
 
 /*

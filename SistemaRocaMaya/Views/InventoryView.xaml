@@ -6,6 +6,21 @@
     <UserControl.Resources>
         <Style x:Key="KardexGroupedHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource ModuleGridHeader}">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource RocaMaya.Color.Text.Inverse.Brush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="KardexEntryHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource KardexGroupedHeader}">
+            <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Chart.Palette.Mint.Soft.Brush}" />
+        </Style>
+        <Style x:Key="KardexExitHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource KardexGroupedHeader}">
+            <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Chart.Palette.Peach.Soft.Brush}" />
+        </Style>
+        <Style x:Key="KardexStockHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource KardexGroupedHeader}">
+            <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Chart.Palette.Sky.Soft.Brush}" />
         </Style>
         <DataTemplate x:Key="ProductKardex">
             <DataGrid Style="{StaticResource ModuleDataGrid}"
@@ -27,7 +42,7 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexGroupedHeader}">
+                    <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexEntryHeader}">
                         <DataGridTemplateColumn.Header>
                             <StackPanel>
                                 <TextBlock Text="Entradas" HorizontalAlignment="Center" />
@@ -42,13 +57,13 @@
                             <DataTemplate>
                                 <UniformGrid Columns="3">
                                     <TextBlock Text="{Binding Entrada}" Style="{StaticResource ModuleCellNumber}" />
-                                    <TextBlock Text="{Binding CostoEntrada, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
-                                    <TextBlock Text="{Binding TotalEntrada, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                    <TextBlock Text="{Binding CostoEntrada, StringFormat='L {0:N2}'}" Style="{StaticResource ModuleCellNumber}" />
+                                    <TextBlock Text="{Binding TotalEntrada, StringFormat='L {0:N2}'}" Style="{StaticResource ModuleCellNumber}" />
                                 </UniformGrid>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexGroupedHeader}">
+                    <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexExitHeader}">
                         <DataGridTemplateColumn.Header>
                             <StackPanel>
                                 <TextBlock Text="Salidas" HorizontalAlignment="Center" />
@@ -63,13 +78,13 @@
                             <DataTemplate>
                                 <UniformGrid Columns="3">
                                     <TextBlock Text="{Binding Salida}" Style="{StaticResource ModuleCellNumber}" />
-                                    <TextBlock Text="{Binding CostoSalida, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
-                                    <TextBlock Text="{Binding TotalSalida, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                    <TextBlock Text="{Binding CostoSalida, StringFormat='L {0:N2}'}" Style="{StaticResource ModuleCellNumber}" />
+                                    <TextBlock Text="{Binding TotalSalida, StringFormat='L {0:N2}'}" Style="{StaticResource ModuleCellNumber}" />
                                 </UniformGrid>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexGroupedHeader}">
+                    <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexStockHeader}">
                         <DataGridTemplateColumn.Header>
                             <StackPanel>
                                 <TextBlock Text="Existencias" HorizontalAlignment="Center" />
@@ -84,8 +99,8 @@
                             <DataTemplate>
                                 <UniformGrid Columns="3">
                                     <TextBlock Text="{Binding Existencia}" Style="{StaticResource ModuleCellNumber}" />
-                                    <TextBlock Text="{Binding CostoExistencia, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
-                                    <TextBlock Text="{Binding ValorExistencia, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                    <TextBlock Text="{Binding CostoExistencia, StringFormat='L {0:N2}'}" Style="{StaticResource ModuleCellNumber}" />
+                                    <TextBlock Text="{Binding TotalExistencia, StringFormat='L {0:N2}'}" Style="{StaticResource ModuleCellNumber}" />
                                 </UniformGrid>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>

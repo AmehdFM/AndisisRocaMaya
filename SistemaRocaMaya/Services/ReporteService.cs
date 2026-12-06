@@ -160,8 +160,10 @@ public class ReporteService : IReporteService
     public async Task<IReadOnlyList<FilaKardex>> ObtenerKardexAsync(int productoId, DateOnly desde, DateOnly hasta)
     {
         ValidarPeriodo(desde, hasta);
-        if (!await _context.Producto.AnyAsync(p => p.ProductoID == productoId))
-            throw new InvalidOperationException("Producto no encontrado.");
+        var producto = await _context.Producto.AsNoTracking().Where(p => p.ProductoID == productoId)
+            .Select(p => new { p.Nombre }).SingleOrDefaultAsync()
+            ?? throw new InvalidOperationException("Producto no encontrado.");
+        var nombre = string.IsNullOrWhiteSpace(producto.Nombre) ? $"producto {productoId}" : producto.Nombre;
         var inicio = desde.ToDateTime(TimeOnly.MinValue);
         var fin = hasta.ToDateTime(TimeOnly.MaxValue);
         var compras = await (from d in _context.FacturaCompraDetalle.AsNoTracking()
@@ -173,9 +175,11 @@ public class ReporteService : IReporteService
                             where d.ProductoID == productoId && f.Fecha <= fin
                             select new { f.Fecha, f.FacturaVentaID, Codigo = f.FacturaVentaCodigo, Id = d.FacturaVentaDetalleID, d.Cantidad, Costo = d.CostoUnitario }).ToListAsync();
         var movimientos = compras.Select(c => new MovimientoInventario(c.Fecha!.Value,
-                ReferenciaDocumento.Crear("Compra", c.FacturaCompraID, c.Codigo, "COM-"), c.Id, c.Cantidad ?? 0, 0, c.Costo ?? 0m))
+                ReferenciaDocumento.Crear("Compra", c.FacturaCompraID, c.Codigo, "COM-") with { Texto = $"Compra de {nombre} fact:{c.FacturaCompraID}" },
+                c.Id, c.Cantidad ?? 0, 0, c.Costo ?? 0m))
             .Concat(ventas.Select(v => new MovimientoInventario(v.Fecha!.Value,
-                ReferenciaDocumento.CrearVenta(v.FacturaVentaID, v.Codigo), v.Id, 0, v.Cantidad ?? 0, v.Costo ?? 0m)))
+                ReferenciaDocumento.CrearVenta(v.FacturaVentaID, v.Codigo) with { Texto = $"Venta de {nombre} fact:{v.FacturaVentaID}" },
+                v.Id, 0, v.Cantidad ?? 0, v.Costo ?? 0m)))
             .OrderBy(m => m.Fecha).ThenBy(m => m.Entrada > 0 ? 0 : 1).ThenBy(m => m.Id);
         var filas = new List<FilaKardex>();
         var existencia = 0;
