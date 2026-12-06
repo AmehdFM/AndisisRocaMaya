@@ -35,94 +35,133 @@
             <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
-    <Grid x:Name="ShellLayout" SizeChanged="ShellLayout_SizeChanged">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-        <Border Width="{Binding SidebarWidth}" UseLayoutRounding="True" Background="{StaticResource RocaMaya.Color.Brand.Navigation.Brush}">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsFocusMode}" Value="True">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-            <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <Button Command="{Binding ToggleSidebarCommand}" IsEnabled="{Binding CanExpandSidebar}" ToolTipService.ShowOnDisabled="True"
-                        Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource ShellNavigationButton}">
-                            <Setter Property="ToolTip" Value="Desplegar menú lateral" />
-                            <Setter Property="AutomationProperties.Name" Value="Desplegar menú lateral" />
+    <Grid>
+        <AdornerDecorator>
+            <Grid x:Name="ShellLayout" SizeChanged="ShellLayout_SizeChanged">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Border Width="{Binding SidebarWidth}" UseLayoutRounding="True" Background="{StaticResource RocaMaya.Color.Brand.Navigation.Brush}">
+                    <Border.Style>
+                        <Style TargetType="Border">
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding ShowSidebarLabels}" Value="True">
-                                    <Setter Property="ToolTip" Value="Contraer menú lateral" />
-                                    <Setter Property="AutomationProperties.Name" Value="Contraer menú lateral" />
+                                <DataTrigger Binding="{Binding IsFocusMode}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
-                                <Trigger Property="IsEnabled" Value="False">
-                                    <Setter Property="ToolTip" Value="El menú se contrae cuando falta espacio" />
-                                </Trigger>
                             </Style.Triggers>
                         </Style>
-                    </Button.Style>
-                    <Grid Style="{StaticResource ShellNavigationContent}">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <ContentControl Style="{StaticResource ShellNavigationIcon}" Content="{StaticResource ShellIconMenu}" />
-                        <TextBlock Grid.Column="1" Text="Menú" Style="{StaticResource ShellNavigationLabel}"
-                                   FontWeight="SemiBold" />
+                    </Border.Style>
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <Button Command="{Binding ToggleSidebarCommand}" IsEnabled="{Binding CanExpandSidebar}" ToolTipService.ShowOnDisabled="True"
+                                Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource ShellNavigationButton}">
+                                    <Setter Property="ToolTip" Value="Desplegar menú lateral" />
+                                    <Setter Property="AutomationProperties.Name" Value="Desplegar menú lateral" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ShowSidebarLabels}" Value="True">
+                                            <Setter Property="ToolTip" Value="Contraer menú lateral" />
+                                            <Setter Property="AutomationProperties.Name" Value="Contraer menú lateral" />
+                                        </DataTrigger>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter Property="ToolTip" Value="El menú se contrae cuando falta espacio" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <Grid Style="{StaticResource ShellNavigationContent}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <ContentControl Style="{StaticResource ShellNavigationIcon}" Content="{StaticResource ShellIconMenu}" />
+                                <TextBlock Grid.Column="1" Text="Menú" Style="{StaticResource ShellNavigationLabel}"
+                                           FontWeight="SemiBold" />
+                            </Grid>
+                        </Button>
+                        <ListBox x:Name="NavigationList" Grid.Row="1" ItemsSource="{Binding Sections}"
+                                 SelectedItem="{Binding CurrentSectionTitle, Mode=OneWay}" SelectionMode="Single"
+                                 SelectionChanged="Navigation_SelectionChanged"
+                                 ItemContainerStyle="{StaticResource ShellNavigationItem}" ItemTemplate="{StaticResource ShellNavigationItemContent}"
+                                 AutomationProperties.Name="Módulos"
+                                 Background="Transparent" BorderThickness="0" Padding="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                        <Button x:Name="SessionButton" Grid.Row="2" Style="{StaticResource ShellNavigationButton}"
+                                Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" Click="SessionMenu_Click"
+                                AutomationProperties.Name="{Binding SessionLabel, StringFormat='Menú de sesión de {0}'}"
+                                ToolTip="{Binding SessionLabel, StringFormat='Menú de sesión de {0}'}">
+                            <Button.ContextMenu>
+                                <ContextMenu x:Name="SessionMenu" Placement="Top"
+                                             DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"
+                                             AutomationProperties.Name="Menú de sesión"
+                                             Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}"
+                                             Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}"
+                                             BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}"
+                                             FontFamily="{StaticResource RocaMaya.Typography.Family}">
+                                    <MenuItem Header="Configuración" Click="Settings_Click" />
+                                    <MenuItem Header="Cerrar sesión" Click="SignOut_Click" />
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                            <Grid Style="{StaticResource ShellNavigationContent}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <ContentControl Style="{StaticResource ShellNavigationIcon}" Content="{StaticResource ShellIconUsers}" />
+                                <TextBlock Grid.Column="1" Text="{Binding SessionLabel}" Style="{StaticResource ShellNavigationLabel}"
+                                           FontWeight="SemiBold" />
+                            </Grid>
+                        </Button>
                     </Grid>
-                </Button>
-                <ListBox x:Name="NavigationList" Grid.Row="1" ItemsSource="{Binding Sections}"
-                         SelectedItem="{Binding CurrentSectionTitle, Mode=OneWay}" SelectionMode="Single"
-                         SelectionChanged="Navigation_SelectionChanged"
-                         ItemContainerStyle="{StaticResource ShellNavigationItem}" ItemTemplate="{StaticResource ShellNavigationItemContent}"
-                         AutomationProperties.Name="Módulos"
-                         Background="Transparent" BorderThickness="0" Padding="0"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" />
-                <Button x:Name="SessionButton" Grid.Row="2" Style="{StaticResource ShellNavigationButton}"
-                        Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" Click="SessionMenu_Click"
-                        AutomationProperties.Name="{Binding SessionLabel, StringFormat='Menú de sesión de {0}'}"
-                        ToolTip="{Binding SessionLabel, StringFormat='Menú de sesión de {0}'}">
-                    <Button.ContextMenu>
-                        <ContextMenu x:Name="SessionMenu" Placement="Top"
-                                     DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"
-                                     AutomationProperties.Name="Menú de sesión"
-                                     Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}"
-                                     Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}"
-                                     BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}"
-                                     FontFamily="{StaticResource RocaMaya.Typography.Family}">
-                            <MenuItem Header="Configuración" Click="Settings_Click" />
-                            <MenuItem Header="Cerrar sesión" Click="SignOut_Click" />
-                        </ContextMenu>
-                    </Button.ContextMenu>
-                    <Grid Style="{StaticResource ShellNavigationContent}">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <ContentControl Style="{StaticResource ShellNavigationIcon}" Content="{StaticResource ShellIconUsers}" />
-                        <TextBlock Grid.Column="1" Text="{Binding SessionLabel}" Style="{StaticResource ShellNavigationLabel}"
-                                   FontWeight="SemiBold" />
-                    </Grid>
-                </Button>
+                </Border>
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <ContentControl x:Name="SectionContent" Content="{Binding CurrentViewModel}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}" />
+                    <TextBlock Grid.Row="1" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                               Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}"
+                               Foreground="{StaticResource RocaMaya.Color.Status.Error.Foreground.Brush}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{Binding StatusMessage}" />
+                                <Style.Triggers>
+                                    <Trigger Property="Text" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
             </Grid>
-        </Border>
-        <Grid Grid.Column="1">
-            <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-            <ContentControl x:Name="SectionContent" Content="{Binding CurrentViewModel}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
-                            IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}" />
-            <TextBlock Grid.Row="1" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
-                       Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}"
-                       Foreground="{StaticResource RocaMaya.Color.Status.Error.Foreground.Brush}">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock">
-                        <Setter Property="Text" Value="{Binding StatusMessage}" />
-                        <Style.Triggers>
-                            <Trigger Property="Text" Value="">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
+        </AdornerDecorator>
+        <Grid x:Name="TourInput" Background="Transparent" Visibility="Collapsed"
+              KeyboardNavigation.TabNavigation="Cycle">
+            <Canvas ClipToBounds="True">
+                <Button x:Name="TourDestinationButton" Click="TourDestination_Click"
+                        Visibility="Collapsed">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="FocusRing" Background="Transparent" BorderThickness="2" />
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="FocusRing" Property="BorderBrush" Value="White" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Canvas>
+            <Border Width="364" Padding="16" Margin="24" CornerRadius="8"
+                    HorizontalAlignment="Right" VerticalAlignment="Bottom" BorderThickness="1"
+                    Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}"
+                    BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}"
+                    TextElement.Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}">
+                <StackPanel>
+                    <TextBlock x:Name="TourHeading" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock x:Name="TourDescription" TextWrapping="Wrap" Margin="0,8,0,16"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="TourExitButton" Content="Salir del recorrido" Click="TourExit_Click"
+                                Style="{StaticResource ModuleFilterButton}" />
+                        <Button x:Name="TourContinueButton" Click="TourContinue_Click" Margin="8,0,0,0"
+                                Style="{StaticResource ModuleFilterPrimaryButton}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </Window>

@@ -62,25 +62,19 @@ public partial class ShellWindow : Window
     {
         if (e.OriginalSource != NavigationList || NavigationList.SelectedItem is not string section
             || section == _viewModel.CurrentSectionTitle) return;
-        var tour = _tour;
-        if (tour is not null)
+        if (_tour is not null)
         {
-            if (_tourTarget?.Content as string != section)
-            {
-                NavigationList.SetCurrentValue(ListBox.SelectedItemProperty, _viewModel.CurrentSectionTitle);
-                return;
-            }
-
-            ShowTourLoading(section);
+            NavigationList.SetCurrentValue(ListBox.SelectedItemProperty, _viewModel.CurrentSectionTitle);
+            return;
         }
 
+        await NavigateAndSynchronizeAsync(section);
+    }
+
+    private async Task NavigateAndSynchronizeAsync(string section)
+    {
         await _viewModel.NavigateAsync(section);
         NavigationList.SetCurrentValue(ListBox.SelectedItemProperty, _viewModel.CurrentSectionTitle);
-        if (tour is not null && ReferenceEquals(tour, _tour))
-        {
-            if (_viewModel.CurrentSectionTitle == section) ShowTourExplanation();
-            else EndTour();
-        }
     }
 
     private void SessionMenu_Click(object sender, RoutedEventArgs e)
@@ -175,7 +169,15 @@ public partial class ShellWindow : Window
     {
         if (_tour is not null)
         {
-            HandleTourKey(e);
+            if (e.Key == Key.Escape)
+            {
+                EndTour();
+                e.Handled = true;
+            }
+            else if (!TourInput.IsKeyboardFocusWithin)
+            {
+                e.Handled = true;
+            }
             return;
         }
 

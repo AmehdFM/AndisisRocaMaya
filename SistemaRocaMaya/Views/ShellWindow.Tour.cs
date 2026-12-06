@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -29,7 +30,7 @@ public partial class ShellWindow
     private TourAdorner? _tour;
     private AdornerLayer? _tourLayer;
     private Button? _tourStartButton;
-    private ListBoxItem? _tourTarget;
+    private FrameworkElement? _tourSpotlight;
     private string[] _tourSections = [];
     private int _tourIndex;
 
@@ -44,8 +45,9 @@ public partial class ShellWindow
         _tourIndex = 0;
         _tourStartButton = startButton;
         _tourLayer = layer;
-        _tour = new TourAdorner(ShellLayout, () => EndTour(), AdvanceTour);
+        _tour = new TourAdorner(ShellLayout);
         layer.Add(_tour);
+        TourInput.Visibility = Visibility.Visible;
         ShellLayout.LayoutUpdated += RefreshTourSpotlight;
         PreviewGotKeyboardFocus += KeepTourFocus;
         ContextMenuOpening += BlockTourContextMenu;
@@ -70,27 +72,55 @@ public partial class ShellWindow
             return;
         }
 
-        _tourTarget = item;
-        _tour?.Show(TourTitle, $"Selecciona «{section}» en el menú lateral.", item, allowSpotlightInput: true);
+        AutomationProperties.SetName(TourDestinationButton, $"Abrir {section}");
+        ShowTourStep($"Selecciona «{section}» en el menú lateral.", item);
     }
 
-    private void ShowTourLoading(string section)
+    private async void TourDestination_Click(object sender, RoutedEventArgs e)
     {
-        _tourTarget = null;
-        _tour?.Show(TourTitle, $"Abriendo «{section}»…", null);
+        if (_tour is not { } tour || _tourSpotlight is not ListBoxItem) return;
+
+        var section = _tourSections[_tourIndex];
+        ShowTourStep($"Abriendo «{section}»…", null);
+        await NavigateAndSynchronizeAsync(section);
+        if (!ReferenceEquals(tour, _tour)) return;
+
+        if (_viewModel.CurrentSectionTitle == section)
+            ShowTourExplanation();
+        else
+            EndTour();
     }
 
-    private void ShowTourExplanation()
+    private void ShowTourExplanation() =>
+        ShowTourStep(TourDescriptions[_tourSections[_tourIndex]], SectionContent,
+            _tourIndex + 1 == _tourSections.Length ? "Finalizar" : "Siguiente");
+
+    private void ShowTourStep(string description, FrameworkElement? spotlight, string? nextLabel = null)
     {
-        _tourTarget = null;
-        _tour?.Show(TourTitle, TourDescriptions[_tourSections[_tourIndex]], SectionContent,
-            nextLabel: _tourIndex + 1 == _tourSections.Length ? "Finalizar" : "Siguiente");
+        var title = $"{_tourSections[_tourIndex]} · {_tourIndex + 1} de {_tourSections.Length}";
+        TourHeading.Text = title;
+        TourDescription.Text = description;
+        var helpText = $"{title}. {description}";
+        AutomationProperties.SetHelpText(TourDestinationButton, helpText);
+        AutomationProperties.SetHelpText(TourExitButton, helpText);
+        AutomationProperties.SetHelpText(TourContinueButton, helpText);
+        _tourSpotlight = spotlight;
+        TourContinueButton.Content = nextLabel;
+        TourContinueButton.Visibility = nextLabel is null ? Visibility.Collapsed : Visibility.Visible;
+        RefreshTourSpotlight(null, EventArgs.Empty);
+
+        var focus = spotlight is ListBoxItem ? TourDestinationButton
+            : nextLabel is null ? TourExitButton : TourContinueButton;
+        var tour = _tour;
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (ReferenceEquals(tour, _tour) && focus.IsVisible) focus.Focus();
+        }, DispatcherPriority.Loaded);
     }
 
-    private string TourTitle => $"{_tourSections[_tourIndex]} · {_tourIndex + 1} de {_tourSections.Length}";
-
-    private void AdvanceTour()
+    private void TourContinue_Click(object sender, RoutedEventArgs e)
     {
+        if (_tourSpotlight != SectionContent) return;
         if (_tourIndex + 1 == _tourSections.Length)
         {
             EndTour();
@@ -101,50 +131,55 @@ public partial class ShellWindow
         ShowTourDestination();
     }
 
-    private void RefreshTourSpotlight(object? sender, EventArgs e) => _tour?.RefreshSpotlight();
+    private void TourExit_Click(object sender, RoutedEventArgs e) => EndTour();
+
+    private void RefreshTourSpotlight(object? sender, EventArgs e)
+    {
+        var opening = Rect.Empty;
+        if (_tourSpotlight is { IsVisible: true } spotlight && spotlight.IsDescendantOf(ShellLayout))
+        {
+            opening = spotlight.TransformToAncestor(ShellLayout)
+                .TransformBounds(new Rect(spotlight.RenderSize));
+            opening.Intersect(new Rect(ShellLayout.RenderSize));
+        }
+
+        var isDestination = _tourSpotlight is ListBoxItem;
+        _tour?.ShowSpotlight(opening, isDestination);
+        if (isDestination && !opening.IsEmpty && opening.Width > 0 && opening.Height > 0)
+        {
+            // The input grid and adorned shell fill the same window area.
+            Canvas.SetLeft(TourDestinationButton, opening.Left);
+            Canvas.SetTop(TourDestinationButton, opening.Top);
+            TourDestinationButton.Width = opening.Width;
+            TourDestinationButton.Height = opening.Height;
+            TourDestinationButton.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            TourDestinationButton.Visibility = Visibility.Collapsed;
+        }
+    }
 
     private void BlockTourContextMenu(object sender, ContextMenuEventArgs e) => e.Handled = true;
 
     private void KeepTourFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
-        if (_tour is { } tour && e.NewFocus is DependencyObject focus &&
-            !ReferenceEquals(focus, _tourTarget) && !ReferenceEquals(focus, tour.ExitButton) &&
-            !ReferenceEquals(focus, tour.ContinueButton))
+        if (e.NewFocus is DependencyObject focus &&
+            !ReferenceEquals(focus, TourDestinationButton) &&
+            !ReferenceEquals(focus, TourExitButton) &&
+            !ReferenceEquals(focus, TourContinueButton))
             e.Handled = true;
-    }
-
-    private void HandleTourKey(KeyEventArgs e)
-    {
-        var tour = _tour!;
-        if (e.Key == Key.Escape)
-            EndTour();
-        else if (e.Key == Key.Tab)
-        {
-            if (tour.ExitButton.IsKeyboardFocused && _tourTarget is { } target)
-                target.Focus();
-            else if (tour.ExitButton.IsKeyboardFocused && tour.ContinueButton.IsVisible)
-                tour.ContinueButton.Focus();
-            else
-                tour.ExitButton.Focus();
-        }
-        else if (e.Key is Key.Enter or Key.Space)
-        {
-            if (_tourTarget is { IsKeyboardFocused: true } item && item.Content is string section)
-                NavigationList.SetCurrentValue(ListBox.SelectedItemProperty, section);
-            else if (tour.ExitButton.IsKeyboardFocused || tour.ContinueButton.IsKeyboardFocused)
-                return;
-        }
-        e.Handled = true;
     }
 
     private void EndTour(bool restoreFocus = true)
     {
         if (_tour is not { } tour) return;
         _tour = null;
-        _tourTarget = null;
+        _tourSpotlight = null;
         ShellLayout.LayoutUpdated -= RefreshTourSpotlight;
         PreviewGotKeyboardFocus -= KeepTourFocus;
         ContextMenuOpening -= BlockTourContextMenu;
+        TourInput.Visibility = Visibility.Collapsed;
         _tourLayer?.Remove(tour);
         _tourLayer = null;
         var startButton = _tourStartButton;
