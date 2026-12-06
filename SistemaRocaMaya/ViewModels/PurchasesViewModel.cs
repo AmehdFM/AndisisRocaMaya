@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SistemaRocaMaya.Services;
@@ -95,7 +94,6 @@ public partial class PurchasesViewModel : ViewModelBase
     private IReadOnlyList<HistorialCompraProveedor>? _purchaseReportSource;
 
     public ObservableCollection<HistorialCompraProveedor> PurchaseCostRows { get; } = [];
-    public ListCollectionView PurchaseHistory { get; }
     public IReadOnlyList<TipoPago> PaymentMethods { get; } = Enum.GetValues<TipoPago>();
     public bool HasSupplier => SelectedSupplier is not null;
     public bool CanChangeSupplier => ProductRows.Count == 0;
@@ -115,7 +113,6 @@ public partial class PurchasesViewModel : ViewModelBase
         _proveedorService = proveedorService;
         _reporteService = reporteService;
         _configuracionService = configuracionService;
-        PurchaseHistory = new ListCollectionView(PurchaseCostRows);
         ProductRows.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(CanChangeSupplier));
@@ -327,18 +324,9 @@ public partial class PurchasesViewModel : ViewModelBase
         if (_purchaseReportSource is null) return;
         var supplier = SelectedReportSupplier ?? AllSuppliers;
         var product = SelectedReportProduct ?? AllProducts;
-        var rows = _purchaseReportSource.Where(row => (supplier.Id is null || row.ProveedorID == supplier.Id)
+        var ordered = _purchaseReportSource.Where(row => (supplier.Id is null || row.ProveedorID == supplier.Id)
                 && (product.Id is null || row.ProductoID == product.Id))
-            .OrderByDescending(row => row.Fecha).ThenByDescending(row => row.FacturaCompraID);
-        var groupByProduct = supplier.Id.HasValue && product.Id is null;
-        var ordered = groupByProduct
-            ? rows.OrderBy(row => row.ProductoNombre).ThenBy(row => row.ProductoID).ToArray()
-            : rows.ToArray();
-
-        if (groupByProduct && PurchaseHistory.GroupDescriptions.Count == 0)
-            PurchaseHistory.GroupDescriptions.Add(new PropertyGroupDescription(nameof(HistorialCompraProveedor.ProductoID)));
-        else if (!groupByProduct)
-            PurchaseHistory.GroupDescriptions.Clear();
+            .OrderByDescending(row => row.Fecha).ThenByDescending(row => row.FacturaCompraID).ToArray();
         ReplaceItems(PurchaseCostRows, ordered);
         var criteria = $"{supplier.Name} · {product.Name} · {ReportStartDate:dd/MM/yyyy} – {ReportEndDate:dd/MM/yyyy}";
         _appliedPurchaseReport = new(criteria, ordered);

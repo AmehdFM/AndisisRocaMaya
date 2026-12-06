@@ -13,9 +13,19 @@
             <DockPanel>
                 <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}"
                        Style="{StaticResource CatalogWordmark}" Margin="16,0,0,0" />
-                <Button DockPanel.Dock="Right" Content="Ver productos" Style="{StaticResource ModuleFilterButton}"
+                <Button DockPanel.Dock="Right" Content="Ver productos"
                         VerticalAlignment="Center" Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                        CommandParameter="Productos" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}" />
+                        CommandParameter="Productos" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource ModuleFilterButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelected, ElementName=HistoryTab}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
                 <TextBlock Text="{Binding SelectedItem.Header, ElementName=PurchaseTabs}"
                            Style="{StaticResource CatalogTitle}" VerticalAlignment="Center" />
             </DockPanel>
@@ -160,8 +170,13 @@
                                      HistoryRequested="SupplierHistory_Requested" SupplierSaved="Supplier_Saved" />
             </TabItem>
             <TabItem x:Name="HistoryTab" Header="Historial de compras">
-                <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
-                    <WrapPanel DockPanel.Dock="Top" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
+                <Grid Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <WrapPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                         <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                             <TextBlock Text="Proveedor" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.XS.EndThickness}" />
                             <ComboBox ItemsSource="{Binding ReportSuppliers}" SelectedItem="{Binding SelectedReportSupplier}"
@@ -188,28 +203,20 @@
                                 Margin="{StaticResource RocaMaya.Spacing.XS.EndThickness}" />
                         <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintPurchaseReportCommand}" />
                     </WrapPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="{Binding PurchaseCostRows.Count, StringFormat='Líneas de compra: {0}'}"
+                    <TextBlock Grid.Row="1" Text="{Binding PurchaseCostRows.Count, StringFormat='Líneas de compra: {0}'}"
                                Style="{StaticResource ReportMetadataText}" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}" />
-                    <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding PurchaseHistory}" AutoGenerateColumns="False"
-                              IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
+                    <DataGrid Grid.Row="2" Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding PurchaseCostRows}"
+                              ColumnWidth="*" AutoGenerateColumns="False" IsReadOnly="True" SelectionUnit="FullRow"
+                              CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
+                              CanUserReorderColumns="False" CanUserResizeColumns="False" CanUserResizeRows="False"
                               HeadersVisibility="Column" ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                              VirtualizingPanel.IsVirtualizingWhenGrouping="True" AutomationProperties.Name="Historial de compras">
-                        <DataGrid.GroupStyle>
-                            <GroupStyle>
-                                <GroupStyle.HeaderTemplate>
-                                    <DataTemplate>
-                                        <Border Background="{StaticResource RocaMaya.Color.Surface.Secondary.Brush}"
-                                                Padding="{StaticResource RocaMaya.DataGrid.Density.Compact.Padding}">
-                                            <TextBlock Text="{Binding Items[0].ProductoNombre}" FontWeight="SemiBold" />
-                                        </Border>
-                                    </DataTemplate>
-                                </GroupStyle.HeaderTemplate>
-                            </GroupStyle>
-                        </DataGrid.GroupStyle>
+                              AutomationProperties.Name="Historial de compras">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="Auto"
+                            <DataGridTextColumn Header="Fecha y hora" Binding="{Binding Fecha, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" Width="1.25*"
+                                                MinWidth="{StaticResource RocaMaya.DataGrid.Columns.DateTime.Min}"
                                                 ElementStyle="{StaticResource ModuleCellText}" />
-                            <DataGridTemplateColumn Header="Compra" Width="Auto">
+                            <DataGridTemplateColumn Header="Compra" Width="*"
+                                                    MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Identifier.Min}">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}"
@@ -217,25 +224,31 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Proveedor" Binding="{Binding ProveedorNombre}" Width="*"
+                            <DataGridTextColumn Header="Proveedor" Binding="{Binding ProveedorNombre}" Width="1.5*"
                                                 MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Name.Min}" ElementStyle="{StaticResource ModuleCellText}" />
-                            <DataGridTextColumn Header="Producto" Binding="{Binding ProductoNombre}" Width="*"
+                            <DataGridTextColumn Header="Producto" Binding="{Binding ProductoNombre}" Width="1.5*"
                                                 MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Name.Min}" ElementStyle="{StaticResource ModuleCellText}" />
-                            <DataGridTextColumn Header="Tipo de pago" Binding="{Binding TipoPago, Converter={StaticResource EnumLabel}}" Width="Auto"
+                            <DataGridTextColumn Header="Tipo de pago" Binding="{Binding TipoPago, Converter={StaticResource EnumLabel}}" Width="0.85*"
+                                                MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Status.Min}"
                                                 ElementStyle="{StaticResource ModuleCellText}" />
-                            <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="Auto"
+                            <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="0.65*"
+                                                MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Quantity.Min}"
                                                 HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
-                            <DataGridTextColumn Header="Costo unitario" Binding="{Binding CostoUnitario, StringFormat='L {0:N2}'}" Width="Auto"
+                            <DataGridTextColumn Header="Costo unitario" Binding="{Binding CostoUnitario, StringFormat='L {0:N2}'}" Width="0.95*"
+                                                MinWidth="{StaticResource RocaMaya.DataGrid.Columns.UnitPrice.Min}"
                                                 HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
-                            <DataGridTextColumn Header="Costo anterior" Binding="{Binding CostoAnterior, StringFormat='L {0:N2}', TargetNullValue='Sin compra anterior'}" Width="Auto"
+                            <DataGridTextColumn Header="Costo anterior" Binding="{Binding CostoAnterior, StringFormat='L {0:N2}', TargetNullValue='Sin compra anterior'}" Width="0.95*"
+                                                MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}"
                                                 HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
-                            <DataGridTextColumn Header="Variación %" Binding="{Binding VariacionPorcentual, StringFormat='{}{0:N2} %', TargetNullValue='Sin dato'}" Width="Auto"
+                            <DataGridTextColumn Header="Variación %" Binding="{Binding VariacionPorcentual, StringFormat='{}{0:N2} %', TargetNullValue='Sin dato'}" Width="0.75*"
+                                                MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Percent.Preferred}"
                                                 HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
-                            <DataGridTextColumn Header="Total de línea" Binding="{Binding Total, StringFormat='L {0:N2}'}" Width="Auto"
+                            <DataGridTextColumn Header="Total de línea" Binding="{Binding Total, StringFormat='L {0:N2}'}" Width="1*"
+                                                MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}"
                                                 HeaderStyle="{StaticResource ModuleRightGridHeader}" ElementStyle="{StaticResource ModuleCellNumber}" />
                         </DataGrid.Columns>
                     </DataGrid>
-                </DockPanel>
+                </Grid>
             </TabItem>
         </TabControl>
     </Grid>
