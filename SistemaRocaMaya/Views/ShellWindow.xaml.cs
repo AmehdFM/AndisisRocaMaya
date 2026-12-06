@@ -61,9 +61,9 @@ public partial class ShellWindow : Window
     private async void Navigation_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (e.OriginalSource != NavigationList || NavigationList.SelectedItem is not string section
-            || section == _viewModel.CurrentSectionTitle) return;
+            || section == _viewModel.SelectedNavigationSection) return;
         await _viewModel.NavigateAsync(section);
-        NavigationList.SetCurrentValue(ListBox.SelectedItemProperty, _viewModel.CurrentSectionTitle);
+        NavigationList.SetCurrentValue(ListBox.SelectedItemProperty, _viewModel.SelectedNavigationSection);
     }
 
     private void SessionMenu_Click(object sender, RoutedEventArgs e)

@@ -49,6 +49,7 @@ public partial class ShellViewModel : ViewModelBase
     private int _availableSidebarWidth = RocaMayaTokens.Layout.Sidebar.Expanded;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedNavigationSection))]
     private string _currentSectionTitle = "";
 
     [ObservableProperty]
@@ -75,6 +76,7 @@ public partial class ShellViewModel : ViewModelBase
     public SalesViewModel Sales { get; }
     public AccountingViewModel Accounting { get; }
     public SettingsViewModel Settings { get; }
+    public string? SelectedNavigationSection => Sections.Contains(CurrentSectionTitle) ? CurrentSectionTitle : null;
     public bool CanExpandSidebar => _availableSidebarWidth > RocaMayaTokens.Layout.Sidebar.Collapsed;
     public bool ShowSidebarLabels => !IsFocusMode && IsSidebarExpanded && CanExpandSidebar;
     public double SidebarWidth => IsFocusMode

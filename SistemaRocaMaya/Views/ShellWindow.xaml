@@ -74,7 +74,7 @@
                     </Grid>
                 </Button>
                 <ListBox x:Name="NavigationList" Grid.Row="1" ItemsSource="{Binding Sections}"
-                         SelectedItem="{Binding CurrentSectionTitle, Mode=OneWay}" SelectionMode="Single"
+                         SelectedItem="{Binding SelectedNavigationSection, Mode=OneWay}" SelectionMode="Single"
                          SelectionChanged="Navigation_SelectionChanged"
                          ItemContainerStyle="{StaticResource ShellNavigationItem}" ItemTemplate="{StaticResource ShellNavigationItemContent}"
                          AutomationProperties.Name="Módulos"
