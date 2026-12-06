@@ -30,18 +30,6 @@
                                Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
                     <TextBlock Text="{Binding EditedProduct.Cantidad, StringFormat='Existencia · {0}', TargetNullValue='Existencia sin registrar'}" />
                 </StackPanel>
-                <StackPanel x:Name="CostFields">
-                    <TextBlock Text="Costo de compra" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                    <views:FieldFeedback x:Name="CostFeedback">
-                        <TextBox x:Name="CostInput" AutomationProperties.Name="Costo de compra" LostKeyboardFocus="Amount_LostKeyboardFocus" />
-                    </views:FieldFeedback>
-                </StackPanel>
-                <TextBlock Text="Precio de venta" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                <views:FieldFeedback x:Name="PriceFeedback">
-                    <TextBox x:Name="PriceInput" AutomationProperties.Name="Precio de venta" LostKeyboardFocus="Amount_LostKeyboardFocus" />
-                </views:FieldFeedback>
-                <TextBox x:Name="EditPriceInput" Visibility="Collapsed" AutomationProperties.Name="Precio de venta"
-                         Text="{Binding EditedProduct.PrecioVenta, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
                 <TextBlock Text="Proveedor asignado" Margin="0,12,0,4" />
                 <ComboBox x:Name="SupplierPicker" ItemsSource="{Binding SupplierOptions}" DisplayMemberPath="Nombre"
                           SelectedValuePath="ProveedorID" SelectionChanged="Supplier_Changed"
@@ -50,6 +38,21 @@
                     <TextBlock Text="{Binding RTN, StringFormat='RTN · {0}'}" />
                     <TextBlock Text="{Binding Telefono}" />
                     <TextBlock Text="{Binding Correo}" />
+                </StackPanel>
+                <StackPanel x:Name="InitialAmounts" Visibility="Collapsed">
+                    <TextBlock Text="Costo de compra" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                    <views:FieldFeedback x:Name="CostFeedback">
+                        <TextBox x:Name="CostInput" AutomationProperties.Name="Costo de compra" LostKeyboardFocus="Amount_LostKeyboardFocus" />
+                    </views:FieldFeedback>
+                    <TextBlock Text="Precio de venta" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                    <views:FieldFeedback x:Name="PriceFeedback">
+                        <TextBox x:Name="PriceInput" AutomationProperties.Name="Precio de venta" LostKeyboardFocus="Amount_LostKeyboardFocus" />
+                    </views:FieldFeedback>
+                </StackPanel>
+                <StackPanel x:Name="EditPriceFields" Visibility="Collapsed">
+                    <TextBlock Text="Precio de venta" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                    <TextBox x:Name="EditPriceInput" AutomationProperties.Name="Precio de venta"
+                             Text="{Binding EditedProduct.PrecioVenta, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True, TargetNullValue=''}" />
                 </StackPanel>
                 <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource InlineErrorStatus}" />
             </StackPanel>

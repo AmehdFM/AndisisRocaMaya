@@ -88,7 +88,7 @@ public partial class InventoryViewModel : ViewModelBase
     public override Task LoadAsync() => RunAsync(async () =>
     {
         if (IsManager)
-            ReplaceItems(SupplierOptions, new[] { new Proveedor { Nombre = "Ninguno" } }
+            ReplaceItems(SupplierOptions, new[] { new Proveedor { Nombre = "Sin proveedor" } }
                 .Concat(await _proveedorService.ObtenerTodosAsync()));
         await RefreshAsync();
     });

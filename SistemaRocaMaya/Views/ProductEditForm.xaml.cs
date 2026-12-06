@@ -10,6 +10,8 @@ namespace SistemaRocaMaya.Views;
 
 public partial class ProductEditForm : UserControl
 {
+    private (string? Name, int? SupplierId, decimal? SalePrice) _originalValues;
+
     public event EventHandler? Saved;
     public event EventHandler? Cancelled;
 
@@ -19,18 +21,19 @@ public partial class ProductEditForm : UserControl
 
     public void Prepare(InventoryViewModel viewModel, bool lockSupplier = false)
     {
+        var product = viewModel.EditedProduct;
+        _originalValues = EditableValues(product);
         DataContext = viewModel;
         SupplierPicker.IsEnabled = !lockSupplier;
-        SupplierPicker.SelectedValue = viewModel.EditedProduct.ProveedorID ?? 0;
+        SupplierPicker.SelectedValue = product.ProveedorID ?? 0;
         CostInput.Clear();
         PriceInput.Clear();
         NameFeedback.ErrorMessage = CostFeedback.ErrorMessage = PriceFeedback.ErrorMessage = null;
-        var isNew = viewModel.EditedProduct.ProductoID == 0;
+        var isNew = product.ProductoID == 0;
         FormTitle.Text = isNew ? "Crear producto" : "Editar producto";
         CodeFields.Visibility = isNew ? Visibility.Collapsed : Visibility.Visible;
-        CostFields.Visibility = isNew ? Visibility.Visible : Visibility.Collapsed;
-        PriceFeedback.Visibility = CostFields.Visibility;
-        EditPriceInput.Visibility = isNew ? Visibility.Collapsed : Visibility.Visible;
+        EditPriceFields.Visibility = isNew ? Visibility.Collapsed : Visibility.Visible;
+        UpdateInitialAmounts(product);
     }
 
     /* Presenta los importes válidos con dos decimales al salir del campo. */
@@ -49,6 +52,19 @@ public partial class ProductEditForm : UserControl
         NameFeedback.ErrorMessage = null;
         CostFeedback.ErrorMessage = null;
         PriceFeedback.ErrorMessage = null;
+
+        var product = viewModel.EditedProduct;
+        if (product.ProductoID != 0)
+        {
+            if (EditableValues(product) == _originalValues)
+            {
+                Cancelled?.Invoke(this, EventArgs.Empty);
+                return;
+            }
+            if (!ConfirmationWindow.AskWarning(Window.GetWindow(this), "Cambios en el producto",
+                    "Editar los datos de un producto puede generar diferencias con los registros de compras, ventas o inventario. Se recomienda cancelar si el cambio no es necesario.",
+                    "Guardar cambios")) return;
+        }
 
         await viewModel.SaveAsync(CostInput.Text, PriceInput.Text);
         if (viewModel.ProductError is { } error)
@@ -76,6 +92,16 @@ public partial class ProductEditForm : UserControl
     private void Supplier_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (DataContext is InventoryViewModel viewModel && SupplierPicker.SelectedItem is Proveedor supplier)
-            viewModel.EditedProduct.ProveedorID = supplier.ProveedorID == 0 ? null : supplier.ProveedorID;
+        {
+            var product = viewModel.EditedProduct;
+            product.ProveedorID = supplier.ProveedorID == 0 ? null : supplier.ProveedorID;
+            UpdateInitialAmounts(product);
+        }
     }
+
+    private void UpdateInitialAmounts(Producto product) => InitialAmounts.Visibility =
+        product.ProductoID == 0 && product.ProveedorID is null ? Visibility.Visible : Visibility.Collapsed;
+
+    private static (string? Name, int? SupplierId, decimal? SalePrice) EditableValues(Producto product) =>
+        (product.Nombre?.Trim(), product.ProveedorID, product.PrecioVenta);
 }

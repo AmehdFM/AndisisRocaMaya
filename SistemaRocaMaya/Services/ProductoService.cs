@@ -16,7 +16,7 @@ Métodos:
 - ObtenerTodosAsync(): Lista productos ordenados por nombre.
 - ObtenerPorIdAsync(int productoId): Consulta productos mediante identificador único.
 - BuscarAsync(string texto): Busca productos por texto coincidente.
-- CrearAsync: Registra productos nuevos con su costo inicial.
+- CrearAsync: Registra productos y, cuando no tienen proveedor, sus importes iniciales.
 - ActualizarAsync(Producto producto): Actualiza datos registrados de productos.
 - CambiarPrecioVentaAsync(int productoId, decimal precio): Actualiza precio comercial previamente validado.
 - Validar(Producto producto): Valida datos obligatorios de productos.
@@ -57,7 +57,7 @@ public class ProductoService : IProductoService
         producto.Nombre?.Contains(busqueda, StringComparison.OrdinalIgnoreCase) == true ||
         producto.ProductoCodigo?.Contains(busqueda, StringComparison.OrdinalIgnoreCase) == true;
 
-    /* Registra un producto y su costo inicial. */
+    /* Registra un producto con importes iniciales solo si no tiene proveedor. */
     public Task<Producto> CrearAsync(Producto producto, string costoTexto, string precioTexto) =>
         OperacionDatos.EjecutarAsync(_context, async () =>
         {
@@ -70,22 +70,29 @@ public class ProductoService : IProductoService
             if (nombres.Any(item => string.Equals(item?.Trim(), nombre, StringComparison.OrdinalIgnoreCase)))
                 throw new ProductFieldException(nameof(Producto.Nombre), "Este nombre ya está registrado");
 
-            if (string.IsNullOrWhiteSpace(costoTexto))
-                throw new ProductFieldException(nameof(Producto.Costo), "Ingrese costo de compra");
-            if (!TryParseAmount(costoTexto, out var costo))
-                throw new ProductFieldException(nameof(Producto.Costo), "ingresar costo valido ejm. 30.00");
+            decimal? costoInicial = null;
+            decimal? precioInicial = null;
+            if (producto.ProveedorID is null)
+            {
+                if (string.IsNullOrWhiteSpace(costoTexto))
+                    throw new ProductFieldException(nameof(Producto.Costo), "Ingrese costo de compra");
+                if (!TryParseAmount(costoTexto, out var costo))
+                    throw new ProductFieldException(nameof(Producto.Costo), "ingresar costo valido ejm. 30.00");
 
-            if (string.IsNullOrWhiteSpace(precioTexto))
-                throw new ProductFieldException(nameof(Producto.PrecioVenta), "Ingrese precio de venta");
-            if (!TryParseAmount(precioTexto, out var precio) || precio <= 0)
-                throw new ProductFieldException(nameof(Producto.PrecioVenta), "ingresar precio valido ejm 50.00");
-            if (costo > precio)
-                throw new ProductFieldException(nameof(Producto.PrecioVenta), "El precio debería ser mayor al costo");
+                if (string.IsNullOrWhiteSpace(precioTexto))
+                    throw new ProductFieldException(nameof(Producto.PrecioVenta), "Ingrese precio de venta");
+                if (!TryParseAmount(precioTexto, out var precio) || precio <= 0)
+                    throw new ProductFieldException(nameof(Producto.PrecioVenta), "ingresar precio valido ejm 50.00");
+                if (costo > precio)
+                    throw new ProductFieldException(nameof(Producto.PrecioVenta), "El precio debería ser mayor al costo");
+                costoInicial = costo;
+                precioInicial = precio;
+            }
 
             producto.Nombre = nombre;
             producto.ProductoCodigo = null;
-            producto.Costo = costo;
-            producto.PrecioVenta = precio;
+            producto.Costo = costoInicial;
+            producto.PrecioVenta = precioInicial;
             producto.Cantidad = 0;
             _context.Producto.Add(producto);
             return producto;
@@ -107,9 +114,9 @@ public class ProductoService : IProductoService
     public async Task<Producto> ActualizarAsync(Producto producto)
     {
         producto.Nombre = producto.Nombre?.Trim();
-        Validar(producto);
         var actual = await _context.Producto.FindAsync(producto.ProductoID)
             ?? throw new InvalidOperationException("Producto no encontrado.");
+        Validar(producto, actual.PrecioVenta.HasValue);
         actual.Nombre = producto.Nombre;
         actual.PrecioVenta = producto.PrecioVenta;
         actual.ProveedorID = producto.ProveedorID;
@@ -129,11 +136,14 @@ public class ProductoService : IProductoService
     }
 
     /* Valida datos obligatorios de productos. */
-    private static void Validar(Producto producto)
+    private static void Validar(Producto producto, bool requierePrecio)
     {
-        if (string.IsNullOrWhiteSpace(producto.Nombre) || producto.PrecioVenta is null or <= 0)
-            throw new ArgumentException("El nombre y un precio de venta mayor que cero son obligatorios.");
-        if (decimal.Round(producto.PrecioVenta.Value, 2) != producto.PrecioVenta)
+        if (string.IsNullOrWhiteSpace(producto.Nombre))
+            throw new ArgumentException("El nombre del producto es obligatorio.");
+        var precio = producto.PrecioVenta;
+        if (precio is <= 0 || (requierePrecio && precio is null))
+            throw new ArgumentException("El precio de venta debe ser mayor que cero.");
+        if (precio is decimal importe && decimal.Round(importe, 2) != importe)
             throw new ArgumentException("El precio debe tener hasta dos decimales.");
     }
 }

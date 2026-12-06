@@ -146,7 +146,12 @@ public partial class PosViewModel : ViewModelBase
             TryChangeQuantity(item, item.Quantity + 1);
             return;
         }
-        CartItems.Add(new(product, 1, product.PrecioVenta ?? 0m));
+        if (product.PrecioVenta is not decimal price || price <= 0)
+        {
+            StatusMessage = $"Registra un precio de venta para {product.Nombre} antes de venderlo.";
+            return;
+        }
+        CartItems.Add(new(product, 1, price));
         StatusMessage = "";
         RefreshTotals();
     }

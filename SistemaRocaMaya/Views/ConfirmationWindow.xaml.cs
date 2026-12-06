@@ -16,9 +16,16 @@ public partial class ConfirmationWindow : Window
         ConfirmButton.Content = action;
     }
 
-    internal static bool AskDestructive(Window? owner, string title, string message, string action)
+    internal static bool AskDestructive(Window? owner, string title, string message, string action) =>
+        Ask(owner, title, message, action, "ModalDangerButton");
+
+    internal static bool AskWarning(Window? owner, string title, string message, string action) =>
+        Ask(owner, title, message, action, "ModalPrimaryButton");
+
+    private static bool Ask(Window? owner, string title, string message, string action, string actionStyle)
     {
         var dialog = new ConfirmationWindow(title, message, action);
+        dialog.ConfirmButton.SetResourceReference(StyleProperty, actionStyle);
         if (owner is null)
             dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         else
