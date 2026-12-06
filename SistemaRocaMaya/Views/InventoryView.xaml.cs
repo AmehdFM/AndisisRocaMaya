@@ -25,25 +25,60 @@ public partial class InventoryView : UserControl
     /* Abre formulario para crear productos. */
     private void CreateProduct_Click(object sender, RoutedEventArgs e)
     {
-        if (DataContext is not InventoryViewModel { IsManager: true, IsBusy: false } viewModel) return;
+        if (DataContext is not InventoryViewModel { IsManager: true, IsBusy: false, ShowProductCatalog: true } viewModel) return;
 
         viewModel.New();
         ShowEditor(viewModel);
+        ProductEditor.FocusName();
     }
 
-    /* Abre formulario del producto seleccionado. */
     private void EditProduct_Click(object sender, RoutedEventArgs e)
     {
-        if (DataContext is not InventoryViewModel { IsManager: true, IsBusy: false } viewModel) return;
-        var product = (sender as Button)?.Tag as Producto ?? viewModel.SelectedProduct;
-        if (product is null) return;
+        if (sender is not Button { Tag: Producto product } ||
+            DataContext is not InventoryViewModel { IsManager: true, IsBusy: false, ShowProductCatalog: true } viewModel) return;
+
+        if (!ReferenceEquals(ProductCatalogList.SelectedItem, product))
+            ProductCatalogList.SelectedItem = product;
+        else if (ProductEditor.Visibility == Visibility.Collapsed)
+        {
+            viewModel.Edit(product);
+            ShowEditor(viewModel);
+        }
+        ProductEditor.FocusName();
+    }
+
+    private void CatalogProduct_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!ReferenceEquals(e.Source, sender) || sender is not ListBox { IsVisible: true } catalog ||
+            DataContext is not InventoryViewModel { IsManager: true, ShowProductCatalog: true } viewModel) return;
+
+        if (catalog.SelectedItem is not Producto product)
+        {
+            ProductEditor.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        if (viewModel.IsBusy) return;
         viewModel.Edit(product);
         ShowEditor(viewModel);
     }
 
     private void ShowEditor(InventoryViewModel viewModel)
     {
-        new ProductEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog();
+        ProductEditor.Prepare(viewModel);
+        ProductEditor.Visibility = Visibility.Visible;
+    }
+
+    private void ProductEditor_Closed(object? sender, EventArgs e)
+    {
+        ProductCatalogList.SelectedItem = null;
+        ProductEditor.Visibility = Visibility.Collapsed;
+    }
+
+    private void ProductCatalog_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is false && ProductEditor is not null)
+            ProductEditor.Visibility = Visibility.Collapsed;
     }
 
     /* Carga historial del producto seleccionado. */

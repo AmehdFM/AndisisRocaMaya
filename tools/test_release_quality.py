@@ -74,16 +74,24 @@ class ReleaseQualityTests(unittest.TestCase):
                               ["Cliente", "N.º de cliente", "Tipo", "Identidad / RTN", "Teléfono"])
         self.assertIsNone(view.find(".//" + WPF + "TabControl"))
 
-    def test_customer_and_product_editors_are_only_hosted_in_dialogs(self):
+    def test_customer_editor_is_modal_and_product_catalog_hosts_its_own_form(self):
         view_namespace = "{clr-namespace:SistemaRocaMaya.Views}"
-        for view_name, entity in (("CustomersView", "Customer"), ("InventoryView", "Product")):
-            with self.subTest(entity=entity):
-                form = view_namespace + entity + "EditForm"
-                view = Xml.parse(VIEWS / f"{view_name}.xaml")
-                dialog = Xml.parse(VIEWS / f"{entity}EditWindow.xaml").getroot()
-                self.assertEqual(list(view.iter(form)), [])
-                self.assertEqual(dialog.tag, WPF + "Window")
-                self.assertIsNotNone(dialog.find(form))
+        customers = Xml.parse(VIEWS / "CustomersView.xaml")
+        self.assertEqual(list(customers.iter(view_namespace + "CustomerEditForm")), [])
+        customer_dialog = Xml.parse(VIEWS / "CustomerEditWindow.xaml").getroot()
+        self.assertEqual(customer_dialog.tag, WPF + "Window")
+        self.assertIsNotNone(customer_dialog.find(view_namespace + "CustomerEditForm"))
+
+        inventory = Xml.parse(VIEWS / "InventoryView.xaml").getroot()
+        catalog = next(node for node in inventory.iter(WPF + "DockPanel")
+                       if any(child.get("Content") == "Productos" for child in node))
+        editor = next(catalog.iter(view_namespace + "ProductEditForm"))
+        self.assertEqual(editor.get("Grid.Column"), "1")
+        self.assertEqual(editor.get("Visibility"), "Collapsed")
+        self.assertFalse(any(node.get("ContentTemplate") == "{StaticResource ProductKardex}"
+                             for node in catalog.iter(WPF + "ContentControl")))
+        product_dialog = Xml.parse(VIEWS / "ProductEditWindow.xaml").getroot()
+        self.assertIsNotNone(product_dialog.find(view_namespace + "ProductEditForm"))
 
     def test_brand_assets_match_approved_origins(self):
         branding = SOURCE.parent / "Branding"

@@ -44,7 +44,8 @@ public partial class ProductEditForm : UserControl
     private async void Create_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not InventoryViewModel { IsBusy: false } viewModel ||
-            Validation.GetHasError(EditPriceInput) || !FormRoot.BindingGroup.CommitEdit()) return;
+            (EditPriceInput.IsVisible && Validation.GetHasError(EditPriceInput)) ||
+            !FormRoot.BindingGroup.CommitEdit()) return;
         NameFeedback.ErrorMessage = null;
         CostFeedback.ErrorMessage = null;
         PriceFeedback.ErrorMessage = null;

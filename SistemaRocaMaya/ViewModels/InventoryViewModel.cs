@@ -127,6 +127,8 @@ public partial class InventoryViewModel : ViewModelBase
             ProductoID = product.ProductoID,
             Nombre = product.Nombre,
             PrecioVenta = product.PrecioVenta,
+            Costo = product.Costo,
+            Cantidad = product.Cantidad,
             ProveedorID = product.ProveedorID
         };
     }

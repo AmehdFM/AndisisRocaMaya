@@ -149,6 +149,7 @@
         </DockPanel>
         <DockPanel Visibility="{Binding ShowProductCatalog, Converter={StaticResource BoolVisibility}}"
                    Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}"
+                   IsVisibleChanged="ProductCatalog_IsVisibleChanged"
                    IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
             <ContentControl DockPanel.Dock="Top" Style="{StaticResource ModulePageHeader}" Content="Productos" />
             <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}" TextWrapping="Wrap"
@@ -162,8 +163,8 @@
                     <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre o código" />
                     <Button DockPanel.Dock="Bottom" Style="{StaticResource CatalogPrimaryButton}" Content="+ Agregar producto"
                             HorizontalAlignment="Right" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" Click="CreateProduct_Click" />
-                    <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding Products}"
-                             SelectedItem="{Binding SelectedProduct}" SelectionChanged="Product_SelectionChanged">
+                    <ListBox x:Name="ProductCatalogList" Style="{StaticResource ModuleList}" ItemsSource="{Binding Products}"
+                             SelectedItem="{Binding SelectedProduct}" SelectionChanged="CatalogProduct_SelectionChanged">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Border Style="{StaticResource ModuleRecordCard}">
@@ -183,17 +184,8 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </DockPanel>
-                <DockPanel Grid.Column="1">
-                    <TextBlock DockPanel.Dock="Top" Text="Kardex PEPS" FontWeight="SemiBold"
-                               Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}" />
-                    <WrapPanel DockPanel.Dock="Top" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
-                        <Button Style="{StaticResource ModuleFilterButton}" Content="Consultar" Command="{Binding LoadHistoryCommand}" />
-                        <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportKardexCommand}" Margin="6,0" />
-                        <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintKardexCommand}" />
-                    </WrapPanel>
-                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProductKardex}"
-                                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
-                </DockPanel>
+                <views:ProductEditForm Grid.Column="1" x:Name="ProductEditor" Visibility="Collapsed"
+                                       Saved="ProductEditor_Closed" Cancelled="ProductEditor_Closed" />
             </Grid>
         </DockPanel>
     </Grid>
