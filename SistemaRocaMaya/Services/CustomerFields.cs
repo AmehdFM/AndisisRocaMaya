@@ -1,5 +1,3 @@
-using SistemaRocaMaya.Models;
-
 namespace SistemaRocaMaya.Services;
 
 internal static class CustomerFields
@@ -15,12 +13,12 @@ internal static class CustomerFields
     internal static string? PhoneError(string? phone) =>
         phone is not null && !DigitsOnly(phone) ? "El teléfono solo admite números." : null;
 
-    internal static string? IdentificationError(string? value, bool isCompany)
+    internal static string? IdentificationError(string? value, bool isCompany, bool requireRtn = true)
     {
         var label = isCompany ? "RTN" : "identidad";
-        if (string.IsNullOrEmpty(value)) return isCompany ? "Ingrese el RTN." : null;
+        if (string.IsNullOrEmpty(value)) return isCompany && requireRtn ? "Ingrese el RTN." : null;
         if (!DigitsOnly(value)) return $"El campo {label} solo admite números.";
         var limit = IdentificationLimit(isCompany);
-        return value.Length > limit ? $"El campo {label} admite hasta {limit} dígitos." : null;
+        return value.Length != limit ? $"El campo {label} debe tener {limit} dígitos." : null;
     }
 }

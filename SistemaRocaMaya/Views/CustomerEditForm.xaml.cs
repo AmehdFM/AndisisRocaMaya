@@ -19,8 +19,7 @@ public partial class CustomerEditForm : UserControl
         DataObject.AddPastingHandler(IdentificationBox, Digits_Pasting);
         NameBox.TextChanged += (_, _) => NameFeedback.ErrorMessage = null;
         PhoneBox.TextChanged += (_, _) => PhoneFeedback.ErrorMessage = CustomerFields.PhoneError(PhoneBox.Text);
-        IdentificationBox.TextChanged += (_, _) => IdentificationFeedback.ErrorMessage = IdentificationBox.Text.Length == 0
-            ? null : CustomerFields.IdentificationError(IdentificationBox.Text, CompanyCheckBox.IsChecked == true);
+        IdentificationBox.TextChanged += (_, _) => IdentificationFeedback.ErrorMessage = null;
     }
 
     public void Prepare(CustomersViewModel viewModel, bool readOnly = false)
@@ -50,7 +49,7 @@ public partial class CustomerEditForm : UserControl
         var isCompany = CompanyCheckBox.IsChecked == true;
         viewModel.EditedCustomer.TipoCliente = isCompany ? TipoCliente.Empresa : TipoCliente.Persona;
         NameLabel.Text = isCompany ? "Razón social" : "Nombre completo";
-        IdentificationLabel.Text = isCompany ? "RTN" : "Identidad (opcional)";
+        IdentificationLabel.Text = isCompany ? "RTN (14 dígitos)" : "Identidad (13 dígitos, opcional)";
         IdentificationBox.MaxLength = CustomerFields.IdentificationLimit(isCompany);
         NameFeedback.ErrorMessage = null;
         IdentificationFeedback.ErrorMessage = IdentificationBox.Text.Length == 0
@@ -89,6 +88,7 @@ public partial class CustomerEditForm : UserControl
     {
         var isIdentity = field == IdentificationBox;
         var proposed = field.Text.Remove(field.SelectionStart, field.SelectionLength).Insert(field.SelectionStart, input);
+        if (isIdentity && proposed.Length <= field.MaxLength && CustomerFields.DigitsOnly(proposed)) return false;
         var error = isIdentity
             ? CustomerFields.IdentificationError(proposed, CompanyCheckBox.IsChecked == true)
             : CustomerFields.PhoneError(proposed);

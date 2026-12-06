@@ -35,6 +35,8 @@ public class ConfiguracionService : IConfiguracionService
     {
         if (string.IsNullOrWhiteSpace(configuracion.NombreEmpresa))
             throw new ArgumentException("El nombre de la empresa es obligatorio.");
+        var rtnError = CustomerFields.IdentificationError(configuracion.RTN, isCompany: true, requireRtn: false);
+        if (rtnError is not null) throw new ArgumentException(rtnError);
         if (configuracion.PorcentajeISV is null or < 0 or > 100)
             throw new ArgumentException("El porcentaje de ISV debe estar entre cero y cien.");
         if (configuracion.TipoPeriodoContable is not TipoPeriodoContable tipo || !Enum.IsDefined(tipo))

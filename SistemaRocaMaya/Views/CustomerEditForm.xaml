@@ -30,7 +30,7 @@
                     <TextBox x:Name="PhoneBox" AllowDrop="False" PreviewTextInput="Digits_PreviewTextInput"
                              Text="{Binding EditedCustomer.Telefono, UpdateSourceTrigger=PropertyChanged}" />
                 </views:FieldFeedback>
-                <TextBlock x:Name="IdentificationLabel" Text="Identidad (opcional)" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}"
+                <TextBlock x:Name="IdentificationLabel" Text="Identidad (13 dígitos, opcional)" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}"
                            Margin="0,12,0,4" />
                 <views:FieldFeedback x:Name="IdentificationFeedback">
                     <TextBox x:Name="IdentificationBox" AllowDrop="False" PreviewTextInput="Digits_PreviewTextInput"
