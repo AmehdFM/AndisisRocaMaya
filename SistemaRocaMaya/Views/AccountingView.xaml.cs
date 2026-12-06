@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using ScottPlot.WPF;
 using SistemaRocaMaya.Assets;
 using SistemaRocaMaya.Models;
@@ -21,6 +22,17 @@ public partial class AccountingView : UserControl
     {
         InitializeComponent();
         Unloaded += (_, _) => (DataContext as AccountingViewModel)?.CancelPendingFilterRefresh();
+    }
+
+    private async void EnsureYearSelected(object sender, RoutedEventArgs e)
+    {
+        if (sender is not ComboBox { SelectedItem: null } selector || !ReferenceEquals(e.Source, selector)) return;
+        await selector.Dispatcher.InvokeAsync(() =>
+        {
+            var currentYear = DateTime.Today.Year;
+            if (selector.IsLoaded && selector.SelectedItem is null && selector.Items.Contains(currentYear))
+                selector.SetCurrentValue(ComboBox.SelectedItemProperty, currentYear);
+        }, DispatcherPriority.Loaded);
     }
 
     private void LedgerAccount_SelectionChanged(object sender, SelectionChangedEventArgs e)

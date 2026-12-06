@@ -73,6 +73,7 @@
                               Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                     <TextBlock Text="Año" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                     <ComboBox ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" AutomationProperties.Name="Año"
+                              Loaded="EnsureYearSelected" SelectionChanged="EnsureYearSelected"
                               MinWidth="84" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                 </StackPanel>
                 <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportCommand}"

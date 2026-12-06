@@ -41,7 +41,7 @@ public partial class AccountingViewModel : ViewModelBase
     public IReadOnlyList<CalendarMonth> Months { get; } = Enumerable.Range(1, 12)
         .Select(month => new CalendarMonth(month, Spanish.DateTimeFormat.GetMonthName(month))).ToArray();
 
-    public ObservableCollection<int> Years { get; } = [];
+    public ObservableCollection<int> Years { get; } = [DateTime.Today.Year];
     public ObservableCollection<CuentaContable> LedgerAccounts { get; } = [];
     public ObservableCollection<DateOnly> JournalDays { get; } = [];
     public ObservableCollection<AccountingJournalEntry> JournalEntries { get; } = [];
@@ -63,11 +63,15 @@ public partial class AccountingViewModel : ViewModelBase
     public override Task LoadAsync() => RunAsync(async () =>
     {
         RequireManager();
-        var firstYear = (await _reporteService.ObtenerPrimeraFechaContableAsync())?.Year ?? DateTime.Today.Year;
-        var minimumYear = Math.Min(SelectedYear, Math.Min(firstYear, DateTime.Today.Year));
-        var selectedYear = SelectedYear;
-        ReplaceItems(Years, Enumerable.Range(minimumYear, DateTime.Today.Year - minimumYear + 1).Reverse());
-        SelectedYear = selectedYear;
+        var firstDate = await _reporteService.ObtenerPrimeraFechaContableAsync();
+        var currentYear = DateTime.Today.Year;
+        var selectedYear = SelectedYear >= 1 && SelectedYear <= currentYear ? SelectedYear : currentYear;
+        var minimumYear = Math.Min(selectedYear, firstDate?.Year ?? currentYear);
+        ReplaceItems(Years, Enumerable.Range(minimumYear, currentYear - minimumYear + 1).Reverse());
+        if (SelectedYear == selectedYear)
+            OnPropertyChanged(nameof(SelectedYear));
+        else
+            SelectedYear = selectedYear;
         if (SelectedSection == "Libro mayor")
         {
             var selectedId = SelectedAccount?.CuentaContableID;
