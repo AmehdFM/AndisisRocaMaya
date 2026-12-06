@@ -11,46 +11,61 @@
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
         <Border Style="{StaticResource ModalHeader}">
             <DockPanel>
-                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource ModalWordmark}" />
+                <Image x:Name="HeaderLogo" DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}"
+                       Style="{StaticResource ModalWordmark}" Visibility="Collapsed" />
                 <TextBlock x:Name="FormTitle" Style="{StaticResource ModalTitle}" />
             </DockPanel>
         </Border>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
-                <TextBlock Text="Nombre" Margin="0,0,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                <TextBlock Text="Nombre:" Margin="0,0,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
                 <views:FieldFeedback x:Name="NameFeedback">
                     <TextBox x:Name="NameInput" Text="{Binding EditedProduct.Nombre, UpdateSourceTrigger=PropertyChanged}"
                              AutomationProperties.Name="Nombre" />
                 </views:FieldFeedback>
                 <StackPanel x:Name="CodeFields">
-                    <TextBlock Text="Código" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                    <TextBlock Text="Código:" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
                     <TextBox Text="{Binding EditedProduct.ProductoID, Mode=OneWay}" IsReadOnly="True"
                              AutomationProperties.Name="Código" />
-                    <TextBlock Text="{Binding EditedProduct.Costo, StringFormat='Costo registrado · L {0:N2}', TargetNullValue='Costo sin registrar'}"
+                    <TextBlock Text="{Binding EditedProduct.Cantidad, StringFormat='Existencia: {0}', TargetNullValue='Existencia: Sin registrar'}"
                                Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
-                    <TextBlock Text="{Binding EditedProduct.Cantidad, StringFormat='Existencia · {0}', TargetNullValue='Existencia sin registrar'}" />
                 </StackPanel>
-                <TextBlock Text="Proveedor asignado" Margin="0,12,0,4" />
+                <TextBlock Text="Proveedor asignado:" Margin="0,12,0,4" />
                 <ComboBox x:Name="SupplierPicker" ItemsSource="{Binding SupplierOptions}" DisplayMemberPath="Nombre"
                           SelectedValuePath="ProveedorID" SelectionChanged="Supplier_Changed"
                           AutomationProperties.Name="Proveedor asignado" />
-                <StackPanel DataContext="{Binding SelectedItem, ElementName=SupplierPicker}">
-                    <TextBlock Text="{Binding RTN, StringFormat='RTN · {0}'}" />
+                <StackPanel x:Name="SupplierDetails" DataContext="{Binding SelectedItem, ElementName=SupplierPicker}"
+                            Margin="{StaticResource RocaMaya.Spacing.XS.TopThickness}" Visibility="Collapsed">
+                    <TextBlock>
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{Binding RTN, StringFormat='RTN: {0}', TargetNullValue='RTN: Sin registrar'}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding RTN}" Value="">
+                                        <Setter Property="Text" Value="RTN: Sin registrar" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                     <TextBlock Text="{Binding Telefono}" />
-                    <TextBlock Text="{Binding Correo}" />
+                    <TextBlock Text="{Binding Correo}" TextWrapping="Wrap" />
                 </StackPanel>
                 <StackPanel x:Name="InitialAmounts" Visibility="Collapsed">
-                    <TextBlock Text="Costo de compra" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                    <TextBlock Text="Costo de compra:" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
                     <views:FieldFeedback x:Name="CostFeedback">
                         <TextBox x:Name="CostInput" AutomationProperties.Name="Costo de compra" LostKeyboardFocus="Amount_LostKeyboardFocus" />
                     </views:FieldFeedback>
-                    <TextBlock Text="Precio de venta" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                    <TextBlock Text="Precio de venta:" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
                     <views:FieldFeedback x:Name="PriceFeedback">
                         <TextBox x:Name="PriceInput" AutomationProperties.Name="Precio de venta" LostKeyboardFocus="Amount_LostKeyboardFocus" />
                     </views:FieldFeedback>
                 </StackPanel>
-                <StackPanel x:Name="EditPriceFields" Visibility="Collapsed">
-                    <TextBlock Text="Precio de venta" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                <StackPanel x:Name="EditAmountFields" Visibility="Collapsed">
+                    <TextBlock Text="Costo de compra:" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                    <TextBox x:Name="EditCostInput" AutomationProperties.Name="Costo de compra"
+                             Text="{Binding EditedProduct.Costo, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True, TargetNullValue=''}" />
+                    <TextBlock Text="Precio de venta:" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
                     <TextBox x:Name="EditPriceInput" AutomationProperties.Name="Precio de venta"
                              Text="{Binding EditedProduct.PrecioVenta, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True, TargetNullValue=''}" />
                 </StackPanel>

@@ -117,7 +117,11 @@ public class ProductoService : IProductoService
         var actual = await _context.Producto.FindAsync(producto.ProductoID)
             ?? throw new InvalidOperationException("Producto no encontrado.");
         Validar(producto, actual.PrecioVenta.HasValue);
+        if (producto.Costo != actual.Costo && producto.Costo is decimal costo &&
+            (costo < 0 || decimal.Round(costo, 2) != costo))
+            throw new ArgumentException("El costo de compra debe ser positivo o cero y tener hasta dos decimales.");
         actual.Nombre = producto.Nombre;
+        actual.Costo = producto.Costo;
         actual.PrecioVenta = producto.PrecioVenta;
         actual.ProveedorID = producto.ProveedorID;
         await _context.SaveChangesAsync();

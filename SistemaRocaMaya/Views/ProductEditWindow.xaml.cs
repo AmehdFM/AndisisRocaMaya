@@ -18,7 +18,7 @@ public partial class ProductEditWindow : Window
         Width = size[0];
         Height = size[1];
         Title = viewModel.EditedProduct.ProductoID == 0 ? "Crear producto" : "Editar producto";
-        Editor.Prepare(viewModel, lockSupplier);
+        Editor.Prepare(viewModel, lockSupplier, showLogo: true);
         Loaded += (_, _) => Editor.FocusName();
         Editor.Saved += (_, _) => DialogResult = true;
         Editor.Cancelled += (_, _) => DialogResult = false;

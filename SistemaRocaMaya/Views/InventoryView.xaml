@@ -176,7 +176,7 @@
                                         <StackPanel>
                                             <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                             <TextBlock Text="{Binding ProductoID}" />
-                                            <TextBlock Text="{Binding Cantidad, StringFormat='Existencia · {0}'}" />
+                                            <TextBlock Text="{Binding Cantidad, StringFormat='Existencia: {0}', TargetNullValue='Existencia: Sin registrar'}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>

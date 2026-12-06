@@ -10,7 +10,7 @@ namespace SistemaRocaMaya.Views;
 
 public partial class ProductEditForm : UserControl
 {
-    private (string? Name, int? SupplierId, decimal? SalePrice) _originalValues;
+    private (string? Name, int? SupplierId, decimal? Cost, decimal? SalePrice) _originalValues;
 
     public event EventHandler? Saved;
     public event EventHandler? Cancelled;
@@ -19,11 +19,12 @@ public partial class ProductEditForm : UserControl
 
     internal void FocusName() => NameInput.Focus();
 
-    public void Prepare(InventoryViewModel viewModel, bool lockSupplier = false)
+    public void Prepare(InventoryViewModel viewModel, bool lockSupplier = false, bool showLogo = false)
     {
         var product = viewModel.EditedProduct;
         _originalValues = EditableValues(product);
         DataContext = viewModel;
+        HeaderLogo.Visibility = showLogo ? Visibility.Visible : Visibility.Collapsed;
         SupplierPicker.IsEnabled = !lockSupplier;
         SupplierPicker.SelectedValue = product.ProveedorID ?? 0;
         CostInput.Clear();
@@ -32,8 +33,8 @@ public partial class ProductEditForm : UserControl
         var isNew = product.ProductoID == 0;
         FormTitle.Text = isNew ? "Crear producto" : "Editar producto";
         CodeFields.Visibility = isNew ? Visibility.Collapsed : Visibility.Visible;
-        EditPriceFields.Visibility = isNew ? Visibility.Collapsed : Visibility.Visible;
-        UpdateInitialAmounts(product);
+        EditAmountFields.Visibility = isNew ? Visibility.Collapsed : Visibility.Visible;
+        UpdateSupplierFields(product);
     }
 
     /* Presenta los importes válidos con dos decimales al salir del campo. */
@@ -47,7 +48,7 @@ public partial class ProductEditForm : UserControl
     private async void Create_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not InventoryViewModel { IsBusy: false } viewModel ||
-            (EditPriceInput.IsVisible && Validation.GetHasError(EditPriceInput)) ||
+            (EditAmountFields.IsVisible && (Validation.GetHasError(EditCostInput) || Validation.GetHasError(EditPriceInput))) ||
             !FormRoot.BindingGroup.CommitEdit()) return;
         NameFeedback.ErrorMessage = null;
         CostFeedback.ErrorMessage = null;
@@ -95,13 +96,17 @@ public partial class ProductEditForm : UserControl
         {
             var product = viewModel.EditedProduct;
             product.ProveedorID = supplier.ProveedorID == 0 ? null : supplier.ProveedorID;
-            UpdateInitialAmounts(product);
+            UpdateSupplierFields(product);
         }
     }
 
-    private void UpdateInitialAmounts(Producto product) => InitialAmounts.Visibility =
-        product.ProductoID == 0 && product.ProveedorID is null ? Visibility.Visible : Visibility.Collapsed;
+    private void UpdateSupplierFields(Producto product)
+    {
+        SupplierDetails.Visibility = product.ProveedorID.HasValue ? Visibility.Visible : Visibility.Collapsed;
+        InitialAmounts.Visibility = product.ProductoID == 0 && product.ProveedorID is null
+            ? Visibility.Visible : Visibility.Collapsed;
+    }
 
-    private static (string? Name, int? SupplierId, decimal? SalePrice) EditableValues(Producto product) =>
-        (product.Nombre?.Trim(), product.ProveedorID, product.PrecioVenta);
+    private static (string? Name, int? SupplierId, decimal? Cost, decimal? SalePrice) EditableValues(Producto product) =>
+        (product.Nombre?.Trim(), product.ProveedorID, product.Costo, product.PrecioVenta);
 }
