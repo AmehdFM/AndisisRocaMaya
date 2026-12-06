@@ -121,10 +121,18 @@
             <TabItem Header="Códigos de acceso">
                 <StackPanel Margin="14" MaxWidth="600" HorizontalAlignment="Left" MinWidth="400">
                     <TextBlock Text="Código de acceso del empleado" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                    <PasswordBox x:Name="EmployeeCodeBox" Padding="8"/>
+                    <views:FieldFeedback x:Name="EmployeeCodeFeedback">
+                        <PasswordBox x:Name="EmployeeCodeBox" Padding="8" AllowDrop="False"
+                                     AutomationProperties.Name="Código de acceso del empleado"
+                                     PreviewTextInput="Code_PreviewTextInput" PasswordChanged="Code_PasswordChanged"/>
+                    </views:FieldFeedback>
                     <Button Content="Guardar acceso de empleado" Click="SaveEmployeeCode_Click" Style="{StaticResource CatalogPrimaryButton}" HorizontalAlignment="Left" Margin="0,8,0,24"/>
                     <TextBlock Text="Código de autorización de operaciones" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                    <PasswordBox x:Name="AuthorizationCodeBox" Padding="8"/>
+                    <views:FieldFeedback x:Name="AuthorizationCodeFeedback">
+                        <PasswordBox x:Name="AuthorizationCodeBox" Padding="8" AllowDrop="False"
+                                     AutomationProperties.Name="Código de autorización de operaciones"
+                                     PreviewTextInput="Code_PreviewTextInput" PasswordChanged="Code_PasswordChanged"/>
+                    </views:FieldFeedback>
                     <Button Content="Guardar autorización" Click="SaveAuthorizationCode_Click" Style="{StaticResource CatalogPrimaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                 </StackPanel>
             </TabItem>

@@ -250,7 +250,7 @@ public partial class PosViewModel : ViewModelBase
     {
         var configuration = await _configuracionService.ObtenerAsync();
         var employeeAllowed = configuration?.PermitirEmpleadoAbrirCaja == true;
-        if (!IsManager && !employeeAllowed && !HasValidOpeningCodeFormat(AuthorizationCode))
+        if (!IsManager && !employeeAllowed && !AutenticacionService.IsValidNumericCode(AuthorizationCode))
         {
             AuthorizationCode = "";
             throw new InvalidOperationException("La operación requiere un código de autorización válido.");
@@ -262,11 +262,7 @@ public partial class PosViewModel : ViewModelBase
     });
 
     internal async Task<bool> ValidateOpeningCodeAsync(string code) =>
-        HasValidOpeningCodeFormat(code) && await Authentication.ValidarCodigoAutorizacionAsync(code);
-
-    private static bool HasValidOpeningCodeFormat(string code) =>
-        code.Length is > 0 and <= AutenticacionService.MaxEmployeeCodeLength &&
-        AutenticacionService.ContainsOnlyEmployeeCodeDigits(code);
+        AutenticacionService.IsValidNumericCode(code) && await Authentication.ValidarCodigoAutorizacionAsync(code);
 
     /* Cierra caja registrando efectivo contado. */
     [RelayCommand]
