@@ -94,23 +94,25 @@ public partial class CreditPaymentWindow : Window
             _amountInput = _amountInput == "0" ? key : _amountInput + key;
         }
 
-        UpdateAmounts();
+        UpdateAmounts(validate: true);
     }
 
     /* Establece saldo completo como abono. */
     private void FullBalance_Click(object sender, RoutedEventArgs e)
     {
         _amountInput = _balance.ToString("0.00", CultureInfo.InvariantCulture);
-        UpdateAmounts();
+        UpdateAmounts(validate: true);
     }
 
     /* Actualiza importes y habilita confirmación. */
-    private void UpdateAmounts()
+    private void UpdateAmounts(bool validate = false)
     {
         AmountBox.Text = _amountInput;
         decimal.TryParse(_amountInput, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount);
 
         RemainingBalanceText.Text = $"L {Math.Max(0m, _balance - amount):N2}";
+        AmountFeedback.ErrorMessage = !validate ? null : amount <= 0 ? "Ingrese un importe mayor que cero."
+            : amount > _balance ? "El abono no puede superar el saldo pendiente." : null;
         ConfirmButton.IsEnabled = amount > 0 && amount <= _balance;
     }
 

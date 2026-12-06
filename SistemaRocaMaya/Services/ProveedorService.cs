@@ -93,20 +93,19 @@ public class ProveedorService : IProveedorService
     /* Valida datos obligatorios de proveedores. */
     private async Task ValidarAsync(Proveedor proveedor)
     {
-        if (string.IsNullOrWhiteSpace(proveedor.Nombre))
-            throw new ArgumentException("El nombre del proveedor es obligatorio.");
-        var rtnError = CustomerFields.IdentificationError(proveedor.RTN, isCompany: true, requireRtn: false);
-        if (rtnError is not null) throw new ArgumentException(rtnError);
-
         proveedor.Correo = proveedor.Correo?.Trim();
-        if (proveedor.Correo is { Length: > 0 } correo && !EsCorreoValido(correo))
-            throw new ArgumentException("Ingrese un correo válido, por ejemplo, nombre@empresa.com.");
+        var error = CustomerFields.NameError(proveedor.Nombre) ?? CustomerFields.PhoneError(proveedor.Telefono)
+            ?? CustomerFields.IdentificationError(proveedor.RTN, isCompany: true, required: false) ?? EmailError(proveedor.Correo);
+        if (error is not null) throw new ArgumentException(error);
 
         if (string.IsNullOrWhiteSpace(proveedor.ProveedorCodigo))
             throw new ArgumentException("El código es obligatorio.");
         if (await _context.Proveedor.AnyAsync(e => e.ProveedorID != proveedor.ProveedorID && e.ProveedorCodigo == proveedor.ProveedorCodigo))
             throw new InvalidOperationException("Ya existe un registro con ese código.");
     }
+
+    internal static string? EmailError(string? value) => value?.Trim() is { Length: > 0 } correo && !EsCorreoValido(correo)
+        ? "Ingrese un correo válido." : null;
 
     private static bool EsCorreoValido(string correo) => correo.Length <= 254 && !correo.Any(char.IsWhiteSpace) &&
         MailAddress.TryCreate(correo, out var direccion) && direccion.Address == correo &&

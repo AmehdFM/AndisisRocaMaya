@@ -24,11 +24,15 @@
                         <StackPanel Margin="0,0,12,0">
                             <StackPanel Margin="0,0,0,10">
                                 <TextBlock Text="Nombre" Margin="0,0,0,4"/>
-                                <TextBox Style="{StaticResource ModalField}" Text="{Binding EditedUser.Nombre, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                <views:FieldFeedback x:Name="UserNameFeedback" Rule="Name" Placeholder="Juan Pérez">
+                                    <TextBox Style="{StaticResource ModalField}" Text="{Binding EditedUser.Nombre, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                </views:FieldFeedback>
                             </StackPanel>
                             <StackPanel Margin="0,0,0,10">
                                 <TextBlock Text="Nombre de usuario" Margin="0,0,0,4"/>
-                                <TextBox Style="{StaticResource ModalField}" Text="{Binding EditedUser.NombreUsuario, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                <views:FieldFeedback x:Name="LoginNameFeedback" Rule="Name" Placeholder="Juan Pérez">
+                                    <TextBox Style="{StaticResource ModalField}" Text="{Binding EditedUser.NombreUsuario, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                                </views:FieldFeedback>
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Margin="0,0,12,0">
@@ -43,7 +47,9 @@
                         </StackPanel>
                         <StackPanel Grid.Column="2" Margin="0,0,12,0">
                             <TextBlock Text="Contraseña" Margin="0,0,0,4"/>
-                            <PasswordBox x:Name="UserPasswordBox" Padding="8"/>
+                            <views:FieldFeedback x:Name="UserPasswordFeedback">
+                                <PasswordBox x:Name="UserPasswordBox" Padding="8" PasswordChanged="UserPassword_Changed"/>
+                            </views:FieldFeedback>
                             <Button Content="Cambiar contraseña" Click="ChangePassword_Click" Style="{StaticResource CatalogButton}" Margin="0,8,0,0"/>
                         </StackPanel>
                         <StackPanel Grid.Column="3">
@@ -72,19 +78,25 @@
             </TabItem>
             <TabItem Header="Empresa y permisos">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="14" MaxWidth="700" HorizontalAlignment="Left" MinWidth="400">
+                    <StackPanel x:Name="CompanyFields" Margin="14" MaxWidth="700" HorizontalAlignment="Left" MinWidth="400">
                         <StackPanel Margin="0,0,0,10">
                             <TextBlock Text="Nombre de empresa" Margin="0,0,0,4"/>
-                            <TextBox Style="{StaticResource ModalField}" Text="{Binding Configuration.NombreEmpresa, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                            <views:FieldFeedback Rule="Name" Placeholder="Juan Pérez">
+                                <TextBox Style="{StaticResource ModalField}" Text="{Binding Configuration.NombreEmpresa, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                            </views:FieldFeedback>
                         </StackPanel>
                         <StackPanel Margin="0,0,0,10">
-                            <TextBlock Text="RTN (14 dígitos)" Margin="0,0,0,4"/>
-                            <views:TaxIdTextBox Style="{StaticResource ModalField}" AutomationProperties.Name="RTN"
-                                                Text="{Binding Configuration.RTN, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                            <TextBlock Text="RTN" Margin="0,0,0,4"/>
+                            <views:FieldFeedback Rule="Rtn">
+                                <TextBox Style="{StaticResource ModalField}" AutomationProperties.Name="RTN"
+                                         Text="{Binding Configuration.RTN, UpdateSourceTrigger=PropertyChanged}"/>
+                            </views:FieldFeedback>
                         </StackPanel>
                         <StackPanel Margin="0,0,0,10">
                             <TextBlock Text="Teléfono" Margin="0,0,0,4"/>
-                            <TextBox Style="{StaticResource ModalField}" Text="{Binding Configuration.Telefono, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                            <views:FieldFeedback Rule="Phone" Placeholder="00000000">
+                                <TextBox Style="{StaticResource ModalField}" Text="{Binding Configuration.Telefono, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                            </views:FieldFeedback>
                         </StackPanel>
                         <StackPanel Margin="0,0,0,10">
                             <TextBlock Text="Dirección" Margin="0,0,0,4"/>
@@ -92,29 +104,24 @@
                         </StackPanel>
                         <StackPanel Margin="0,0,0,10">
                             <TextBlock Text="Porcentaje de ISV" Margin="0,0,0,4"/>
-                            <TextBox Style="{StaticResource ModalField}" Text="{Binding Configuration.PorcentajeISV, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" x:Name="TaxRateBox"/>
+                            <views:FieldFeedback Rule="TaxRate">
+                                <TextBox Style="{StaticResource ModalField}" Text="{Binding Configuration.PorcentajeISV, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
+                            </views:FieldFeedback>
                         </StackPanel>
                         <TextBlock Text="Período contable" Margin="0,0,0,4"/>
-                        <ComboBox ItemsSource="{Binding PeriodTypes}" SelectedItem="{Binding Configuration.TipoPeriodoContable}" Margin="0,0,0,12">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Converter={StaticResource EnumLabel}}"/>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
+                        <views:FieldFeedback x:Name="PeriodFeedback" Margin="0,0,0,12">
+                            <ComboBox SelectionChanged="Period_Changed" ItemsSource="{Binding PeriodTypes}" SelectedItem="{Binding Configuration.TipoPeriodoContable}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource EnumLabel}}"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </views:FieldFeedback>
                         <CheckBox Content="Permitir al empleado abrir caja" IsChecked="{Binding Configuration.PermitirEmpleadoAbrirCaja}" Margin="0,0,0,8"/>
                         <CheckBox Content="Permitir al empleado cobrar créditos" IsChecked="{Binding Configuration.PermitirEmpleadoCobrarCredito}" Margin="0,0,0,12"/>
-                        <Button Content="Guardar configuración" Command="{Binding SaveConfigurationCommand}" HorizontalAlignment="Left">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource CatalogPrimaryButton}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding (Validation.HasError), ElementName=TaxRateBox}" Value="True">
-                                            <Setter Property="IsEnabled" Value="False"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
+                        <Button Content="Guardar configuración" Click="SaveConfiguration_Click" HorizontalAlignment="Left"
+                                Style="{StaticResource CatalogPrimaryButton}"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

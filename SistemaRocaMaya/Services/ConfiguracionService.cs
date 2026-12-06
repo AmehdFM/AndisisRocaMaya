@@ -33,10 +33,9 @@ public class ConfiguracionService : IConfiguracionService
     /* Guarda parámetros empresariales previamente validados. */
     public async Task<Configuracion> ActualizarAsync(Configuracion configuracion)
     {
-        if (string.IsNullOrWhiteSpace(configuracion.NombreEmpresa))
-            throw new ArgumentException("El nombre de la empresa es obligatorio.");
-        var rtnError = CustomerFields.IdentificationError(configuracion.RTN, isCompany: true, requireRtn: false);
-        if (rtnError is not null) throw new ArgumentException(rtnError);
+        var error = CustomerFields.NameError(configuracion.NombreEmpresa) ?? CustomerFields.PhoneError(configuracion.Telefono)
+            ?? CustomerFields.IdentificationError(configuracion.RTN, isCompany: true, required: false);
+        if (error is not null) throw new ArgumentException(error);
         if (configuracion.PorcentajeISV is null or < 0 or > 100)
             throw new ArgumentException("El porcentaje de ISV debe estar entre cero y cien.");
         if (configuracion.TipoPeriodoContable is not TipoPeriodoContable tipo || !Enum.IsDefined(tipo))
@@ -49,7 +48,7 @@ public class ConfiguracionService : IConfiguracionService
             _context.Configuracion.Add(actual);
         }
 
-        actual.NombreEmpresa = configuracion.NombreEmpresa.Trim();
+        actual.NombreEmpresa = configuracion.NombreEmpresa!.Trim();
         actual.RTN = configuracion.RTN?.Trim();
         actual.Telefono = configuracion.Telefono?.Trim();
         actual.Direccion = configuracion.Direccion?.Trim();

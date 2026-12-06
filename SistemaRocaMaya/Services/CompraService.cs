@@ -98,8 +98,11 @@ public class CompraService : ICompraService
                 if (detalle.Impuesto < 0 || decimal.Round(detalle.Impuesto.Value, 2) != detalle.Impuesto
                     || decimal.Round(detalle.CostoUnitario.Value, 2) != detalle.CostoUnitario)
                     throw new ArgumentException("El costo e impuesto deben ser importes con hasta dos decimales y no negativos.");
-                if (!await _context.Producto.AnyAsync(p => p.ProductoID == detalle.ProductoID))
-                    throw new InvalidOperationException("Uno de los productos no existe.");
+                var producto = await _context.Producto.AsNoTracking().SingleOrDefaultAsync(p => p.ProductoID == detalle.ProductoID)
+                    ?? throw new InvalidOperationException("Uno de los productos no existe.");
+                var precio = preciosVenta is not null && preciosVenta.TryGetValue(producto.ProductoID, out var nuevoPrecio)
+                    ? nuevoPrecio : producto.PrecioVenta;
+                if (precio < detalle.CostoUnitario) throw new ArgumentException(ProductoService.SalePriceBelowCost);
                 var hayVentaPosterior = await (from linea in _context.FacturaVentaDetalle
                                                join venta in _context.FacturaVenta on linea.FacturaVentaID equals venta.FacturaVentaID
                                                where linea.ProductoID == detalle.ProductoID && venta.Fecha >= factura.Fecha

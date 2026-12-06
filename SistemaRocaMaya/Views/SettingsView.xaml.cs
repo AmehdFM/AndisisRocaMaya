@@ -30,12 +30,19 @@ public partial class SettingsView : UserControl
     }
 
     /* Vacía control de contraseña actual. */
-    private void ClearPassword_Click(object sender, RoutedEventArgs e) => UserPasswordBox.Clear();
+    private void ClearPassword_Click(object sender, RoutedEventArgs e)
+    {
+        UserPasswordBox.Clear();
+        UserPasswordFeedback.ErrorMessage = UserNameFeedback.ErrorMessage = LoginNameFeedback.ErrorMessage = null;
+    }
 
     /* Transfiere contraseña y guarda usuario. */
     private async void SaveUser_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not SettingsViewModel { IsBusy: false } viewModel) return;
+        var valid = UserNameFeedback.Validate() & LoginNameFeedback.Validate();
+        if (viewModel.EditedUser.UsuarioID == 0) valid &= ValidateUserPassword();
+        if (!valid) return;
         viewModel.Password = UserPasswordBox.Password;
         UserPasswordBox.Clear();
         await viewModel.SaveUserAsync();
@@ -45,9 +52,32 @@ public partial class SettingsView : UserControl
     private async void ChangePassword_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not SettingsViewModel { IsBusy: false } viewModel) return;
+        if (viewModel.EditedUser.UsuarioID == 0 || !ValidateUserPassword()) return;
         viewModel.Password = UserPasswordBox.Password;
         UserPasswordBox.Clear();
         await viewModel.ChangePasswordAsync();
+    }
+
+    private bool ValidateUserPassword()
+    {
+        UserPasswordFeedback.ErrorMessage = string.IsNullOrEmpty(UserPasswordBox.Password)
+            ? "Ingrese la contraseña." : ManagerCredentials.PasswordError(UserPasswordBox.Password);
+        return UserPasswordFeedback.ErrorMessage is null;
+    }
+
+    private void UserPassword_Changed(object sender, RoutedEventArgs e) => UserPasswordFeedback.ErrorMessage = null;
+
+    private async void SaveConfiguration_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not SettingsViewModel { IsBusy: false } viewModel) return;
+        PeriodFeedback.ErrorMessage = viewModel.Configuration.TipoPeriodoContable is null ? "Seleccione un período contable." : null;
+        if (!FieldFeedback.ValidateAll(CompanyFields) || PeriodFeedback.ErrorMessage is not null) return;
+        await viewModel.SaveConfigurationAsync();
+    }
+
+    private void Period_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is ComboBox { SelectedItem: not null, Parent: FieldFeedback field }) field.ErrorMessage = null;
     }
 
     /* Actualiza código de acceso laboral. */

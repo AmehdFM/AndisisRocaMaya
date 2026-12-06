@@ -29,7 +29,7 @@ public partial class SuppliersView : UserControl
 
     private async void SaveSupplier_Click(object sender, RoutedEventArgs e)
     {
-        if (DataContext is not SuppliersViewModel { IsManager: true, IsBusy: false, SelectedSupplier: not null } viewModel) return;
+        if (DataContext is not SuppliersViewModel { IsManager: true, IsBusy: false, SelectedSupplier: not null } viewModel || !FieldFeedback.ValidateAll(this)) return;
         await viewModel.SaveAsync();
         if (viewModel.LastOperationSucceeded) SupplierSaved?.Invoke(this, EventArgs.Empty);
     }

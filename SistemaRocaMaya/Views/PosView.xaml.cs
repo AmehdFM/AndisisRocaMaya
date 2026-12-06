@@ -47,6 +47,7 @@ public partial class PosView : UserControl
         if (sender is not TextBox box) return;
         var proposed = box.Text.Remove(box.SelectionStart, box.SelectionLength).Insert(box.SelectionStart, e.Text);
         e.Handled = !IsValidQuantity(box, proposed);
+        if (e.Handled) ShowQuantityError(box);
     }
 
     private void Quantity_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -62,7 +63,11 @@ public partial class PosView : UserControl
             return;
         }
         var proposed = box.Text.Remove(box.SelectionStart, box.SelectionLength).Insert(box.SelectionStart, text);
-        if (!IsValidQuantity(box, proposed)) e.CancelCommand();
+        if (!IsValidQuantity(box, proposed))
+        {
+            e.CancelCommand();
+            ShowQuantityError(box);
+        }
     }
 
     private void Quantity_TextChanged(object sender, TextChangedEventArgs e)
@@ -70,14 +75,28 @@ public partial class PosView : UserControl
         if (sender is not TextBox { DataContext: CartItemViewModel item } box || box.Text.Length == 0
             || DataContext is not PosViewModel model) return;
         if (IsValidQuantity(box, box.Text) && int.TryParse(box.Text, out var quantity)
-            && model.TryChangeQuantity(item, quantity)) return;
+            && model.TryChangeQuantity(item, quantity))
+        {
+            if (box.Parent is FieldFeedback field) field.ErrorMessage = null;
+            return;
+        }
         box.SetCurrentValue(TextBox.TextProperty, item.Quantity.ToString(CultureInfo.InvariantCulture));
+        ShowQuantityError(box);
     }
 
     private void Quantity_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
-        if (sender is TextBox { DataContext: CartItemViewModel item } box)
+        if (sender is TextBox { DataContext: CartItemViewModel item } box && box.Text.Length == 0)
+        {
             box.SetCurrentValue(TextBox.TextProperty, item.Quantity.ToString(CultureInfo.InvariantCulture));
+            if (box.Parent is FieldFeedback field) field.ErrorMessage = "Ingrese una cantidad.";
+        }
+    }
+
+    private void ShowQuantityError(TextBox box)
+    {
+        if (box.Parent is FieldFeedback field && box.DataContext is CartItemViewModel item && DataContext is PosViewModel model)
+            field.ErrorMessage = $"Ingrese una cantidad de 1 a {model.GetAvailableQuantity(item)}.";
     }
 
     /* Confirma únicamente el borrado completo de la venta actual. */
@@ -93,6 +112,7 @@ public partial class PosView : UserControl
     private void PaymentSelection_Changed(object sender, SelectionChangedEventArgs e)
     {
         FormRoot.BindingGroup.CommitEdit();
+        if (sender is ComboBox { SelectedItem: Cliente, Parent: FieldFeedback field }) field.ErrorMessage = null;
     }
 
     /* Reutiliza el formulario de clientes y selecciona el registro guardado. */
@@ -123,7 +143,7 @@ public partial class PosView : UserControl
         {
             if (viewModel.SelectedCustomer is null)
             {
-                viewModel.StatusMessage = "Selecciona un cliente para el crédito.";
+                CustomerFeedback.ErrorMessage = "Seleccione un cliente para el crédito.";
                 return;
             }
             if (!viewModel.IsManager)

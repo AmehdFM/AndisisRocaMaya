@@ -92,6 +92,9 @@ public partial class CustomersViewModel : ViewModelBase
     public Task SaveAsync() => RunAsync(async () =>
     {
         if (EditedCustomer.ClienteID != 0 || !Authentication.EsModoEmpleado) RequireManager();
+        if (IsManager && EditedCustomer.TipoCliente == TipoCliente.Persona &&
+            CustomerFields.IdentificationError(EditedCustomer.Identificacion, isCompany: false, required: true) is { } error)
+            throw new ArgumentException(error);
         if (EditedCustomer.ClienteID == 0)
             await _clienteService.CrearAsync(EditedCustomer);
         else

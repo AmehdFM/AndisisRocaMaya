@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using SistemaRocaMaya.Models;
 using SistemaRocaMaya.ViewModels;
@@ -13,6 +15,8 @@ public partial class PurchasesView : UserControl
     public PurchasesView()
     {
         InitializeComponent();
+        UnitCostInput.LostKeyboardFocus += Amount_LostKeyboardFocus;
+        SalePriceInput.LostKeyboardFocus += Amount_LostKeyboardFocus;
         Loaded += (_, _) => UpdatePurchaseDate();
         Unloaded += (_, _) => _purchaseDateTimer.Stop();
         Unloaded += (_, _) => (DataContext as PurchasesViewModel)?.CancelPendingFilterRefresh();
@@ -76,20 +80,37 @@ public partial class PurchasesView : UserControl
 
     private void AddToCart_Click(object sender, RoutedEventArgs e)
     {
-        if (DataContext is PurchasesViewModel viewModel && !Validation.GetHasError(QuantityInput) &&
-            !Validation.GetHasError(UnitCostInput) && !Validation.GetHasError(SalePriceInput))
-            viewModel.AddProduct();
+        if (DataContext is not PurchasesViewModel { IsBusy: false } viewModel) return;
+        SupplierFeedback.ErrorMessage = viewModel.HasSupplier ? null : "Seleccione un proveedor.";
+        ProductFeedback.ErrorMessage = viewModel.HasSupplier && viewModel.SelectedProduct is null ? "Seleccione un producto." : null;
+        if (!viewModel.HasSupplier || viewModel.SelectedProduct is null ||
+            !(QuantityFeedback.Validate() & ValidatePrices(viewModel))) return;
+        viewModel.Quantity = int.Parse(QuantityInput.Text, NumberStyles.None, CultureInfo.InvariantCulture);
+        viewModel.UnitCost = CostFeedback.ReadAmount()!.Value;
+        viewModel.SalePrice = PriceFeedback.ReadAmount();
+        viewModel.AddProduct();
+        if (viewModel.ProductRows.Count > 0) CartFeedback.ErrorMessage = null;
+    }
+
+    private bool ValidatePrices(PurchasesViewModel viewModel) => FieldFeedback.ValidatePrices(CostFeedback, PriceFeedback,
+        viewModel.PreviousSalePrice, viewModel.MinimumPurchasePrice);
+
+    private void Amount_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (DataContext is PurchasesViewModel { SelectedProduct: not null } viewModel) ValidatePrices(viewModel);
+    }
+
+    private void PurchaseSelection_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is ComboBox { SelectedItem: not null, Parent: FieldFeedback field }) field.ErrorMessage = null;
     }
 
     private async void Buy_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not PurchasesViewModel { IsManager: true, IsBusy: false } viewModel) return;
-        if (viewModel.SelectedSupplier is null || viewModel.ProductRows.Count == 0)
-        {
-            MessageBox.Show(Window.GetWindow(this), "Selecciona el proveedor y agrega productos al carrito.",
-                "Registrar compra", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
+        SupplierFeedback.ErrorMessage = viewModel.HasSupplier ? null : "Seleccione un proveedor.";
+        CartFeedback.ErrorMessage = viewModel.ProductRows.Count == 0 ? "Agregue un producto al carrito." : null;
+        if (!viewModel.HasSupplier || viewModel.ProductRows.Count == 0) return;
 
         UpdatePurchaseDate();
         await viewModel.RegisterPurchaseAsync();

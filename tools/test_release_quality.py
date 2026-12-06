@@ -18,6 +18,33 @@ def relative_luminance(color):
 
 
 class ReleaseQualityTests(unittest.TestCase):
+    def test_management_contact_fields_use_inline_validation_and_placeholders(self):
+        feedback = "{clr-namespace:SistemaRocaMaya.Views}FieldFeedback"
+        forms = {
+            "CustomerEditForm.xaml": (1, 1),
+            "SupplierFields.xaml": (1, 1),
+            "ProductEditForm.xaml": (1, 0),
+            "SettingsView.xaml": (3, 1),
+        }
+        for filename, (names, phones) in forms.items():
+            view = Xml.parse(VIEWS / filename).getroot()
+            fields = [node for node in view.iter(feedback)]
+            self.assertEqual([node.get("Placeholder") for node in fields if node.get("Rule") == "Name"],
+                             ["Juan Pérez"] * names, filename)
+            self.assertEqual([node.get("Placeholder") for node in fields if node.get("Rule") == "Phone"],
+                             ["00000000"] * phones, filename)
+
+    def test_product_amounts_precede_supplier_and_both_purchase_forms_show_price_errors(self):
+        xaml_name = "{http://schemas.microsoft.com/winfx/2006/xaml}Name"
+        feedback = "{clr-namespace:SistemaRocaMaya.Views}FieldFeedback"
+        product = Xml.parse(VIEWS / "ProductEditForm.xaml").getroot()
+        names = [node.get(xaml_name) for node in product.iter()]
+        self.assertLess(names.index("PriceInput"), names.index("SupplierPicker"))
+        self.assertLess(names.index("SupplierPicker"), names.index("SupplierDetails"))
+        for filename in ("ProductEditForm.xaml", "PurchasesView.xaml"):
+            view = Xml.parse(VIEWS / filename).getroot()
+            self.assertTrue(any(field.get(xaml_name) == "PriceFeedback" for field in view.iter(feedback)), filename)
+
     def test_search_fields_apply_on_text_change_without_search_or_refresh_buttons(self):
         search_fields = []
         for path in VIEWS.glob("*.xaml"):

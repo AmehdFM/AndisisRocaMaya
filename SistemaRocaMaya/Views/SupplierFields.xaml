@@ -11,14 +11,21 @@
                 </Style>
             </StackPanel.Resources>
             <TextBlock Text="Nombre del proveedor" />
-            <TextBox Text="{Binding EditedSupplier.Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre del proveedor" />
-            <TextBlock Text="RTN (14 dígitos)" />
-            <views:TaxIdTextBox Style="{StaticResource ModalField}" Text="{Binding EditedSupplier.RTN, UpdateSourceTrigger=PropertyChanged}"
-                                AutomationProperties.Name="RTN" />
+            <views:FieldFeedback Rule="Name" Placeholder="Juan Pérez">
+                <TextBox Text="{Binding EditedSupplier.Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre del proveedor" />
+            </views:FieldFeedback>
+            <TextBlock Text="RTN" />
+            <views:FieldFeedback Rule="Rtn">
+                <TextBox Text="{Binding EditedSupplier.RTN, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="RTN" />
+            </views:FieldFeedback>
             <TextBlock Text="Teléfono" />
-            <TextBox Text="{Binding EditedSupplier.Telefono, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Teléfono" />
+            <views:FieldFeedback Rule="Phone" Placeholder="00000000">
+                <TextBox Text="{Binding EditedSupplier.Telefono, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Teléfono" />
+            </views:FieldFeedback>
             <TextBlock Text="Correo" />
-            <TextBox Text="{Binding EditedSupplier.Correo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Correo" />
+            <views:FieldFeedback Rule="Email">
+                <TextBox Text="{Binding EditedSupplier.Correo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Correo" />
+            </views:FieldFeedback>
             <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource InlineErrorStatus}" />
         </StackPanel>
     </DataTemplate>

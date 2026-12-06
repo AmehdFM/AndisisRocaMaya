@@ -89,10 +89,14 @@ public class UsuarioService : IUsuarioService
     private async Task ValidarAsync(Usuario usuario)
     {
         usuario.Nombre = usuario.Nombre?.Trim();
+        usuario.NombreUsuario = usuario.NombreUsuario?.Trim();
         usuario.UsuarioCodigo = usuario.UsuarioCodigo?.Trim();
         if (string.IsNullOrWhiteSpace(usuario.Nombre) || string.IsNullOrWhiteSpace(usuario.NombreUsuario)
             || string.IsNullOrWhiteSpace(usuario.UsuarioCodigo))
             throw new ArgumentException("El nombre, usuario y código son obligatorios.");
+        if (CustomerFields.NameError(usuario.Nombre) is { } nameError) throw new ArgumentException(nameError);
+        if (usuario.NombreUsuario.Length > CustomerFields.NameLimit)
+            throw new ArgumentException($"El nombre de usuario admite hasta {CustomerFields.NameLimit} caracteres.");
 
         var nombre = usuario.NombreUsuario.ToLowerInvariant();
         if (await _context.Usuario.AnyAsync(u => u.UsuarioID != usuario.UsuarioID &&

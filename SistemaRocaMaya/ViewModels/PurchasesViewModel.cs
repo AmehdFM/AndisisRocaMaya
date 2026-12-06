@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SistemaRocaMaya.Services;
 using SistemaRocaMaya.Models;
 using SistemaRocaMaya.Services.Interfaces;
 using SistemaRocaMaya.Services.Reports;
@@ -99,6 +100,10 @@ public partial class PurchasesViewModel : ViewModelBase
     public bool HasSupplier => SelectedSupplier is not null;
     public bool CanChangeSupplier => ProductRows.Count == 0;
     public string PurchaseTotalText => Money(ProductRows.Sum(row => row.LineTotal));
+    internal decimal? PreviousSalePrice => ProductRows.LastOrDefault(row =>
+        row.Product.ProductoID == SelectedProduct?.ProductoID && row.SalePrice.HasValue)?.SalePrice ?? SelectedProduct?.PrecioVenta;
+    internal decimal MinimumPurchasePrice => ProductRows.Where(row => row.Product.ProductoID == SelectedProduct?.ProductoID)
+        .Select(row => row.UnitCost).DefaultIfEmpty().Max();
 
     /* Recibe servicios para registrar compras. */
     public PurchasesViewModel(ICompraService compraService, IProductoService productoService,
@@ -232,7 +237,7 @@ public partial class PurchasesViewModel : ViewModelBase
     {
         if (IsBusy) return;
         if (!IsManager || SelectedSupplier is null || SelectedProduct is null ||
-            SelectedProduct.ProveedorID != SelectedSupplier.ProveedorID || Quantity <= 0 || UnitCost < 0)
+            SelectedProduct.ProveedorID != SelectedSupplier.ProveedorID || Quantity <= 0 || UnitCost < 0 || decimal.Round(UnitCost, 2) != UnitCost)
         {
             StatusMessage = "Selecciona un producto del proveedor e indica una cantidad y un costo válidos.";
             return;
@@ -240,6 +245,11 @@ public partial class PurchasesViewModel : ViewModelBase
         if (SalePrice is decimal price && (price <= 0 || decimal.Round(price, 2) != price))
         {
             StatusMessage = "Indica un precio de venta positivo con hasta dos decimales.";
+            return;
+        }
+        if ((SalePrice ?? PreviousSalePrice) < Math.Max(UnitCost, MinimumPurchasePrice))
+        {
+            StatusMessage = ProductoService.SalePriceBelowCost;
             return;
         }
         ProductRows.Add(new(SelectedProduct, Quantity, UnitCost, SalePrice));

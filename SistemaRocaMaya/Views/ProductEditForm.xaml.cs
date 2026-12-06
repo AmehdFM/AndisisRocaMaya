@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using SistemaRocaMaya.Models;
-using SistemaRocaMaya.Services;
 using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
@@ -15,7 +14,12 @@ public partial class ProductEditForm : UserControl
     public event EventHandler? Saved;
     public event EventHandler? Cancelled;
 
-    public ProductEditForm() => InitializeComponent();
+    public ProductEditForm()
+    {
+        InitializeComponent();
+        CostInput.LostKeyboardFocus += Amount_LostKeyboardFocus;
+        PriceInput.LostKeyboardFocus += Amount_LostKeyboardFocus;
+    }
 
     internal void FocusName() => NameInput.Focus();
 
@@ -27,36 +31,31 @@ public partial class ProductEditForm : UserControl
         HeaderLogo.Visibility = showLogo ? Visibility.Visible : Visibility.Collapsed;
         SupplierPicker.IsEnabled = !lockSupplier;
         SupplierPicker.SelectedValue = product.ProveedorID ?? 0;
-        CostInput.Clear();
-        PriceInput.Clear();
-        NameFeedback.ErrorMessage = CostFeedback.ErrorMessage = PriceFeedback.ErrorMessage = null;
         var isNew = product.ProductoID == 0;
+        CostFeedback.Rule = isNew ? FieldRule.Cost : FieldRule.OptionalCost;
+        PriceFeedback.Rule = isNew || product.PrecioVenta.HasValue ? FieldRule.SalePrice : FieldRule.OptionalSalePrice;
+        CostInput.Text = product.Costo?.ToString("F2", CultureInfo.InvariantCulture) ?? "";
+        PriceInput.Text = product.PrecioVenta?.ToString("F2", CultureInfo.InvariantCulture) ?? "";
+        NameFeedback.ErrorMessage = CostFeedback.ErrorMessage = PriceFeedback.ErrorMessage = null;
         FormTitle.Text = isNew ? "Crear producto" : "Editar producto";
         CodeFields.Visibility = isNew ? Visibility.Collapsed : Visibility.Visible;
-        EditAmountFields.Visibility = isNew ? Visibility.Collapsed : Visibility.Visible;
         UpdateSupplierFields(product);
     }
 
-    /* Presenta los importes válidos con dos decimales al salir del campo. */
-    private void Amount_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
-    {
-        if (sender is TextBox input && ProductoService.TryParseAmount(input.Text, out var amount))
-            input.Text = amount.ToString("F2", CultureInfo.InvariantCulture);
-    }
+    private void Amount_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) =>
+        FieldFeedback.ValidatePrices(CostFeedback, PriceFeedback);
 
-    /* Valida formulario y guarda cambios. */
     private async void Create_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not InventoryViewModel { IsBusy: false } viewModel ||
-            (EditAmountFields.IsVisible && (Validation.GetHasError(EditCostInput) || Validation.GetHasError(EditPriceInput))) ||
+            !(NameFeedback.Validate() & FieldFeedback.ValidatePrices(CostFeedback, PriceFeedback)) ||
             !FormRoot.BindingGroup.CommitEdit()) return;
-        NameFeedback.ErrorMessage = null;
-        CostFeedback.ErrorMessage = null;
-        PriceFeedback.ErrorMessage = null;
 
         var product = viewModel.EditedProduct;
         if (product.ProductoID != 0)
         {
+            product.Costo = CostFeedback.ReadAmount();
+            product.PrecioVenta = PriceFeedback.ReadAmount();
             if (EditableValues(product) == _originalValues)
             {
                 Cancelled?.Invoke(this, EventArgs.Empty);
@@ -103,7 +102,7 @@ public partial class ProductEditForm : UserControl
     private void UpdateSupplierFields(Producto product)
     {
         SupplierDetails.Visibility = product.ProveedorID.HasValue ? Visibility.Visible : Visibility.Collapsed;
-        InitialAmounts.Visibility = product.ProductoID == 0 && product.ProveedorID is null
+        AmountFields.Visibility = product.ProductoID != 0 || product.ProveedorID is null
             ? Visibility.Visible : Visibility.Collapsed;
     }
 

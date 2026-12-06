@@ -63,8 +63,8 @@ public class ProductoService : IProductoService
         {
             if (producto.ProductoID != 0) throw new ArgumentException("El registro ya tiene un identificador.");
             var nombre = producto.Nombre?.Trim();
-            if (string.IsNullOrEmpty(nombre))
-                throw new ProductFieldException(nameof(Producto.Nombre), "Ingrese el producto");
+            if (CustomerFields.NameError(nombre) is { } nameError)
+                throw new ProductFieldException(nameof(Producto.Nombre), nameError);
 
             var nombres = await _context.Producto.Select(item => item.Nombre).ToListAsync();
             if (nombres.Any(item => string.Equals(item?.Trim(), nombre, StringComparison.OrdinalIgnoreCase)))
@@ -84,7 +84,7 @@ public class ProductoService : IProductoService
                 if (!TryParseAmount(precioTexto, out var precio) || precio <= 0)
                     throw new ProductFieldException(nameof(Producto.PrecioVenta), "ingresar precio valido ejm 50.00");
                 if (costo > precio)
-                    throw new ProductFieldException(nameof(Producto.PrecioVenta), "El precio debería ser mayor al costo");
+                    throw new ProductFieldException(nameof(Producto.PrecioVenta), SalePriceBelowCost);
                 costoInicial = costo;
                 precioInicial = precio;
             }
@@ -102,13 +102,14 @@ public class ProductoService : IProductoService
     {
         amount = 0m;
         text = text.Trim();
-        if (!Regex.IsMatch(text, @"^[0-9]+(?:\.[0-9]+)?\z") ||
+        if (!Regex.IsMatch(text, @"^[0-9]+(?:\.[0-9]{1,2})?\z") ||
             !decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out amount))
             return false;
 
-        amount = decimal.Round(amount, 2, MidpointRounding.AwayFromZero);
         return true;
     }
+
+    internal const string SalePriceBelowCost = "Ingrese un precio de venta mayor";
 
     /* Actualiza datos registrados de productos. */
     public async Task<Producto> ActualizarAsync(Producto producto)
@@ -135,6 +136,7 @@ public class ProductoService : IProductoService
             throw new ArgumentException("El precio debe ser positivo y tener hasta dos decimales.");
         var producto = await _context.Producto.FindAsync(productoId)
             ?? throw new InvalidOperationException("Producto no encontrado.");
+        if (precio < producto.Costo) throw new ArgumentException(SalePriceBelowCost);
         producto.PrecioVenta = precio;
         await _context.SaveChangesAsync();
     }
@@ -142,12 +144,13 @@ public class ProductoService : IProductoService
     /* Valida datos obligatorios de productos. */
     private static void Validar(Producto producto, bool requierePrecio)
     {
-        if (string.IsNullOrWhiteSpace(producto.Nombre))
-            throw new ArgumentException("El nombre del producto es obligatorio.");
+        if (CustomerFields.NameError(producto.Nombre) is { } nameError)
+            throw new ArgumentException(nameError);
         var precio = producto.PrecioVenta;
         if (precio is <= 0 || (requierePrecio && precio is null))
             throw new ArgumentException("El precio de venta debe ser mayor que cero.");
         if (precio is decimal importe && decimal.Round(importe, 2) != importe)
             throw new ArgumentException("El precio debe tener hasta dos decimales.");
+        if (precio < producto.Costo) throw new ArgumentException(SalePriceBelowCost);
     }
 }

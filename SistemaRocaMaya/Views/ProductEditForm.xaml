@@ -19,7 +19,7 @@
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
                 <TextBlock Text="Nombre:" Margin="0,0,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                <views:FieldFeedback x:Name="NameFeedback">
+                <views:FieldFeedback x:Name="NameFeedback" Rule="Name" Placeholder="Juan Pérez">
                     <TextBox x:Name="NameInput" Text="{Binding EditedProduct.Nombre, UpdateSourceTrigger=PropertyChanged}"
                              AutomationProperties.Name="Nombre" />
                 </views:FieldFeedback>
@@ -29,6 +29,16 @@
                              AutomationProperties.Name="Código" />
                     <TextBlock Text="{Binding EditedProduct.Cantidad, StringFormat='Existencia: {0}', TargetNullValue='Existencia: Sin registrar'}"
                                Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
+                </StackPanel>
+                <StackPanel x:Name="AmountFields" Visibility="Collapsed">
+                    <TextBlock Text="Costo de compra:" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                    <views:FieldFeedback x:Name="CostFeedback" Rule="Cost">
+                        <TextBox x:Name="CostInput" AutomationProperties.Name="Costo de compra" />
+                    </views:FieldFeedback>
+                    <TextBlock Text="Precio de venta:" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                    <views:FieldFeedback x:Name="PriceFeedback" Rule="SalePrice">
+                        <TextBox x:Name="PriceInput" AutomationProperties.Name="Precio de venta" />
+                    </views:FieldFeedback>
                 </StackPanel>
                 <TextBlock Text="Proveedor asignado:" Margin="0,12,0,4" />
                 <ComboBox x:Name="SupplierPicker" ItemsSource="{Binding SupplierOptions}" DisplayMemberPath="Nombre"
@@ -50,24 +60,6 @@
                     </TextBlock>
                     <TextBlock Text="{Binding Telefono}" />
                     <TextBlock Text="{Binding Correo}" TextWrapping="Wrap" />
-                </StackPanel>
-                <StackPanel x:Name="InitialAmounts" Visibility="Collapsed">
-                    <TextBlock Text="Costo de compra:" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                    <views:FieldFeedback x:Name="CostFeedback">
-                        <TextBox x:Name="CostInput" AutomationProperties.Name="Costo de compra" LostKeyboardFocus="Amount_LostKeyboardFocus" />
-                    </views:FieldFeedback>
-                    <TextBlock Text="Precio de venta:" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                    <views:FieldFeedback x:Name="PriceFeedback">
-                        <TextBox x:Name="PriceInput" AutomationProperties.Name="Precio de venta" LostKeyboardFocus="Amount_LostKeyboardFocus" />
-                    </views:FieldFeedback>
-                </StackPanel>
-                <StackPanel x:Name="EditAmountFields" Visibility="Collapsed">
-                    <TextBlock Text="Costo de compra:" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                    <TextBox x:Name="EditCostInput" AutomationProperties.Name="Costo de compra"
-                             Text="{Binding EditedProduct.Costo, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True, TargetNullValue=''}" />
-                    <TextBlock Text="Precio de venta:" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                    <TextBox x:Name="EditPriceInput" AutomationProperties.Name="Precio de venta"
-                             Text="{Binding EditedProduct.PrecioVenta, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True, TargetNullValue=''}" />
                 </StackPanel>
                 <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource InlineErrorStatus}" />
             </StackPanel>

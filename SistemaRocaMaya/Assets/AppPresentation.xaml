@@ -12,19 +12,38 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type views:FieldFeedback}">
-                    <StackPanel>
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                         <Grid>
                             <ContentPresenter />
+                            <TextBlock Text="{TemplateBinding Placeholder}" IsHitTestVisible="False" VerticalAlignment="Center"
+                                       Margin="{StaticResource RocaMaya.Layout.ContainerPadding.Thickness}"
+                                       Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding Content.Text, RelativeSource={RelativeSource TemplatedParent}}" Value="" />
+                                                    <Condition Binding="{Binding Content.IsKeyboardFocusWithin, RelativeSource={RelativeSource TemplatedParent}}" Value="False" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                             <Border x:Name="ErrorOutline" BorderBrush="{StaticResource RocaMaya.Color.Status.Error.Foreground.Brush}"
                                     BorderThickness="{StaticResource RocaMaya.Geometry.Border.Focus.Thickness}"
                                     CornerRadius="{StaticResource RocaMaya.Geometry.Radius.Control.CornerRadius}" IsHitTestVisible="False" />
                         </Grid>
-                        <TextBlock x:Name="ErrorText" Text="{TemplateBinding ErrorMessage}" TextWrapping="Wrap"
+                        <TextBlock Grid.Row="1" x:Name="ErrorText" Text="{TemplateBinding ErrorMessage}" TextWrapping="Wrap"
                                    Margin="{StaticResource RocaMaya.Spacing.XS.TopThickness}"
                                    Foreground="{StaticResource RocaMaya.Color.Status.Error.Foreground.Brush}"
                                    FontSize="{StaticResource RocaMaya.Typography.Size.Caption}" FontWeight="Medium"
                                    AutomationProperties.LiveSetting="Polite" />
-                    </StackPanel>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="ErrorMessage" Value="">
                             <Setter TargetName="ErrorOutline" Property="Visibility" Value="Collapsed" />

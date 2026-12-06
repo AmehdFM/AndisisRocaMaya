@@ -37,6 +37,7 @@ public partial class CashCheckoutWindow : Window
         var proposed = AmountBox.Text.Remove(AmountBox.SelectionStart, AmountBox.SelectionLength)
             .Insert(AmountBox.SelectionStart, e.Text);
         e.Handled = !IsValidInput(proposed);
+        if (e.Handled) AmountFeedback.ErrorMessage = "Ingrese un importe válido.";
     }
 
     /* Impide introducir espacios en el importe. */
@@ -55,7 +56,11 @@ public partial class CashCheckoutWindow : Window
         }
         var proposed = AmountBox.Text.Remove(AmountBox.SelectionStart, AmountBox.SelectionLength)
             .Insert(AmountBox.SelectionStart, text);
-        if (!IsValidInput(proposed)) e.CancelCommand();
+        if (!IsValidInput(proposed))
+        {
+            e.CancelCommand();
+            AmountFeedback.ErrorMessage = "Ingrese un importe válido.";
+        }
     }
 
     /* Convierte el importe válido y lo redondea a dos decimales. */
@@ -68,13 +73,22 @@ public partial class CashCheckoutWindow : Window
     }
 
     /* Actualiza el cambio mientras se escribe. */
-    private void Amount_TextChanged(object sender, TextChangedEventArgs e) => UpdateAmounts();
+    private void Amount_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        AmountFeedback.ErrorMessage = null;
+        UpdateAmounts();
+    }
 
     /* Presenta el importe con dos decimales al salir del campo. */
     private void Amount_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
-        if (TryGetReceivedAmount(out var amount))
-            AmountBox.Text = amount.ToString("F2", CultureInfo.InvariantCulture);
+        if (!TryGetReceivedAmount(out var amount))
+        {
+            AmountFeedback.ErrorMessage = "Ingrese la cantidad recibida.";
+            return;
+        }
+        AmountBox.Text = amount.ToString("F2", CultureInfo.InvariantCulture);
+        AmountFeedback.ErrorMessage = amount < _total ? "La cantidad recibida debe cubrir el total." : null;
     }
 
     /* Ajusta la cantidad recibida al total y devuelve el foco al campo. */

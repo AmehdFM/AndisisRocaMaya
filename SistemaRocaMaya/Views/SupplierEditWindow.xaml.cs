@@ -29,7 +29,7 @@ public partial class SupplierEditWindow : Window
     /* Valida formulario y guarda cambios. */
     private async void Create_Click(object sender, RoutedEventArgs e)
     {
-        if (_viewModel.IsBusy || !FormRoot.BindingGroup.CommitEdit()) return;
+        if (_viewModel.IsBusy || !FieldFeedback.ValidateAll(FormRoot) || !FormRoot.BindingGroup.CommitEdit()) return;
         await _viewModel.SaveAsync();
         if (_viewModel.LastOperationSucceeded) DialogResult = true;
     }
