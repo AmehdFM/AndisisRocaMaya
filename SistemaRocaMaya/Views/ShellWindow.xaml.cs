@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using SistemaRocaMaya.Factories;
 using SistemaRocaMaya.ViewModels;
 
@@ -13,6 +14,7 @@ Atributos:
 - _factory: Conserva fábrica de servicios compartidos.
 - _viewModel: Conserva estado de navegación principal.
 - _allowClose: Permite cierre tras finalizar sesión.
+- _closeRequested: Evita tramitar más de una solicitud de cierre de ventana.
 - _endingSession: Indica finalización de sesión activa.
 Métodos:
 - ShellWindow: Inicializa servicios y modelo principal.
@@ -30,6 +32,7 @@ public partial class ShellWindow : Window
     private readonly ApplicationFactory _factory;
     private readonly ShellViewModel _viewModel;
     private bool _allowClose;
+    private bool _closeRequested;
     private bool _endingSession;
 
     /* Inicializa servicios y modelo principal. */
@@ -78,7 +81,7 @@ public partial class ShellWindow : Window
     /* Cierra sesión y muestra acceso. */
     private async void SignOut_Click(object sender, RoutedEventArgs e)
     {
-        if (!await TryEndSessionAsync()) return;
+        if (_closeRequested || !await TryEndSessionAsync()) return;
         new MainWindow().Show();
         _allowClose = true;
         Close();
@@ -89,9 +92,20 @@ public partial class ShellWindow : Window
     {
         if (_allowClose) return;
         e.Cancel = true;
-        if (!await TryEndSessionAsync()) return;
-        _allowClose = true;
-        Close();
+        if (_closeRequested || _endingSession) return;
+        _closeRequested = true;
+        try
+        {
+            // WPF debe terminar el Closing original aunque el cierre de sesión sea síncrono.
+            await Dispatcher.Yield(DispatcherPriority.Normal);
+            if (!await TryEndSessionAsync()) return;
+            _allowClose = true;
+            Close();
+        }
+        finally
+        {
+            _closeRequested = false;
+        }
     }
 
     /* Cierra caja y finaliza sesión. */
