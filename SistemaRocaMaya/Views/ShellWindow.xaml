@@ -92,7 +92,7 @@
                                      Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}"
                                      BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}"
                                      FontFamily="{StaticResource RocaMaya.Typography.Family}">
-                            <MenuItem Header="Configuración" IsEnabled="{Binding IsManager}" Click="Settings_Click" />
+                            <MenuItem Header="Configuración" Click="Settings_Click" />
                             <MenuItem Header="Cerrar sesión" Click="SignOut_Click" />
                         </ContextMenu>
                     </Button.ContextMenu>
@@ -107,7 +107,7 @@
         </Border>
         <Grid Grid.Column="1">
             <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-            <ContentControl Content="{Binding CurrentViewModel}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+            <ContentControl x:Name="SectionContent" Content="{Binding CurrentViewModel}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                             IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}" />
             <TextBlock Grid.Row="1" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                        Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}"

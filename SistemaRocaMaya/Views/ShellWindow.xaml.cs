@@ -62,8 +62,25 @@ public partial class ShellWindow : Window
     {
         if (e.OriginalSource != NavigationList || NavigationList.SelectedItem is not string section
             || section == _viewModel.CurrentSectionTitle) return;
+        var tour = _tour;
+        if (tour is not null)
+        {
+            if (_tourTarget?.Content as string != section)
+            {
+                NavigationList.SetCurrentValue(ListBox.SelectedItemProperty, _viewModel.CurrentSectionTitle);
+                return;
+            }
+
+            ShowTourLoading(section);
+        }
+
         await _viewModel.NavigateAsync(section);
         NavigationList.SetCurrentValue(ListBox.SelectedItemProperty, _viewModel.CurrentSectionTitle);
+        if (tour is not null && ReferenceEquals(tour, _tour))
+        {
+            if (_viewModel.CurrentSectionTitle == section) ShowTourExplanation();
+            else EndTour();
+        }
     }
 
     private void SessionMenu_Click(object sender, RoutedEventArgs e)
@@ -90,6 +107,7 @@ public partial class ShellWindow : Window
     /* Controla salida verificando cierre operativo. */
     private async void ShellWindow_Closing(object? sender, CancelEventArgs e)
     {
+        EndTour(restoreFocus: false);
         if (_allowClose) return;
         e.Cancel = true;
         if (_closeRequested || _endingSession) return;
@@ -155,6 +173,12 @@ public partial class ShellWindow : Window
     /* Gestiona atajos del modo enfocado. */
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (_tour is not null)
+        {
+            HandleTourKey(e);
+            return;
+        }
+
         if (e.Key == Key.Escape && SessionMenu.IsOpen) return;
         if (e.Key == Key.Escape) _viewModel.ExitFocus();
         else if (e.Key == Key.F11 && _viewModel.CurrentViewModel == _viewModel.Pos) _viewModel.ToggleFocus();

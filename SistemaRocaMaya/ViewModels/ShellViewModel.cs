@@ -184,7 +184,7 @@ public partial class ShellViewModel : ViewModelBase
     /* Selecciona pantalla y carga datos. */
     private async Task ActivateSectionAsync(string section)
     {
-        if (section == SettingsSection ? !IsManager : !Sections.Contains(section))
+        if (section == SettingsSection ? !IsManager && !Authentication.EsModoEmpleado : !Sections.Contains(section))
             throw new InvalidOperationException("No tienes acceso a esta sección.");
         if (AccountingViewModel.Sections.Contains(section))
         {
