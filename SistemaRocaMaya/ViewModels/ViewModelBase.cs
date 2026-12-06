@@ -74,6 +74,34 @@ public abstract partial class ViewModelBase : ObservableObject
         }
     }
 
+    private CancellationTokenSource? _pendingFilterRefresh;
+
+    protected async void ScheduleFilterRefresh(Func<Task> refresh)
+    {
+        CancelPendingFilterRefresh();
+        using var pending = new CancellationTokenSource();
+        _pendingFilterRefresh = pending;
+        try
+        {
+            await Task.Delay(500, pending.Token);
+            while (IsBusy)
+                await Task.Delay(50, pending.Token);
+            pending.Token.ThrowIfCancellationRequested();
+            _pendingFilterRefresh = null;
+            if (IsManager || Authentication.EsModoEmpleado)
+                await refresh();
+        }
+        catch (OperationCanceledException) when (pending.IsCancellationRequested)
+        {
+        }
+    }
+
+    internal void CancelPendingFilterRefresh()
+    {
+        _pendingFilterRefresh?.Cancel();
+        _pendingFilterRefresh = null;
+    }
+
     /* Exige acceso autenticado de gerencia. */
     protected void RequireManager()
     {

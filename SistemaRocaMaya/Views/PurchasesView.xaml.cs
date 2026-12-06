@@ -15,6 +15,7 @@ public partial class PurchasesView : UserControl
         InitializeComponent();
         Loaded += (_, _) => UpdatePurchaseDate();
         Unloaded += (_, _) => _purchaseDateTimer.Stop();
+        Unloaded += (_, _) => (DataContext as PurchasesViewModel)?.CancelPendingFilterRefresh();
         _purchaseDateTimer.Tick += (_, _) => UpdatePurchaseDate();
     }
 
@@ -32,7 +33,8 @@ public partial class PurchasesView : UserControl
             Window.GetWindow(this)?.DataContext is not ShellViewModel shell) return;
         if (PurchaseTabs.SelectedItem == SuppliersTab)
             await shell.Suppliers.LoadAsync();
-
+        else if (PurchaseTabs.SelectedItem == HistoryTab && DataContext is PurchasesViewModel viewModel)
+            await viewModel.LoadHistoryIfNeededAsync();
     }
 
     private async void Supplier_Saved(object? sender, EventArgs e)
@@ -44,10 +46,10 @@ public partial class PurchasesView : UserControl
     private async void SupplierHistory_Requested(object? sender, Proveedor supplier)
     {
         if (DataContext is not PurchasesViewModel { IsBusy: false } viewModel) return;
-        PurchaseTabs.SelectedItem = HistoryTab;
-        HistoryTabs.SelectedItem = SupplierHistoryTab;
         if (sender is SuppliersView { DataContext: SuppliersViewModel suppliers })
             await viewModel.OpenSupplierHistoryAsync(supplier.ProveedorID, suppliers.StartDate, suppliers.EndDate);
+        PurchaseTabs.SelectedItem = HistoryTab;
+        HistoryTabs.SelectedItem = SupplierHistoryTab;
     }
 
     private async void CreateProduct_Click(object sender, RoutedEventArgs e)

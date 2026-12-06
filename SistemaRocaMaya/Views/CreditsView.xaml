@@ -174,14 +174,7 @@
                             <ColumnDefinition Width="3*"/>
                         </Grid.ColumnDefinitions>
                         <DockPanel Margin="0,0,12,0">
-                            <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <TextBox Style="{StaticResource CatalogSearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                         AutomationProperties.Name="Buscar por nombre, número o identidad" ToolTip="Buscar por nombre, número o identidad">
-                                    <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SearchCommand}"/></TextBox.InputBindings>
-                                </TextBox>
-                                <Button Style="{StaticResource ModuleFilterButton}" Grid.Column="1" Content="Buscar" Command="{Binding SearchCommand}" Margin="8,0,0,0"/>
-                            </Grid>
+                            <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre, número o identidad" />
                             <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding CustomersWithCredit}" SelectedItem="{Binding SelectedCustomer}"
                                       SelectionChanged="Customer_SelectionChanged" AutoGenerateColumns="False" IsReadOnly="True"
                                       CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0">
@@ -233,15 +226,12 @@
                             <TextBlock Text="Saldos al" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <DatePicker AutomationProperties.Name="Saldos al" SelectedDate="{Binding AgingAsOfDate}" Width="130"/>
                         </StackPanel>
-                        <TextBox AutomationProperties.Name="Buscar cliente por nombre o número" Style="{StaticResource CatalogSearchBox}" Text="{Binding AgingSearchText, UpdateSourceTrigger=PropertyChanged}" Width="174" Margin="8,0" ToolTip="Buscar cliente por nombre o número">
-                            <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding LoadAgingCommand}" /></TextBox.InputBindings>
-                        </TextBox>
+                        <TextBox AutomationProperties.Name="Buscar cliente por nombre o número" Style="{StaticResource CatalogSearchBox}" Text="{Binding AgingSearchText, UpdateSourceTrigger=PropertyChanged, Delay=500}" Width="174" Margin="8,0" ToolTip="Buscar cliente por nombre o número" />
                         <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                             <TextBlock Text="Ordenar por" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                             <ComboBox ItemsSource="{Binding AgingOrders}" SelectedItem="{Binding AgingOrder}"
                                       AutomationProperties.Name="Ordenar clientes por" MinWidth="126" />
                         </StackPanel>
-                        <Button Style="{StaticResource ModuleFilterButton}" Content="Actualizar" Command="{Binding LoadAgingCommand}" Margin="0,0,8,0"/>
                         <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportAgingReportCommand}" Margin="0,0,8,0"/>
                         <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintAgingReportCommand}"/>
                     </WrapPanel>

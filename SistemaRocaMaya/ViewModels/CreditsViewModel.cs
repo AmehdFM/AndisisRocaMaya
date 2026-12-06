@@ -34,7 +34,6 @@ Atributos:
 Métodos:
 - CreditsViewModel(): Recibe servicios para gestionar créditos.
 - LoadAsync(): Carga clientes con créditos pendientes.
-- SearchAsync(): Busca clientes con créditos pendientes.
 - OnSelectedCustomerChanged(): Limpia créditos al cambiar cliente.
 - OnSelectedCreditChanged(): Limpia abonos al cambiar crédito.
 - LoadCustomerCreditsAsync(): Carga créditos del cliente seleccionado.
@@ -57,6 +56,8 @@ public partial class CreditsViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _searchText = "";
+
+    private IReadOnlyList<Cliente> _creditCustomers = [];
 
     [ObservableProperty]
     private Cliente? _selectedCustomer;
@@ -96,6 +97,8 @@ public partial class CreditsViewModel : ViewModelBase
 
     public ObservableCollection<Cliente> CustomersWithCredit { get; } = [];
     private ReportSnapshot<AntiguedadSaldo>? _appliedAging;
+    private IReadOnlyList<AntiguedadSaldo>? _agingSource;
+    private IReadOnlyList<Cliente> _agingCustomers = [];
 
     private IReadOnlyList<AntiguedadSaldo> _agingRows = [];
     private AgingCustomerGroup[] _orderedAgingCustomers = [];
@@ -124,9 +127,7 @@ public partial class CreditsViewModel : ViewModelBase
     [RelayCommand]
     public override Task LoadAsync() => RunAsync(RefreshCustomersAsync);
 
-    /* Busca clientes con créditos pendientes. */
-    [RelayCommand]
-    public Task SearchAsync() => RunAsync(RefreshCustomersAsync);
+    partial void OnSearchTextChanged(string value) => ApplyCustomerFilter();
 
     /* Limpia créditos al cambiar cliente. */
     partial void OnSelectedCustomerChanged(Cliente? value)
@@ -163,6 +164,7 @@ public partial class CreditsViewModel : ViewModelBase
                 throw new InvalidOperationException("El abono requiere autorización de gerencia.");
         }
         await _creditoService.RegistrarAbonoAsync(credit.CreditoID, PaymentAmount, requiereCajaAbierta: !IsManager, soloSesionActual: !IsManager);
+        _agingSource = null;
         _appliedAging = null;
         PaymentAmount = 0m;
         await RefreshCreditsAsync(credit.ClienteID!.Value);
@@ -171,18 +173,47 @@ public partial class CreditsViewModel : ViewModelBase
 
     /* Carga saldos clasificados por antigüedad. */
     [RelayCommand]
-    public Task LoadAgingAsync() => RunAsync(ApplyAgingAsync);
+    public Task LoadAgingAsync() => RunAsync(RefreshAgingAsync);
 
-    private async Task ApplyAgingAsync()
+    private async Task RefreshAgingAsync()
     {
-        var snapshot = await QueryAgingAsync();
-        _agingRows = snapshot.Rows;
-        _appliedAging = snapshot;
+        RequireManager();
+        CancelPendingFilterRefresh();
+        var cutoff = DateOnly.FromDateTime(AgingAsOfDate);
+        _agingSource = await _reporteService.ObtenerAntiguedadSaldosAsync(cutoff);
+        _agingCustomers = await _clienteService.ObtenerTodosAsync();
+        ApplyAgingFilter();
+    }
+
+    private void ApplyAgingFilter()
+    {
+        if (_agingSource is null) return;
+        var cutoff = DateOnly.FromDateTime(AgingAsOfDate);
+        var search = AgingSearchText.Trim();
+        var criteria = $"Saldos al {cutoff:dd/MM/yyyy}";
+        if (search.Length > 0)
+        {
+            criteria += $" · Cliente: {search}";
+            var ids = _agingCustomers.Where(customer => ClienteService.CoincideConBusqueda(customer, search))
+                .Select(customer => customer.ClienteID).ToHashSet();
+            _agingRows = _agingSource.Where(row => ids.Contains(row.ClienteID)).ToArray();
+        }
+        else
+        {
+            _agingRows = _agingSource;
+        }
+        _appliedAging = new(criteria, _agingRows);
         ApplyAgingOrder();
     }
 
-    partial void OnAgingSearchTextChanged(string value) => _appliedAging = null;
-    partial void OnAgingAsOfDateChanged(DateTime value) => _appliedAging = null;
+    partial void OnAgingSearchTextChanged(string value) => ApplyAgingFilter();
+
+    partial void OnAgingAsOfDateChanged(DateTime value)
+    {
+        _agingSource = null;
+        _appliedAging = null;
+        ScheduleFilterRefresh(LoadAgingAsync);
+    }
 
     partial void OnAgingOrderChanged(string value) => ApplyAgingOrder();
 
@@ -251,22 +282,20 @@ public partial class CreditsViewModel : ViewModelBase
         var configuration = await _configuracionService.ObtenerAsync();
         CanReceivePaymentWithoutAuthorization = IsManager
             || Authentication.EsModoEmpleado && configuration?.PermitirEmpleadoCobrarCredito == true;
-        if (!IsManager)
-        {
-            var sessionSales = await _creditoService.ObtenerVentasSesionActualAsync();
-            var ids = sessionSales.Select(sale => sale.Credito.ClienteID).ToHashSet();
-            var search = SearchText.Trim();
-            var sessionCustomers = await _clienteService.ObtenerTodosAsync();
-            ReplaceItems(CustomersWithCredit, sessionCustomers.Where(customer => ids.Contains(customer.ClienteID)
-                && ClienteService.CoincideConBusqueda(customer, search)));
-            SelectedCustomer = null;
-            return;
-        }
+        var customers = await _clienteService.ObtenerTodosAsync();
+        var customerIds = IsManager
+            ? (await _creditoService.ObtenerPendientesAsync()).Select(credit => credit.ClienteID).ToHashSet()
+            : (await _creditoService.ObtenerVentasSesionActualAsync()).Select(sale => sale.Credito.ClienteID).ToHashSet();
+        _creditCustomers = customers.Where(customer => customerIds.Contains(customer.ClienteID)).ToArray();
+        ApplyCustomerFilter();
+    }
 
-        var customers = await _clienteService.BuscarAsync(SearchText);
-        var credits = await _creditoService.ObtenerPendientesAsync();
-        var customerIds = credits.Select(credit => credit.ClienteID).ToHashSet();
-        ReplaceItems(CustomersWithCredit, customers.Where(customer => customerIds.Contains(customer.ClienteID)));
+    private void ApplyCustomerFilter()
+    {
+        var search = SearchText.Trim();
+        int? id = int.TryParse(search, out var number) ? number : null;
+        ReplaceItems(CustomersWithCredit, _creditCustomers.Where(customer => ClienteService.CoincideConBusqueda(customer, search))
+            .OrderByDescending(customer => customer.ClienteID == id));
         SelectedCustomer = null;
     }
 
@@ -288,25 +317,11 @@ public partial class CreditsViewModel : ViewModelBase
         SelectedCredit = null;
     }
 
-    /* Consulta antigüedad filtrada por cliente. */
-    private async Task<ReportSnapshot<AntiguedadSaldo>> QueryAgingAsync()
-    {
-        RequireManager();
-        var cutoff = DateOnly.FromDateTime(AgingAsOfDate);
-        var search = AgingSearchText.Trim();
-        var rows = await _reporteService.ObtenerAntiguedadSaldosAsync(cutoff);
-        var criteria = $"Saldos al {cutoff:dd/MM/yyyy}";
-        if (search.Length > 0) criteria += $" · Cliente: {search}";
-        if (search.Length == 0) return new(criteria, rows.ToArray());
-        var customerIds = (await _clienteService.BuscarAsync(search)).Select(customer => customer.ClienteID).ToHashSet();
-        return new(criteria, rows.Where(row => customerIds.Contains(row.ClienteID)).ToArray());
-    }
-
     /* Construye documento de antigüedad crediticia. */
     private async Task<TableReportDocument> CreateAgingReportAsync()
     {
         RequireManager();
-        if (_appliedAging is null) await ApplyAgingAsync();
+        if (_appliedAging is null) await RefreshAgingAsync();
         var snapshot = _appliedAging!;
         var rows = _orderedAgingCustomers.SelectMany(customer => customer.Rows).ToArray();
         return new TableReportDocument(await GetReportIssuerAsync(_configuracionService),

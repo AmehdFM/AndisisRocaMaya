@@ -18,12 +18,28 @@ def relative_luminance(color):
 
 
 class ReleaseQualityTests(unittest.TestCase):
+    def test_search_fields_apply_after_half_a_second_without_search_or_refresh_buttons(self):
+        search_fields = []
+        for path in VIEWS.glob("*.xaml"):
+            view = Xml.parse(path).getroot()
+            for button in view.iter(WPF + "Button"):
+                label = button.get("Content", "").lower()
+                self.assertFalse(label.startswith(("buscar", "actualizar")), path.name)
+            for field in view.iter(WPF + "TextBox"):
+                binding = field.get("Text", "")
+                if "SearchText" in binding:
+                    self.assertIn("Delay=500", binding, path.name)
+                    self.assertIsNone(field.find(WPF + "TextBox.InputBindings"), path.name)
+                    search_fields.append(path.name)
+        self.assertCountEqual(search_fields, ["CatalogSearch.xaml", "CreditsView.xaml", "PosView.xaml",
+                                             "PosView.xaml", "PurchasesView.xaml"])
+
     def test_accounting_keeps_report_filters_actions_and_tables(self):
         view = Xml.parse(VIEWS / "AccountingView.xaml").getroot()
         self.assertCountEqual([node.get("SelectedDate") for node in view.iter(WPF + "DatePicker")],
                               ["{Binding StartDate}", "{Binding EndDate}"])
         self.assertCountEqual([node.get("Command") for node in view.iter(WPF + "Button") if node.get("Command")],
-                              ["{Binding RefreshCommand}", "{Binding ExportCommand}", "{Binding PrintCommand}"])
+                              ["{Binding ExportCommand}", "{Binding PrintCommand}"])
         accounts = next(node for node in view.iter(WPF + "ListBox") if node.get("ItemsSource") == "{Binding LedgerAccounts}")
         self.assertEqual(accounts.get("SelectedItem"), "{Binding SelectedAccount}")
         self.assertCountEqual(
@@ -155,7 +171,7 @@ class ReleaseQualityTests(unittest.TestCase):
                               ["{Binding BalanceBars}", "{Binding OverdueBars}"])
         self.assertCountEqual(
             [node.get("Command") for node in filters.iter(WPF + "Button")],
-            ["{Binding LoadAgingCommand}", "{Binding ExportAgingReportCommand}", "{Binding PrintAgingReportCommand}"],
+            ["{Binding ExportAgingReportCommand}", "{Binding PrintAgingReportCommand}"],
         )
         while table in parents:
             self.assertNotEqual(table.tag, WPF + "ScrollViewer")

@@ -70,7 +70,7 @@
                 </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0">
-                    <TextBox AutomationProperties.Name="Buscar producto por nombre o código" Style="{StaticResource CatalogSearchBox}" x:Name="ProductSearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"
+                    <TextBox AutomationProperties.Name="Buscar producto por nombre o código" Style="{StaticResource CatalogSearchBox}" x:Name="ProductSearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=500}" VerticalContentAlignment="Center"
                              BorderThickness="1" />
                     <TextBlock Text="Buscar por código o nombre de producto" Margin="14,0,0,0"
                                VerticalAlignment="Center" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" FontSize="13"
@@ -194,14 +194,12 @@
                                 <Style.Triggers><DataTrigger Binding="{Binding SelectedPaymentMethod}" Value="{x:Static models:TipoPago.Credito}"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
                             </Style></StackPanel.Style>
                             <TextBlock Text="Cliente" Margin="0,0,0,4" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
-                            <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <ComboBox ItemsSource="{Binding Customers}" SelectedItem="{Binding SelectedCustomer}" DisplayMemberPath="Nombre"
-                                          SelectionChanged="PaymentSelection_Changed"
-                                          AutomationProperties.Name="Cliente" />
-                                <Button Grid.Column="1" Content="Buscar cliente" Style="{StaticResource CatalogButton}" Margin="8,0,0,0"
-                                        Click="SearchCustomer_Click" />
-                            </Grid>
+                            <TextBox Style="{StaticResource CatalogSearchBox}" AutomationProperties.Name="Buscar cliente por nombre, número o identidad"
+                                     ToolTip="Buscar cliente por nombre, número o identidad"
+                                     Text="{Binding CustomerSearchText, UpdateSourceTrigger=PropertyChanged, Delay=500}" />
+                            <ComboBox ItemsSource="{Binding FilteredCustomers}" SelectedItem="{Binding SelectedCustomer}" DisplayMemberPath="Nombre"
+                                      SelectionChanged="PaymentSelection_Changed" AutomationProperties.Name="Cliente"
+                                      Margin="{StaticResource RocaMaya.Spacing.XS.TopThickness}" />
                             <Button Content="Crear cliente" Click="CreateCustomer_Click" Style="{StaticResource CatalogButton}"
                                     HorizontalAlignment="Right" Margin="{StaticResource RocaMaya.Spacing.XS.TopThickness}" />
                         </StackPanel>

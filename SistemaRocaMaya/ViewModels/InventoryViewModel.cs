@@ -28,7 +28,6 @@ Atributos:
 Métodos:
 - InventoryViewModel(): Recibe servicios para gestionar inventario.
 - LoadAsync(): Carga productos usando filtro actual.
-- SearchAsync(): Busca productos usando filtro actual.
 - OnSelectedProductChanged(): Limpia movimientos al cambiar producto.
 - New(): Prepara formulario para nuevo producto.
 - Edit(): Copia producto seleccionado para edición.
@@ -58,6 +57,8 @@ public partial class InventoryViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _searchText = "";
+
+    private IReadOnlyList<Producto> _productCatalog = [];
 
     [ObservableProperty]
     private Producto? _selectedProduct;
@@ -93,9 +94,10 @@ public partial class InventoryViewModel : ViewModelBase
         await RefreshAsync();
     });
 
-    /* Busca productos usando filtro actual. */
-    [RelayCommand]
-    public Task SearchAsync() => RunAsync(RefreshAsync);
+    partial void OnSearchTextChanged(string value)
+    {
+        if (!ShowKardex) ApplyProductFilter();
+    }
 
     /* Limpia movimientos al cambiar producto. */
     partial void OnSelectedProductChanged(Producto? value)
@@ -216,11 +218,21 @@ public partial class InventoryViewModel : ViewModelBase
     private async Task RefreshAsync()
     {
         SelectedProduct = null;
-        ReplaceItems(Products, ShowKardex
-            ? await _productoService.ObtenerTodosAsync()
-            : await _productoService.BuscarAsync(SearchText));
+        _productCatalog = await _productoService.ObtenerTodosAsync();
+        ApplyProductFilter();
         AvailableEntries.Clear();
         SelectedProductHistory.Clear();
         _appliedKardex = null;
+    }
+
+    private void ApplyProductFilter()
+    {
+        var search = ShowKardex ? "" : SearchText.Trim();
+        int? id = int.TryParse(search, out var number) ? number : null;
+        var matches = _productCatalog.Where(product => ProductoService.CoincideConBusqueda(product, search))
+            .OrderByDescending(product => product.ProductoID == id).ToArray();
+        if (Products.SequenceEqual(matches)) return;
+        SelectedProduct = null;
+        ReplaceItems(Products, matches);
     }
 }

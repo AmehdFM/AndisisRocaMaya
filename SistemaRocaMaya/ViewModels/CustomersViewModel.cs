@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SistemaRocaMaya.Factories;
 using SistemaRocaMaya.Models;
+using SistemaRocaMaya.Services;
 using SistemaRocaMaya.Services.Interfaces;
 
 namespace SistemaRocaMaya.ViewModels;
@@ -21,7 +22,6 @@ Atributos:
 Métodos:
 - CustomersViewModel(): Recibe servicios para gestionar clientes.
 - LoadAsync(): Carga clientes usando filtro actual.
-- SearchAsync(): Busca clientes usando filtro actual.
 - New(): Prepara formulario para nuevo cliente.
 - Edit(): Copia cliente seleccionado para edición.
 - SaveAsync(): Guarda cliente mediante servicio correspondiente.
@@ -40,6 +40,8 @@ public partial class CustomersViewModel : ViewModelBase
     [ObservableProperty]
     private Cliente _editedCustomer = ModelFactory.CrearCliente();
 
+    private IReadOnlyList<Cliente> _customerCatalog = [];
+
     public ObservableCollection<Cliente> Customers { get; } = [];
     public IReadOnlyList<TipoCliente> CustomerTypes { get; } = Enum.GetValues<TipoCliente>();
 
@@ -54,9 +56,7 @@ public partial class CustomersViewModel : ViewModelBase
     [RelayCommand]
     public override Task LoadAsync() => RunAsync(RefreshAsync);
 
-    /* Busca clientes usando filtro actual. */
-    [RelayCommand]
-    public Task SearchAsync() => RunAsync(RefreshAsync);
+    partial void OnSearchTextChanged(string value) => ApplyCustomerFilter();
 
     /* Prepara formulario para nuevo cliente. */
     [RelayCommand]
@@ -104,7 +104,16 @@ public partial class CustomersViewModel : ViewModelBase
     /* Actualiza clientes usando filtro actual. */
     private async Task RefreshAsync()
     {
-        ReplaceItems(Customers, await _clienteService.BuscarAsync(SearchText));
+        _customerCatalog = await _clienteService.ObtenerTodosAsync();
+        ApplyCustomerFilter();
+    }
+
+    private void ApplyCustomerFilter()
+    {
+        var search = SearchText.Trim();
+        int? id = int.TryParse(search, out var number) ? number : null;
+        ReplaceItems(Customers, _customerCatalog.Where(customer => ClienteService.CoincideConBusqueda(customer, search))
+            .OrderByDescending(customer => customer.ClienteID == id));
         SelectedCustomer = null;
     }
 }

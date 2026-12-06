@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SistemaRocaMaya.Factories;
 using SistemaRocaMaya.Models;
+using SistemaRocaMaya.Services;
 using SistemaRocaMaya.Services.Interfaces;
 
 namespace SistemaRocaMaya.ViewModels;
@@ -24,12 +25,10 @@ Atributos:
 Métodos:
 - SuppliersViewModel(): Recibe servicios para gestionar proveedores.
 - LoadAsync(): Carga proveedores usando filtro actual.
-- SearchAsync(): Busca proveedores usando filtro actual.
 - OnSelectedSupplierChanged(): Limpia compras al cambiar proveedor.
 - New(): Prepara formulario para nuevo proveedor.
 - Edit(): Copia proveedor seleccionado para edición.
 - SaveAsync(): Guarda proveedor mediante servicio correspondiente.
-- LoadPurchasesAsync(): Carga compras del proveedor seleccionado.
 - RefreshAsync(): Actualiza proveedores usando filtro actual.
 */
 public partial class SuppliersViewModel : ViewModelBase
@@ -54,6 +53,8 @@ public partial class SuppliersViewModel : ViewModelBase
     [ObservableProperty]
     private DateTime _endDate = DateTime.Today;
 
+    private IReadOnlyList<Proveedor> _supplierCatalog = [];
+
     public ObservableCollection<FacturaCompra> SelectedSupplierPurchases { get; } = [];
 
     /* Recibe servicios para gestionar proveedores. */
@@ -68,9 +69,7 @@ public partial class SuppliersViewModel : ViewModelBase
     [RelayCommand]
     public override Task LoadAsync() => RunAsync(RefreshAsync);
 
-    /* Busca proveedores usando filtro actual. */
-    [RelayCommand]
-    public Task SearchAsync() => RunAsync(RefreshAsync);
+    partial void OnSearchTextChanged(string value) => ApplySupplierFilter();
 
     /* Limpia compras al cambiar proveedor. */
     partial void OnSelectedSupplierChanged(Proveedor? value) => SelectedSupplierPurchases.Clear();
@@ -133,8 +132,16 @@ public partial class SuppliersViewModel : ViewModelBase
     private async Task RefreshAsync()
     {
         RequireManager();
-        ReplaceItems(Suppliers, await _proveedorService.BuscarAsync(SearchText));
-        SelectedSupplierPurchases.Clear();
+        _supplierCatalog = await _proveedorService.ObtenerTodosAsync();
+        ApplySupplierFilter();
+    }
+
+    private void ApplySupplierFilter()
+    {
+        var search = SearchText.Trim();
+        int? id = int.TryParse(search, out var number) ? number : null;
+        ReplaceItems(Suppliers, _supplierCatalog.Where(supplier => ProveedorService.CoincideConBusqueda(supplier, search))
+            .OrderByDescending(supplier => supplier.ProveedorID == id));
         SelectedSupplier = null;
     }
 }

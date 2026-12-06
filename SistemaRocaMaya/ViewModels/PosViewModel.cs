@@ -65,6 +65,9 @@ public partial class PosViewModel : ViewModelBase
     private string _searchText = "";
 
     [ObservableProperty]
+    private string _customerSearchText = "";
+
+    [ObservableProperty]
     private Cliente? _selectedCustomer;
 
     [ObservableProperty]
@@ -94,6 +97,7 @@ public partial class PosViewModel : ViewModelBase
     public ObservableCollection<Producto> Products { get; } = [];
     public ICollectionView FilteredProducts { get; }
     public ObservableCollection<Cliente> Customers { get; } = [];
+    public ICollectionView FilteredCustomers { get; }
     public ObservableCollection<CartItemViewModel> CartItems { get; } = [];
     public IReadOnlyList<TipoPago> PaymentMethods { get; } = Enum.GetValues<TipoPago>();
     public bool IsCashOpen => ActiveCashSession is not null;
@@ -114,6 +118,9 @@ public partial class PosViewModel : ViewModelBase
         _configuracionService = configuracionService;
         FilteredProducts = CollectionViewSource.GetDefaultView(Products);
         FilteredProducts.Filter = MatchesSearch;
+        FilteredCustomers = CollectionViewSource.GetDefaultView(Customers);
+        FilteredCustomers.Filter = item => item is Cliente customer &&
+            (ReferenceEquals(customer, SelectedCustomer) || ClienteService.CoincideConBusqueda(customer, CustomerSearchText.Trim()));
     }
 
     /* Carga productos, clientes y caja. */
@@ -124,6 +131,8 @@ public partial class PosViewModel : ViewModelBase
         ReplaceItems(Customers, await _clienteService.ObtenerTodosAsync()));
 
     partial void OnSearchTextChanged(string value) => FilteredProducts.Refresh();
+
+    partial void OnCustomerSearchTextChanged(string value) => FilteredCustomers.Refresh();
 
     /* Filtra los productos cargados sin consultar la base en cada pulsación. */
     private bool MatchesSearch(object item) => ProductoService.CoincideConBusqueda((Producto)item, SearchText.Trim());

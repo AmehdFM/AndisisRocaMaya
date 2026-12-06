@@ -70,16 +70,11 @@
                     <ComboBox ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" AutomationProperties.Name="Año"
                               MinWidth="84" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                 </StackPanel>
-                <Button Style="{StaticResource ModuleFilterPrimaryButton}" Content="Actualizar" Command="{Binding RefreshCommand}"
-                        Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                 <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportCommand}"
                         Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                 <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintCommand}" />
             </WrapPanel>
             <TextBlock Text="{Binding AppliedCriteria}" TextWrapping="Wrap" Style="{StaticResource ReportMetadataText}" AutomationProperties.LiveSetting="Polite" />
-            <TextBlock Text="Pulsa Actualizar para aplicar los filtros." TextWrapping="Wrap"
-                       Visibility="{Binding HasPendingFilters, Converter={StaticResource BoolVisibility}}"
-                       Foreground="{StaticResource RocaMaya.Color.Status.Warning.Foreground.Brush}" />
             <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Style="{StaticResource ReportMetadataText}"
                        AutomationProperties.LiveSetting="Polite" />
         </StackPanel>

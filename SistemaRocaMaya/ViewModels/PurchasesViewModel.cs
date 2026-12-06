@@ -40,8 +40,6 @@ Métodos:
 - AddProduct(): Agrega producto al detalle pendiente.
 - RemoveProduct(): Retira detalle de compra pendiente.
 - RegisterPurchaseAsync(): Registra compra y actualiza consultas.
-- SearchPurchasesAsync(): Consulta compras del período seleccionado.
-- LoadReportAsync(): Carga historial comparativo del proveedor.
 - ExportPurchaseReportAsync(): Exporta historial de compras seleccionado.
 - PrintPurchaseReportAsync(): Imprime historial de compras seleccionado.
 - RefreshPurchasesAsync(): Actualiza compras del período consultado.
@@ -94,6 +92,7 @@ public partial class PurchasesViewModel : ViewModelBase
     public ObservableCollection<PurchaseEntryViewModel> ProductRows { get; } = [];
     public ObservableCollection<CompraReciente> Purchases { get; } = [];
     private ReportSnapshot<HistorialCompraProveedor>? _appliedPurchaseReport;
+    private IReadOnlyList<HistorialCompraProveedor>? _purchaseReportSource;
 
     public ObservableCollection<HistorialCompraProveedor> PurchaseCostRows { get; } = [];
     public IReadOnlyList<TipoPago> PaymentMethods { get; } = Enum.GetValues<TipoPago>();
@@ -145,10 +144,29 @@ public partial class PurchasesViewModel : ViewModelBase
 
     partial void OnSelectedSupplierChanged(Proveedor? value) => FilterProducts();
 
-    partial void OnSelectedReportSupplierChanged(Proveedor? value) => _appliedPurchaseReport = null;
-    partial void OnReportStartDateChanged(DateTime value) => _appliedPurchaseReport = null;
-    partial void OnReportEndDateChanged(DateTime value) => _appliedPurchaseReport = null;
-    partial void OnReportProductSearchTextChanged(string value) => _appliedPurchaseReport = null;
+    partial void OnSelectedReportSupplierChanged(Proveedor? value) => OnHistoryCriteriaChanged();
+    partial void OnReportStartDateChanged(DateTime value) => OnHistoryCriteriaChanged();
+    partial void OnReportEndDateChanged(DateTime value) => OnHistoryCriteriaChanged();
+    partial void OnReportProductSearchTextChanged(string value) => ApplyReportFilter();
+
+    private void OnHistoryCriteriaChanged()
+    {
+        _purchaseReportSource = null;
+        _appliedPurchaseReport = null;
+        PurchaseCostRows.Clear();
+        if (!IsBusy) ScheduleFilterRefresh(RefreshHistoryAsync);
+    }
+
+    private Task RefreshHistoryAsync() => RunAsync(async () =>
+    {
+        RequireManager();
+        await RefreshPurchasesAsync();
+        if (SelectedReportSupplier is not null) await ApplyReportAsync();
+    });
+
+    internal Task LoadHistoryIfNeededAsync() => SelectedReportSupplier is not null && _purchaseReportSource is null
+        ? RefreshHistoryAsync()
+        : Task.CompletedTask;
 
     partial void OnSelectedProductChanged(Producto? value)
     {
@@ -167,6 +185,7 @@ public partial class PurchasesViewModel : ViewModelBase
     public Task OpenSupplierHistoryAsync(int supplierId, DateTime from, DateTime to) => RunAsync(async () =>
     {
         RequireManager();
+        CancelPendingFilterRefresh();
         await RefreshSuppliersAsync();
         _appliedPurchaseReport = null;
         PurchaseCostRows.Clear();
@@ -174,6 +193,7 @@ public partial class PurchasesViewModel : ViewModelBase
         ReportStartDate = from;
         ReportEndDate = to;
         ReportProductSearchText = "";
+        await RefreshPurchasesAsync();
         await ApplyReportAsync();
     });
 
@@ -257,7 +277,9 @@ public partial class PurchasesViewModel : ViewModelBase
             .Where(row => row.SalePrice != row.Product.PrecioVenta)
             .ToDictionary(row => row.Product.ProductoID, row => row.SalePrice.GetValueOrDefault());
         await _compraService.RegistrarAsync(invoice, lines, salePrices);
+        _purchaseReportSource = null;
         _appliedPurchaseReport = null;
+        PurchaseCostRows.Clear();
         ProductRows.Clear();
         await RefreshPurchasesAsync();
         await RefreshProductsAsync();
@@ -265,23 +287,26 @@ public partial class PurchasesViewModel : ViewModelBase
         StatusMessage = "Compra registrada.";
     });
 
-    /* Consulta compras del período seleccionado. */
-    [RelayCommand]
-    public Task SearchPurchasesAsync() => RunAsync(async () =>
-    {
-        RequireManager();
-        await RefreshPurchasesAsync();
-    });
-
-    /* Carga historial comparativo del proveedor. */
-    [RelayCommand]
-    public Task LoadReportAsync() => RunAsync(ApplyReportAsync);
-
     private async Task ApplyReportAsync()
     {
-        var snapshot = await QueryPurchaseReportAsync();
-        ReplaceItems(PurchaseCostRows, snapshot.Rows);
-        _appliedPurchaseReport = snapshot;
+        var supplier = SelectedReportSupplier ?? throw new InvalidOperationException("Selecciona el proveedor del reporte.");
+        var from = DateOnly.FromDateTime(ReportStartDate);
+        var to = DateOnly.FromDateTime(ReportEndDate);
+        _purchaseReportSource = await _reporteService.ObtenerHistorialComprasProveedorAsync(supplier.ProveedorID, from, to);
+        ApplyReportFilter();
+    }
+
+    private void ApplyReportFilter()
+    {
+        if (_purchaseReportSource is null || SelectedReportSupplier is not { } supplier) return;
+        var from = ReportStartDate;
+        var to = ReportEndDate;
+        var search = ReportProductSearchText.Trim();
+        var criteria = $"{supplier.Nombre} · {from:dd/MM/yyyy} – {to:dd/MM/yyyy}";
+        if (search.Length > 0) criteria += $" · Producto: {search}";
+        var rows = _purchaseReportSource.Where(row => row.ProductoNombre.Contains(search, StringComparison.OrdinalIgnoreCase)).ToArray();
+        ReplaceItems(PurchaseCostRows, rows);
+        _appliedPurchaseReport = new(criteria, rows);
     }
 
     /* Exporta historial de compras seleccionado. */
@@ -302,21 +327,6 @@ public partial class PurchasesViewModel : ViewModelBase
         var supplierNames = Suppliers.ToDictionary(supplier => supplier.ProveedorID, supplier => supplier.Nombre);
         ReplaceItems(Purchases, purchases.Select(purchase => new CompraReciente(purchase,
             purchase.ProveedorID is int id ? supplierNames.GetValueOrDefault(id) ?? $"Proveedor {id}" : "Sin proveedor")));
-    }
-
-    /* Consulta compras filtradas por producto. */
-    private async Task<ReportSnapshot<HistorialCompraProveedor>> QueryPurchaseReportAsync()
-    {
-        RequireManager();
-        var supplier = SelectedReportSupplier ?? throw new InvalidOperationException("Selecciona el proveedor del reporte.");
-        var from = DateOnly.FromDateTime(ReportStartDate);
-        var to = DateOnly.FromDateTime(ReportEndDate);
-        var search = ReportProductSearchText.Trim();
-        var criteria = $"{supplier.Nombre} · {from:dd/MM/yyyy} – {to:dd/MM/yyyy}";
-        if (search.Length > 0) criteria += $" · Producto: {search}";
-        var rows = await _reporteService.ObtenerHistorialComprasProveedorAsync(supplier.ProveedorID, from, to);
-        return new(criteria, rows.Where(row =>
-            row.ProductoNombre.Contains(search, StringComparison.OrdinalIgnoreCase)).ToArray());
     }
 
     /* Construye documento histórico del proveedor. */

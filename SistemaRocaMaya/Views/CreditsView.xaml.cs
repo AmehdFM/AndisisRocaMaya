@@ -11,6 +11,7 @@ public partial class CreditsView : UserControl
     public CreditsView()
     {
         InitializeComponent();
+        Unloaded += (_, _) => (DataContext as CreditsViewModel)?.CancelPendingFilterRefresh();
     }
 
     /* Carga créditos del cliente seleccionado. */
@@ -22,8 +23,10 @@ public partial class CreditsView : UserControl
 
     private async void CreditTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (ReferenceEquals(e.Source, CreditTabs) && CreditTabs.SelectedItem == AgingTab &&
-            DataContext is CreditsViewModel { IsManager: true, IsBusy: false } viewModel)
+        if (!ReferenceEquals(e.Source, CreditTabs) || DataContext is not CreditsViewModel viewModel) return;
+        if (CreditTabs.SelectedItem != AgingTab)
+            viewModel.CancelPendingFilterRefresh();
+        else if (viewModel.IsManager && !viewModel.IsBusy)
             await viewModel.LoadAgingAsync();
     }
 

@@ -27,7 +27,6 @@ public partial class AccountingViewModel : ViewModelBase
     [ObservableProperty] private CuentaContable? _selectedAccount;
     [ObservableProperty] private AccountingIndicatorViewModel? _selectedIndicator;
     [ObservableProperty] private string _appliedCriteria = "";
-    [ObservableProperty] private bool _hasPendingFilters;
     [ObservableProperty] private decimal _ledgerDebits;
     [ObservableProperty] private decimal _ledgerCredits;
     [ObservableProperty] private decimal _ledgerBalance;
@@ -80,8 +79,7 @@ public partial class AccountingViewModel : ViewModelBase
         await RefreshSectionAsync();
     });
 
-    [RelayCommand]
-    public Task RefreshAsync() => RunAsync(RefreshSectionAsync);
+    private Task RefreshAsync() => RunAsync(RefreshSectionAsync);
 
     public void SelectSection(string section)
     {
@@ -91,9 +89,9 @@ public partial class AccountingViewModel : ViewModelBase
 
     partial void OnSelectedSectionChanged(string value)
     {
+        CancelPendingFilterRefresh();
         _buildReport = null;
         AppliedCriteria = "";
-        HasPendingFilters = false;
     }
 
     partial void OnStartDateChanged(DateTime value) => InvalidateReport();
@@ -106,7 +104,7 @@ public partial class AccountingViewModel : ViewModelBase
     private void InvalidateReport()
     {
         _buildReport = null;
-        HasPendingFilters = AppliedCriteria.Length > 0;
+        if (!IsBusy) ScheduleFilterRefresh(RefreshAsync);
     }
 
     [RelayCommand]
@@ -118,6 +116,7 @@ public partial class AccountingViewModel : ViewModelBase
     private async Task<ReportDocument> CreateReportAsync()
     {
         RequireManager();
+        CancelPendingFilterRefresh();
         if (_buildReport is null) await RefreshSectionAsync();
         return _buildReport!(await GetReportIssuerAsync(_configuracionService));
     }
@@ -146,7 +145,6 @@ public partial class AccountingViewModel : ViewModelBase
                 await LoadPositionAsync(lastDay);
                 break;
         }
-        HasPendingFilters = false;
     }
 
     private async Task LoadIndicatorsAsync()

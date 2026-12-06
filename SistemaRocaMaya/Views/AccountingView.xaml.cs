@@ -17,16 +17,17 @@ public partial class AccountingView : UserControl
         RocaMayaTokens.Color.Chart.Palette.Mint.Strong
     ];
 
-    public AccountingView() => InitializeComponent();
+    public AccountingView()
+    {
+        InitializeComponent();
+        Unloaded += (_, _) => (DataContext as AccountingViewModel)?.CancelPendingFilterRefresh();
+    }
 
-    private async void LedgerAccount_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void LedgerAccount_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (sender is ListBox { IsVisible: true, SelectedItem: CuentaContable account } &&
             DataContext is AccountingViewModel { SelectedSection: "Libro mayor", IsBusy: false } viewModel)
-        {
             viewModel.SelectedAccount = account;
-            await viewModel.RefreshAsync();
-        }
     }
 
     private void Plot_Loaded(object sender, RoutedEventArgs e) => DrawPlot((WpfPlot)sender);

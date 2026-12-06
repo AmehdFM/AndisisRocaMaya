@@ -50,6 +50,15 @@ public class ProveedorService : IProveedorService
             .OrderByDescending(e => e.ProveedorID == id).ThenBy(e => e.Nombre).ToListAsync();
     }
 
+    internal static bool CoincideConBusqueda(Proveedor proveedor, string texto) =>
+        texto.Length == 0 ||
+        (int.TryParse(texto, out var id) && proveedor.ProveedorID == id) ||
+        proveedor.Nombre?.Contains(texto, StringComparison.OrdinalIgnoreCase) == true ||
+        proveedor.ProveedorCodigo?.Contains(texto, StringComparison.OrdinalIgnoreCase) == true ||
+        proveedor.RTN?.Contains(texto, StringComparison.OrdinalIgnoreCase) == true ||
+        proveedor.Telefono?.Contains(texto, StringComparison.OrdinalIgnoreCase) == true ||
+        proveedor.Correo?.Contains(texto, StringComparison.OrdinalIgnoreCase) == true;
+
     /* Registra proveedores nuevos previamente validados. */
     public async Task<Proveedor> CrearAsync(Proveedor proveedor)
     {
