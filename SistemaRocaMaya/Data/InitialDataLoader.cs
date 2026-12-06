@@ -12,7 +12,7 @@ Métodos:
 - LoadAsync: Carga datos iniciales mediante transacción.
 - LoadConfigurationAsync: Crea configuración inicial cuando falta.
 - LoadAdministratorAsync: Crea administrador cuando faltan usuarios.
-- LoadAccountsAsync: Completa catálogo jerárquico de cuentas.
+- LoadAccountsAsync: Completa el catálogo de cuentas operativas.
 - LoadCurrentPeriodAsync: Crea período actual sin superposiciones.
 */
 public static class InitialDataLoader
@@ -77,84 +77,25 @@ public static class InitialDataLoader
         });
     }
 
-    /* Completa catálogo jerárquico de cuentas. */
     private static async Task LoadAccountsAsync(AppDbContext context)
     {
-        var catalog = new (string Code, string Name, TipoCuenta Type, NaturalezaCuenta Nature, string? Parent)[]
-        {
-            ("1", "Activos", TipoCuenta.Activo, NaturalezaCuenta.Deudora, null),
-            ("11", "Activos corrientes", TipoCuenta.Activo, NaturalezaCuenta.Deudora, "1"),
-            ("1101", "Caja", TipoCuenta.Activo, NaturalezaCuenta.Deudora, "11"),
-            ("1102", "Cuentas por cobrar a clientes", TipoCuenta.Activo, NaturalezaCuenta.Deudora, "11"),
-            ("1103", "Inventario de mercadería", TipoCuenta.Activo, NaturalezaCuenta.Deudora, "11"),
-            ("1104", "ISV de compras", TipoCuenta.Activo, NaturalezaCuenta.Deudora, "11"),
-            ("1105", "Pagos anticipados", TipoCuenta.Activo, NaturalezaCuenta.Deudora, "11"),
-            ("12", "Activos no corrientes", TipoCuenta.Activo, NaturalezaCuenta.Deudora, "1"),
-            ("1201", "Mobiliario y equipo", TipoCuenta.Activo, NaturalezaCuenta.Deudora, "12"),
-            ("1202", "Equipo de cómputo", TipoCuenta.Activo, NaturalezaCuenta.Deudora, "12"),
-            ("1203", "Depreciación acumulada", TipoCuenta.Activo, NaturalezaCuenta.Acreedora, "12"),
-            ("2", "Pasivos", TipoCuenta.Pasivo, NaturalezaCuenta.Acreedora, null),
-            ("21", "Pasivos corrientes", TipoCuenta.Pasivo, NaturalezaCuenta.Acreedora, "2"),
-            ("2101", "Cuentas por pagar a proveedores", TipoCuenta.Pasivo, NaturalezaCuenta.Acreedora, "21"),
-            ("2102", "ISV de ventas", TipoCuenta.Pasivo, NaturalezaCuenta.Acreedora, "21"),
-            ("2103", "Otras cuentas por pagar", TipoCuenta.Pasivo, NaturalezaCuenta.Acreedora, "21"),
-            ("22", "Pasivos no corrientes", TipoCuenta.Pasivo, NaturalezaCuenta.Acreedora, "2"),
-            ("2201", "Préstamos a largo plazo", TipoCuenta.Pasivo, NaturalezaCuenta.Acreedora, "22"),
-            ("3", "Patrimonio", TipoCuenta.Patrimonio, NaturalezaCuenta.Acreedora, null),
-            ("31", "Patrimonio del propietario", TipoCuenta.Patrimonio, NaturalezaCuenta.Acreedora, "3"),
-            ("3101", "Capital social", TipoCuenta.Patrimonio, NaturalezaCuenta.Acreedora, "31"),
-            ("3102", "Aportaciones del propietario", TipoCuenta.Patrimonio, NaturalezaCuenta.Acreedora, "31"),
-            ("3103", "Retiros del propietario", TipoCuenta.Patrimonio, NaturalezaCuenta.Deudora, "31"),
-            ("3104", "Resultados acumulados", TipoCuenta.Patrimonio, NaturalezaCuenta.Acreedora, "31"),
-            ("4", "Ingresos", TipoCuenta.Ingreso, NaturalezaCuenta.Acreedora, null),
-            ("41", "Ingresos del negocio", TipoCuenta.Ingreso, NaturalezaCuenta.Acreedora, "4"),
-            ("4101", "Ingresos por ventas", TipoCuenta.Ingreso, NaturalezaCuenta.Acreedora, "41"),
-            ("4102", "Ingresos por intereses cobrados", TipoCuenta.Ingreso, NaturalezaCuenta.Acreedora, "41"),
-            ("4103", "Ingresos por comisiones", TipoCuenta.Ingreso, NaturalezaCuenta.Acreedora, "41"),
-            ("4104", "Otros ingresos", TipoCuenta.Ingreso, NaturalezaCuenta.Acreedora, "41"),
-            ("4105", "Devoluciones y descuentos sobre ventas", TipoCuenta.Ingreso, NaturalezaCuenta.Deudora, "41"),
-            ("5", "Costos", TipoCuenta.Costo, NaturalezaCuenta.Deudora, null),
-            ("51", "Costo de la mercadería", TipoCuenta.Costo, NaturalezaCuenta.Deudora, "5"),
-            ("5101", "Costo de ventas", TipoCuenta.Costo, NaturalezaCuenta.Deudora, "51"),
-            ("6", "Gastos", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, null),
-            ("61", "Gastos operativos", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "6"),
-            ("6101", "Alquiler", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "61"),
-            ("6102", "Servicios públicos", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "61"),
-            ("6103", "Sueldos y salarios", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "61"),
-            ("6104", "Transporte y fletes", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "61"),
-            ("6105", "Mantenimiento y reparaciones", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "61"),
-            ("6106", "Papelería e insumos", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "61"),
-            ("6107", "Depreciación", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "61"),
-            ("6108", "Pérdidas y mermas de inventario", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "61"),
-            ("6109", "Otros gastos operativos", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "61"),
-            ("62", "Gastos financieros", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "6"),
-            ("6201", "Intereses pagados", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "62"),
-            ("6202", "Comisiones financieras", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "62"),
-            ("63", "Impuestos y tasas", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "6"),
-            ("6301", "Gastos por impuestos y tasas", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "63")
-        };
-
-        await context.CuentaContable.Where(account => account.CuentaContableCodigo == "3101" && account.Nombre == "Capital inicial")
-            .ExecuteUpdateAsync(accounts => accounts.SetProperty(account => account.Nombre, "Capital social"));
-
-        var existing = await context.CuentaContable.AsNoTracking()
+        var existing = await context.CuentaContable
+            .Where(account => CatalogoContable.Codigos.Contains(account.CuentaContableCodigo!))
             .ToDictionaryAsync(account => account.CuentaContableCodigo!);
-        foreach (var item in catalog)
+        foreach (var item in CatalogoContable.Cuentas)
         {
-            if (existing.ContainsKey(item.Code)) continue;
-            var account = new CuentaContable
+            if (!existing.TryGetValue(item.Codigo, out var account))
             {
-                CuentaContableCodigo = item.Code,
-                Nombre = item.Name,
-                TipoCuenta = item.Type,
-                Naturaleza = item.Nature,
-                CuentaPadreID = item.Parent is null ? null : existing[item.Parent].CuentaContableID,
-                EsCuentaSistema = true,
-                Activa = true
-            };
-            context.CuentaContable.Add(account);
-            await context.SaveChangesAsync();
-            existing.Add(item.Code, account);
+                account = new CuentaContable { CuentaContableCodigo = item.Codigo };
+                context.CuentaContable.Add(account);
+            }
+
+            account.Nombre = item.Nombre;
+            account.TipoCuenta = item.Tipo;
+            account.Naturaleza = item.Naturaleza;
+            account.CuentaPadreID = null;
+            account.EsCuentaSistema = true;
+            account.Activa = true;
         }
     }
 

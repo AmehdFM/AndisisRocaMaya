@@ -84,7 +84,9 @@ public class ReporteService : IReporteService
         ValidarPeriodo(desde, hasta);
         var cuenta = await _context.CuentaContable.AsNoTracking().SingleOrDefaultAsync(c => c.CuentaContableID == cuentaId)
             ?? throw new InvalidOperationException("Cuenta contable no encontrada.");
-        var diario = (await ObtenerDiarioHastaAsync(hasta)).Where(f => f.CuentaContableID == cuentaId).ToArray();
+        var gastosOperativos = cuenta.CuentaContableCodigo == CatalogoContable.GastosOperativos;
+        var diario = (await ObtenerDiarioHastaAsync(hasta)).Where(f => f.CuentaContableID == cuentaId
+            || (gastosOperativos && CatalogoContable.GastosOperativosHistoricos.Contains(f.CuentaCodigo))).ToArray();
         var inicio = desde.ToDateTime(TimeOnly.MinValue);
         /* Calcula importe según naturaleza contable. */
         decimal Movimiento(FilaDiario fila) => cuenta.Naturaleza == NaturalezaCuenta.Deudora
@@ -257,11 +259,13 @@ public class ReporteService : IReporteService
             .Sum(c => c.Debe - c.Haber);
         var pasivoCorriente = cierre.Cuentas.Where(c => c.TipoCuenta == TipoCuenta.Pasivo && c.Codigo.StartsWith("21"))
             .Sum(c => c.Haber - c.Debe);
-        var inventario = cierre.Cuentas.Where(c => c.Codigo == ContabilidadService.CuentaInventario)
+        var inventario = cierre.Cuentas.Where(c => c.Codigo == CatalogoContable.Inventario)
             .Sum(c => c.Debe - c.Haber);
+        var ventasNetas = resultados.Cuentas.Where(c => c.TipoCuenta == TipoCuenta.Ingreso && !CatalogoContable.EsOtroIngreso(c.Codigo))
+            .Sum(c => c.Haber - c.Debe);
         return new IndicadorFinanciero[]
         {
-            new("Margen bruto", Dividir(resultados.Ingresos - resultados.Costos, resultados.Ingresos, 100m), "%"),
+            new("Margen bruto", Dividir(ventasNetas - resultados.Costos, ventasNetas, 100m), "%"),
             new("Margen neto", Dividir(resultados.UtilidadNeta, resultados.Ingresos, 100m), "%"),
             new("Liquidez corriente", Dividir(activoCorriente, pasivoCorriente), "veces"),
             new("Prueba ácida", Dividir(activoCorriente - inventario, pasivoCorriente), "veces"),

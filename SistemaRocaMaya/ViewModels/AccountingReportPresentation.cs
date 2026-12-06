@@ -83,7 +83,7 @@ internal static class AccountingReportPresentation
     }
 
     private static bool OtherIncome(SaldoCuentaReporte account) =>
-        account.TipoCuenta == TipoCuenta.Ingreso && account.Codigo is "4102" or "4104";
+        account.TipoCuenta == TipoCuenta.Ingreso && CatalogoContable.EsOtroIngreso(account.Codigo);
 
     private static bool OtherExpense(SaldoCuentaReporte account) =>
         account.TipoCuenta == TipoCuenta.Gasto && account.Nombre.StartsWith("Otros gastos", StringComparison.OrdinalIgnoreCase) &&
