@@ -72,7 +72,7 @@ public partial class PurchasesView : UserControl
     private void AddToCart_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is PurchasesViewModel viewModel && !Validation.GetHasError(QuantityInput) &&
-            !Validation.GetHasError(UnitCostInput))
+            !Validation.GetHasError(UnitCostInput) && !Validation.GetHasError(SalePriceInput))
             viewModel.AddProduct();
     }
 

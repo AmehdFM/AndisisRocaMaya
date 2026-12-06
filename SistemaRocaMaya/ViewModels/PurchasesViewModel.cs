@@ -76,6 +76,9 @@ public partial class PurchasesViewModel : ViewModelBase
     private decimal _unitCost;
 
     [ObservableProperty]
+    private decimal? _salePrice;
+
+    [ObservableProperty]
     private string _reportProductSearchText = "";
 
     [ObservableProperty]
@@ -85,8 +88,6 @@ public partial class PurchasesViewModel : ViewModelBase
     private DateTime _reportEndDate = DateTime.Today;
 
     private IReadOnlyList<Producto> _catalog = [];
-
-    public decimal LineSubtotal => Quantity * UnitCost;
 
     public ObservableCollection<Proveedor> Suppliers { get; } = [];
     public ObservableCollection<Producto> Products { get; } = [];
@@ -149,9 +150,12 @@ public partial class PurchasesViewModel : ViewModelBase
     partial void OnReportEndDateChanged(DateTime value) => _appliedPurchaseReport = null;
     partial void OnReportProductSearchTextChanged(string value) => _appliedPurchaseReport = null;
 
-    partial void OnSelectedProductChanged(Producto? value) => UnitCost = value?.Costo ?? 0m;
-    partial void OnQuantityChanged(int value) => OnPropertyChanged(nameof(LineSubtotal));
-    partial void OnUnitCostChanged(decimal value) => OnPropertyChanged(nameof(LineSubtotal));
+    partial void OnSelectedProductChanged(Producto? value)
+    {
+        UnitCost = value?.Costo ?? 0m;
+        SalePrice = value is null ? null :
+            ProductRows.LastOrDefault(row => row.Product.ProductoID == value.ProductoID)?.SalePrice ?? value.PrecioVenta;
+    }
 
     public Task SelectNewProductAsync(int productId) => RunAsync(async () =>
     {
@@ -184,12 +188,17 @@ public partial class PurchasesViewModel : ViewModelBase
         var supplierId = SelectedSupplier?.ProveedorID;
         var productId = SelectedProduct?.ProductoID;
         var unitCost = UnitCost;
+        var salePrice = SalePrice;
         var matches = supplierId is int id
             ? _catalog.Where(product => product.ProveedorID == id).ToArray()
             : [];
         ReplaceItems(Products, matches);
         SelectedProduct = matches.FirstOrDefault(product => product.ProductoID == productId);
-        if (SelectedProduct is not null) UnitCost = unitCost;
+        if (SelectedProduct is not null)
+        {
+            UnitCost = unitCost;
+            SalePrice = salePrice;
+        }
     }
 
     /* Agrega producto al detalle pendiente. */
@@ -203,9 +212,15 @@ public partial class PurchasesViewModel : ViewModelBase
             StatusMessage = "Selecciona un producto del proveedor e indica una cantidad y un costo válidos.";
             return;
         }
-        ProductRows.Add(new(SelectedProduct, Quantity, UnitCost));
+        if (SalePrice is decimal price && (price <= 0 || decimal.Round(price, 2) != price))
+        {
+            StatusMessage = "Indica un precio de venta positivo con hasta dos decimales.";
+            return;
+        }
+        ProductRows.Add(new(SelectedProduct, Quantity, UnitCost, SalePrice));
         Quantity = 1;
         UnitCost = SelectedProduct.Costo ?? 0m;
+        StatusMessage = "";
     }
 
     /* Retira detalle de compra pendiente. */
@@ -236,11 +251,17 @@ public partial class PurchasesViewModel : ViewModelBase
             Cantidad = row.Quantity,
             CostoUnitario = row.UnitCost
         }).ToArray();
-        await _compraService.RegistrarAsync(invoice, lines);
+        var salePrices = ProductRows.Where(row => row.SalePrice.HasValue)
+            .GroupBy(row => row.Product.ProductoID)
+            .Select(group => group.Last())
+            .Where(row => row.SalePrice != row.Product.PrecioVenta)
+            .ToDictionary(row => row.Product.ProductoID, row => row.SalePrice.GetValueOrDefault());
+        await _compraService.RegistrarAsync(invoice, lines, salePrices);
         _appliedPurchaseReport = null;
         ProductRows.Clear();
         await RefreshPurchasesAsync();
         await RefreshProductsAsync();
+        SalePrice = SelectedProduct?.PrecioVenta;
         StatusMessage = "Compra registrada.";
     });
 

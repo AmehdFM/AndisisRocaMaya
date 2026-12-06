@@ -62,7 +62,7 @@ public class ApplicationFactory : IDisposable
         _cash = new CajaService(_context);
         _accounting = new ContabilidadService(_context);
         _credits = new CreditoService(_context, _cash, _accounting);
-        _purchases = new CompraService(_context, _inventory, _cash, _accounting);
+        _purchases = new CompraService(_context, _inventory, _cash, _accounting, _products);
         _sales = new VentaService(_context, _inventory, _credits, _cash, _accounting);
         _reports = new ReporteService(_context);
     }

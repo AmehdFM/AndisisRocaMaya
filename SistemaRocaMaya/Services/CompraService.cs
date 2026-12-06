@@ -12,13 +12,14 @@ Atributos:
 - _inventarioService: Servicio responsable del inventario comercial.
 - _cajaService: Servicio responsable del efectivo operativo.
 - _contabilidadService: Servicio responsable del registro contable.
+- _productoService: Servicio responsable de los precios del catálogo.
 Métodos:
-- CompraService(AppDbContext context, IInventarioService inventarioService, ICajaService cajaService, IContabilidadService contabilidadService): Conecta compras con sus dependencias.
+- CompraService: Conecta compras con sus dependencias.
 - ObtenerPorIdAsync(int facturaCompraId): Consulta compras mediante identificador único.
 - ObtenerDetalleAsync(int facturaCompraId): Consulta detalles ordenados por factura.
 - ObtenerPorPeriodoAsync(DateOnly desde, DateOnly hasta): Consulta facturas dentro del período.
 - ObtenerPorProveedorAsync(int proveedorId, DateOnly desde, DateOnly hasta): Filtra compras del proveedor seleccionado.
-- RegistrarAsync(FacturaCompra factura, IReadOnlyList<FacturaCompraDetalle> detalles): Registra compra coordinando operaciones asociadas.
+- RegistrarAsync: Registra la compra y los cambios de precio de sus productos.
 */
 public class CompraService : ICompraService
 {
@@ -26,15 +27,17 @@ public class CompraService : ICompraService
     private readonly IInventarioService _inventarioService;
     private readonly ICajaService _cajaService;
     private readonly IContabilidadService _contabilidadService;
+    private readonly IProductoService _productoService;
 
     /* Conecta compras con sus dependencias. */
     public CompraService(AppDbContext context, IInventarioService inventarioService,
-        ICajaService cajaService, IContabilidadService contabilidadService)
+        ICajaService cajaService, IContabilidadService contabilidadService, IProductoService productoService)
     {
         _context = context;
         _inventarioService = inventarioService;
         _cajaService = cajaService;
         _contabilidadService = contabilidadService;
+        _productoService = productoService;
     }
 
     /* Consulta compras mediante identificador único. */
@@ -64,11 +67,18 @@ public class CompraService : ICompraService
     }
 
     /* Registra compra coordinando operaciones asociadas. */
-    public Task<FacturaCompra> RegistrarAsync(FacturaCompra factura, IReadOnlyList<FacturaCompraDetalle> detalles) =>
+    public Task<FacturaCompra> RegistrarAsync(FacturaCompra factura, IReadOnlyList<FacturaCompraDetalle> detalles,
+        IReadOnlyDictionary<int, decimal>? preciosVenta = null) =>
         OperacionDatos.EjecutarAsync(_context, async () =>
         {
             if (factura.FacturaCompraID != 0 || detalles.Count == 0)
                 throw new ArgumentException("La compra debe ser nueva y contener productos.");
+            if (preciosVenta is { Count: > 0 })
+            {
+                var productosComprados = detalles.Select(detalle => detalle.ProductoID).ToHashSet();
+                if (preciosVenta.Keys.Any(id => !productosComprados.Contains(id)))
+                    throw new ArgumentException("Solo se puede cambiar el precio de los productos incluidos en la compra.");
+            }
             if (factura.TipoPago is not TipoPago tipo || !Enum.IsDefined(tipo))
                 throw new ArgumentException("Selecciona un tipo de pago válido.");
             if (!await _context.Proveedor.AnyAsync(p => p.ProveedorID == factura.ProveedorID))
@@ -113,6 +123,11 @@ public class CompraService : ICompraService
             await _context.SaveChangesAsync();
             foreach (var detalle in detalles)
                 await _inventarioService.RegistrarEntradaAsync(detalle);
+            if (preciosVenta is not null)
+            {
+                foreach (var (productoId, precio) in preciosVenta)
+                    await _productoService.CambiarPrecioVentaAsync(productoId, precio);
+            }
             if (tipo == TipoPago.Contado)
                 await _cajaService.RegistrarMovimientoAsync(new MovimientoCaja
                 {

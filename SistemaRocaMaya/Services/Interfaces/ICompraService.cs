@@ -11,7 +11,7 @@ Métodos:
 - ObtenerDetalleAsync(int facturaCompraId): Consulta detalles ordenados por factura.
 - ObtenerPorPeriodoAsync(DateOnly desde, DateOnly hasta): Consulta facturas dentro del período.
 - ObtenerPorProveedorAsync(int proveedorId, DateOnly desde, DateOnly hasta): Filtra compras del proveedor seleccionado.
-- RegistrarAsync(FacturaCompra factura, IReadOnlyList<FacturaCompraDetalle> detalles): Registra compra coordinando operaciones asociadas.
+- RegistrarAsync: Registra la compra y los cambios de precio de sus productos.
 */
 public interface ICompraService
 {
@@ -24,5 +24,6 @@ public interface ICompraService
     /* Filtra compras del proveedor seleccionado. */
     Task<IReadOnlyList<FacturaCompra>> ObtenerPorProveedorAsync(int proveedorId, DateOnly desde, DateOnly hasta);
     /* Registra compra coordinando operaciones asociadas. */
-    Task<FacturaCompra> RegistrarAsync(FacturaCompra factura, IReadOnlyList<FacturaCompraDetalle> detalles);
+    Task<FacturaCompra> RegistrarAsync(FacturaCompra factura, IReadOnlyList<FacturaCompraDetalle> detalles,
+        IReadOnlyDictionary<int, decimal>? preciosVenta = null);
 }

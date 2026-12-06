@@ -11,11 +11,12 @@ Atributos:
 - Product: Conserva producto asociado al detalle.
 - Quantity: Indica cantidad correspondiente al producto.
 - UnitCost: Conserva costo unitario del producto.
+- SalePrice: Conserva el precio de venta elegido al agregar el producto.
 
 Métodos:
 Ninguno.
 */
-public sealed record PurchaseEntryViewModel(Producto Product, int Quantity, decimal UnitCost)
+public sealed record PurchaseEntryViewModel(Producto Product, int Quantity, decimal UnitCost, decimal? SalePrice)
 {
     public string Name => Product.Nombre ?? "";
     public decimal LineTotal => Quantity * UnitCost;
