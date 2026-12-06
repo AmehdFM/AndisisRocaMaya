@@ -232,7 +232,7 @@ public partial class AccountingViewModel : ViewModelBase
                 return (period, issuer => new TableReportDocument(issuer, "Libro diario", period,
                     [new("Fecha"), new("Asiento"), new("Descripción", 2), new("Cuenta", 2),
                         new("Debe", Numeric: true), new("Haber", Numeric: true)],
-                    journal.Select(row => new ReportRow([row.Fecha.ToString("dd/MM/yyyy"), row.Codigo,
+                    journal.Select(row => new ReportRow([row.Fecha.ToString("dd/MM/yyyy"), row.Referencia.TextoParaReporte,
                         row.Descripcion, $"{row.CuentaCodigo} · {row.CuentaNombre}", Money(row.Debe), Money(row.Haber)])).ToArray(),
                     landscape: true));
             case "Libro mayor":
@@ -243,7 +243,7 @@ public partial class AccountingViewModel : ViewModelBase
                 return (accountCriteria, issuer => new TableReportDocument(issuer, "Libro mayor", accountCriteria,
                     [new("Fecha"), new("Asiento"), new("Descripción", 2), new("Debe", Numeric: true),
                         new("Haber", Numeric: true), new("Saldo", Numeric: true)],
-                    ledger.Select(row => new ReportRow([row.Fecha?.ToString("dd/MM/yyyy") ?? "", row.Codigo,
+                    ledger.Select(row => new ReportRow([row.Fecha?.ToString("dd/MM/yyyy") ?? "", row.Referencia.TextoParaReporte,
                         row.Descripcion, Money(row.Debe), Money(row.Haber), Money(row.Saldo)])).ToArray(),
                     landscape: true));
             case "Estado de resultados":

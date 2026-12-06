@@ -31,10 +31,6 @@
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Margin="0,0,12,0">
-                            <StackPanel Margin="0,0,0,10">
-                                <TextBlock Text="Código" Margin="0,0,0,4"/>
-                                <TextBox Style="{StaticResource ModalField}" Text="{Binding EditedUser.UsuarioCodigo, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}"/>
-                            </StackPanel>
                             <CheckBox Content="Activo" IsChecked="{Binding EditedUser.Activo}">
                                 <CheckBox.Style><Style TargetType="CheckBox">
                                     <Setter Property="Visibility" Value="Collapsed" />
@@ -56,7 +52,6 @@
                     </Grid>
                     <DataGrid Style="{StaticResource ModuleDataGrid}" x:Name="UsersGrid" Grid.Row="1" ItemsSource="{Binding Users}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}" GridLinesVisibility="Horizontal">
                         <DataGrid.Columns>
-                            <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="CÓDIGO" Binding="{Binding UsuarioCodigo}" Width="*"/>
                             <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="NOMBRE" Binding="{Binding Nombre}" Width="2*"/>
                             <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="USUARIO" Binding="{Binding NombreUsuario}" Width="*"/>
                             <DataGridCheckBoxColumn Header="ACTIVO" Binding="{Binding Activo}" Width="80"/>

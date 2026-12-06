@@ -2,8 +2,11 @@ using SistemaRocaMaya.Models;
 
 namespace SistemaRocaMaya.Services.Resultados;
 
-public sealed record VentaSesion(string Factura, DateTime? Fecha, string Cliente, string Producto,
-    int? Cantidad, decimal? Precio, decimal Total, string TipoPago, decimal? TotalFactura = null);
+public sealed record VentaSesion(int FacturaVentaID, string Factura, DateTime? Fecha, string Cliente, string Producto,
+    int? Cantidad, decimal? Precio, decimal Total, string TipoPago, decimal? TotalFactura = null)
+{
+    public ReferenciaDocumento Referencia => ReferenciaDocumento.Crear("Venta", FacturaVentaID, Factura, "VEN-");
+}
 
 /*
 Representa cantidades consumidas desde entradas antiguas con su costo unitario.
@@ -35,7 +38,10 @@ Ninguno.
 */
 public sealed record FilaDiario(int AsientoContableID, DateTime Fecha, string Codigo,
     string Descripcion, int CuentaContableID, string CuentaCodigo, string CuentaNombre,
-    TipoCuenta TipoCuenta, NaturalezaCuenta Naturaleza, decimal Debe, decimal Haber);
+    TipoCuenta TipoCuenta, NaturalezaCuenta Naturaleza, decimal Debe, decimal Haber)
+{
+    public ReferenciaDocumento Referencia => ReferenciaDocumento.Crear("Asiento", AsientoContableID, Codigo, "ASI-");
+}
 
 /*
 Representa movimientos cronológicos individuales con sus importes y saldo acumulado.
@@ -50,7 +56,10 @@ Métodos:
 Ninguno.
 */
 public sealed record FilaMayor(DateTime? Fecha, string Codigo, string Descripcion,
-    decimal Debe, decimal Haber, decimal Saldo);
+    decimal Debe, decimal Haber, decimal Saldo, int? AsientoContableID = null)
+{
+    public ReferenciaDocumento Referencia => ReferenciaDocumento.Crear("Asiento", AsientoContableID, Codigo, "ASI-");
+}
 
 /*
 Representa movimientos cronológicos del inventario con existencias y valor acumulado.
@@ -65,7 +74,7 @@ Atributos:
 Métodos:
 Ninguno.
 */
-public sealed record FilaKardex(DateTime Fecha, string Referencia, int Entrada, int Salida,
+public sealed record FilaKardex(DateTime Fecha, ReferenciaDocumento Referencia, int Entrada, int Salida,
     decimal CostoUnitario, int Existencia, decimal ValorExistencia);
 
 /*
@@ -164,4 +173,7 @@ Ninguno.
 */
 public sealed record HistorialCompraProveedor(int FacturaCompraID, string FacturaCodigo,
     DateTime Fecha, int ProductoID, string ProductoNombre, int Cantidad,
-    decimal CostoUnitario, decimal? CostoAnterior, decimal? VariacionPorcentual, decimal Total);
+    decimal CostoUnitario, decimal? CostoAnterior, decimal? VariacionPorcentual, decimal Total)
+{
+    public ReferenciaDocumento Referencia => ReferenciaDocumento.Crear("Compra", FacturaCompraID, FacturaCodigo, "COM-");
+}

@@ -35,7 +35,17 @@
                             <TextBlock Text="Proveedor" FontWeight="SemiBold" />
                             <ComboBox x:Name="SupplierPicker" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}"
                                       IsEditable="True" IsTextSearchEnabled="True"
-                                      DisplayMemberPath="Nombre" TextSearch.TextPath="Nombre" AutomationProperties.Name="Buscar proveedor" />
+                                      TextSearch.TextPath="Nombre" AutomationProperties.Name="Buscar proveedor">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding ProveedorID, StringFormat='N.º {0}'}"
+                                                       Margin="{StaticResource RocaMaya.Spacing.SM.StartThickness}" />
+                                            <TextBlock Text="{Binding Nombre}" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                             <TextBlock Text="Producto" FontWeight="SemiBold" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Content="+ Crear producto" Style="{StaticResource ModuleFilterButton}"
@@ -190,7 +200,14 @@
                                       GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource RocaMaya.Color.Border.Subtle.Brush}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="FECHA" Binding="{Binding Fecha, StringFormat='{}{0:dd/MM/yyyy}'}" Width="0.9*" ElementStyle="{StaticResource ModuleCellText}" />
-                                    <DataGridTextColumn Header="COMPRA" Binding="{Binding FacturaCodigo}" Width="0.8*" ElementStyle="{StaticResource ModuleCellText}" />
+                                    <DataGridTemplateColumn Header="Compra" SortMemberPath="FacturaCompraID" Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}"
+                                                                Padding="{StaticResource RocaMaya.DataGrid.Density.Compact.Padding}" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
                                     <DataGridTextColumn Header="PRODUCTO" Binding="{Binding ProductoNombre}" Width="1.5*" ElementStyle="{StaticResource ModuleCellText}" />
                                     <DataGridTextColumn Header="CANTIDAD" Binding="{Binding Cantidad}" Width="0.7*" ElementStyle="{StaticResource ModuleCellNumber}" />
                                     <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="COSTO UNITARIO" Binding="{Binding CostoUnitario, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" />
@@ -226,14 +243,16 @@
                                             <Grid MinHeight="72" Margin="10,0">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                                 <StackPanel Margin="0,7">
-                                                    <TextBlock Text="{Binding FacturaCompraCodigo, StringFormat='Compra {0}'}" FontSize="12" FontWeight="SemiBold" />
-                                                    <TextBlock Text="{Binding Fecha, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Margin="0,3,0,0" FontSize="10" />
-                                                    <TextBlock Text="{Binding ProveedorID, StringFormat='Proveedor ID: {0}'}" Margin="0,2,0,0" FontSize="10"
+                                                    <ContentControl Content="{Binding Compra.Referencia}"
+                                                                    ContentTemplate="{StaticResource ModuleDocumentReference}" />
+                                                    <TextBlock Text="{Binding Compra.Fecha, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"
+                                                               Margin="{StaticResource RocaMaya.Spacing.XS.TopThickness}" />
+                                                    <TextBlock Text="{Binding Proveedor}" TextWrapping="Wrap"
                                                                Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
                                                 </StackPanel>
-                                                <TextBlock Grid.Column="1" Text="{Binding Total, StringFormat='L {0:N2}'}" VerticalAlignment="Center"
-                                                           FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource RocaMaya.Color.Text.Heading.Brush}" />
-                                                <Border Grid.ColumnSpan="2" Height="1" VerticalAlignment="Bottom" Background="{StaticResource RocaMaya.Color.Border.Subtle.Brush}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Compra.Total, StringFormat='L {0:N2}'}" VerticalAlignment="Center"
+                                                           FontWeight="SemiBold" Foreground="{StaticResource RocaMaya.Color.Text.Heading.Brush}" />
+                                            <Border Grid.ColumnSpan="2" Height="1" VerticalAlignment="Bottom" Background="{StaticResource RocaMaya.Color.Border.Subtle.Brush}" />
                                             </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>

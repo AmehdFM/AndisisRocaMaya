@@ -126,7 +126,14 @@
             <DataGrid Style="{StaticResource AccountingDataGrid}" ItemsSource="{Binding JournalEntries}" Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Libro diario'}">
                 <DataGrid.Columns>
                     <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="FECHA" Binding="{Binding Fecha, StringFormat={}{0:dd/MM/yyyy}}" Width="100"/>
-                    <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="ASIENTO" Binding="{Binding Codigo}" Width="100"/>
+                    <DataGridTemplateColumn Header="ASIENTO" SortMemberPath="AsientoContableID" Width="Auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}"
+                                                Padding="{StaticResource RocaMaya.DataGrid.Density.Compact.Padding}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="DESCRIPCIÓN" Binding="{Binding Descripcion}" Width="2*"/>
                     <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="CÓDIGO" Binding="{Binding CuentaCodigo}" Width="100"/>
                     <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="CUENTA" Binding="{Binding CuentaNombre}" Width="2*"/>
@@ -154,7 +161,14 @@
                 <DataGrid Style="{StaticResource AccountingDataGrid}" ItemsSource="{Binding LedgerEntries}" Grid.Column="1">
                     <DataGrid.Columns>
                         <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="FECHA" Binding="{Binding Fecha, StringFormat={}{0:dd/MM/yyyy}}" Width="100"/>
-                        <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="ASIENTO" Binding="{Binding Codigo}" Width="100"/>
+                        <DataGridTemplateColumn Header="ASIENTO" SortMemberPath="AsientoContableID" Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}"
+                                                    Padding="{StaticResource RocaMaya.DataGrid.Density.Compact.Padding}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                         <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="DESCRIPCIÓN" Binding="{Binding Descripcion}" Width="*"/>
                         <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="DEBE" Binding="{Binding Debe, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}"/>
                         <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" HeaderStyle="{StaticResource ModuleRightGridHeader}" Header="HABER" Binding="{Binding Haber, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}"/>

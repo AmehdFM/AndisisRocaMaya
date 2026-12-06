@@ -201,7 +201,7 @@ public partial class InventoryViewModel : ViewModelBase
         return new TableReportDocument(await GetReportIssuerAsync(_configuracionService), "Kardex PEPS", snapshot.Criteria,
             [new("Fecha"), new("Referencia"), new("Entrada", Numeric: true), new("Salida", Numeric: true),
                 new("Costo", Numeric: true), new("Existencia", Numeric: true), new("Valor", Numeric: true)],
-            snapshot.Rows.Select(row => new ReportRow([row.Fecha.ToString("dd/MM/yyyy"), row.Referencia,
+            snapshot.Rows.Select(row => new ReportRow([row.Fecha.ToString("dd/MM/yyyy"), row.Referencia.TextoParaReporte,
                 row.Entrada.ToString(), row.Salida.ToString(), Money(row.CostoUnitario),
                 row.Existencia.ToString(), Money(row.ValorExistencia)])).ToArray(), landscape: true);
     }

@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace SistemaRocaMaya.Models;
 
 /*
@@ -24,4 +26,7 @@ public class FacturaCompra
     public decimal? Subtotal { get; set; }
     public decimal? Impuesto { get; set; }
     public decimal? Total { get; set; }
+
+    [NotMapped]
+    public ReferenciaDocumento Referencia => ReferenciaDocumento.Crear("Compra", FacturaCompraID, FacturaCompraCodigo, "COM-");
 }

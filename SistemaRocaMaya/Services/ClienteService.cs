@@ -40,13 +40,22 @@ public class ClienteService : IClienteService
     public async Task<IReadOnlyList<Cliente>> BuscarAsync(string texto)
     {
         var busqueda = (texto ?? "").Trim().ToLowerInvariant();
+        int? id = int.TryParse(busqueda, out var codigo) ? codigo : null;
         return await _context.Cliente.AsNoTracking()
-            .Where(e => (e.Nombre ?? "").ToLower().Contains(busqueda)
+            .Where(e => e.ClienteID == id || (e.Nombre ?? "").ToLower().Contains(busqueda)
                 || (e.ClienteCodigo ?? "").ToLower().Contains(busqueda)
                 || (e.Telefono ?? "").Contains(busqueda)
                 || (e.Identificacion ?? "").ToLower().Contains(busqueda))
-            .OrderBy(e => e.Nombre).ToListAsync();
+            .OrderByDescending(e => e.ClienteID == id).ThenBy(e => e.Nombre).ToListAsync();
     }
+
+    internal static bool CoincideConBusqueda(Cliente cliente, string texto) =>
+        texto.Length == 0 ||
+        (int.TryParse(texto, out var id) && cliente.ClienteID == id) ||
+        cliente.Nombre?.Contains(texto, StringComparison.OrdinalIgnoreCase) == true ||
+        cliente.Telefono?.Contains(texto, StringComparison.OrdinalIgnoreCase) == true ||
+        cliente.Identificacion?.Contains(texto, StringComparison.OrdinalIgnoreCase) == true ||
+        cliente.ClienteCodigo?.Contains(texto, StringComparison.OrdinalIgnoreCase) == true;
 
     /* Registra clientes nuevos previamente validados. */
     public async Task<Cliente> CrearAsync(Cliente cliente)

@@ -199,9 +199,11 @@
                                 <ComboBox ItemsSource="{Binding Customers}" SelectedItem="{Binding SelectedCustomer}" DisplayMemberPath="Nombre"
                                           SelectionChanged="PaymentSelection_Changed"
                                           AutomationProperties.Name="Cliente" />
-                                <Button Grid.Column="1" Content="Crear cliente" Style="{StaticResource CatalogButton}" Margin="8,0,0,0"
-                                        Click="CreateCustomer_Click" />
+                                <Button Grid.Column="1" Content="Buscar cliente" Style="{StaticResource CatalogButton}" Margin="8,0,0,0"
+                                        Click="SearchCustomer_Click" />
                             </Grid>
+                            <Button Content="Crear cliente" Click="CreateCustomer_Click" Style="{StaticResource CatalogButton}"
+                                    HorizontalAlignment="Right" Margin="{StaticResource RocaMaya.Spacing.XS.TopThickness}" />
                         </StackPanel>
                         <Button Style="{StaticResource CheckoutButtonStyle}" Margin="0,12,0,0"
                                 IsEnabled="{Binding IsCashOpen}"

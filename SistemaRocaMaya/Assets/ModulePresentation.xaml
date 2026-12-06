@@ -95,6 +95,24 @@
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
     </Style>
 
+    <DataTemplate x:Key="ModuleDocumentReference">
+        <StackPanel ToolTip="{Binding CodigoOriginal}">
+            <TextBlock Text="{Binding Texto}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Folio, StringFormat='Folio {0}', TargetNullValue=''}"
+                       Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Folio}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+    </DataTemplate>
+
     <Style x:Key="ModuleRecordCard" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource RocaMaya.Color.Surface.Default.Brush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RocaMaya.Color.Border.Standard.Brush}" />

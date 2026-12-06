@@ -13,7 +13,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <views:CatalogSearch Placeholder="Buscar por nombre, teléfono o correo" />
+                    <views:CatalogSearch Placeholder="Buscar por nombre, número, teléfono o correo" />
                     <Button Grid.Row="2" Style="{StaticResource CatalogPrimaryButton}" Content="+ Nuevo proveedor"
                             HorizontalAlignment="Right" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" Click="CreateSupplier_Click" />
                     <Border Grid.Row="1" Margin="0,10,0,0" Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}" BorderThickness="0,1,0,0">
@@ -28,6 +28,7 @@
                                                     AutomationProperties.Name="{Binding Nombre, StringFormat='Ver historial de {0}'}" />
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding ProveedorID, StringFormat='Proveedor {0}'}" />
                                                 <TextBlock Text="{Binding Telefono}" />
                                             </StackPanel>
                                         </DockPanel>
@@ -66,8 +67,14 @@
                               IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False"
                               CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Factura" Binding="{Binding FacturaCompraCodigo}" Width="*"
-                                                MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Code.Min}" ElementStyle="{StaticResource ModuleCellText}" />
+                            <DataGridTemplateColumn Header="Compra" SortMemberPath="FacturaCompraID" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}"
+                                                        Padding="{StaticResource RocaMaya.DataGrid.Density.Compact.Padding}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                             <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yyyy}"
                                                 Width="Auto" MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Date.Min}"
                                                 ElementStyle="{StaticResource ModuleCellText}" />

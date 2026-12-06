@@ -33,7 +33,8 @@ class ReleaseQualityTests(unittest.TestCase):
             "{Binding FinancialPositionAccounts}": ["GRUPO", "CÓDIGO", "CUENTA", "DEBE", "HABER", "SALDO"],
         }
         self.assertEqual({
-            table.get("ItemsSource"): [column.get("Header") for column in table.iter(WPF + "DataGridTextColumn")]
+            table.get("ItemsSource"): [column.get("Header") for column in table.iter()
+                                      if column.tag in (WPF + "DataGridTextColumn", WPF + "DataGridTemplateColumn")]
             for table in view.iter(WPF + "DataGrid")
         }, expected_columns)
 
@@ -54,7 +55,7 @@ class ReleaseQualityTests(unittest.TestCase):
         view = Xml.parse(VIEWS / "CustomersView.xaml")
         table = next(node for node in view.iter(WPF + "DataGrid") if node.get("ItemsSource") == "{Binding Customers}")
         self.assertCountEqual([node.get("Header") for node in table.iter(WPF + "DataGridTextColumn")],
-                              ["Cliente", "Código", "Tipo", "Identidad / RTN", "Teléfono"])
+                              ["Cliente", "N.º de cliente", "Tipo", "Identidad / RTN", "Teléfono"])
         self.assertIsNone(view.find(".//" + WPF + "TabControl"))
 
     def test_customer_and_product_editors_are_only_hosted_in_dialogs(self):

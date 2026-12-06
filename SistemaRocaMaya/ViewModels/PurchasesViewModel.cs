@@ -108,7 +108,7 @@ public partial class PurchasesViewModel : ViewModelBase
     public ObservableCollection<Proveedor> Suppliers { get; } = [];
     public ObservableCollection<Producto> Products { get; } = [];
     public ObservableCollection<PurchaseEntryViewModel> ProductRows { get; } = [];
-    public ObservableCollection<FacturaCompra> Purchases { get; } = [];
+    public ObservableCollection<CompraReciente> Purchases { get; } = [];
     private ReportSnapshot<HistorialCompraProveedor>? _appliedPurchaseReport;
 
     public ObservableCollection<HistorialCompraProveedor> PurchaseCostRows { get; } = [];
@@ -298,8 +298,11 @@ public partial class PurchasesViewModel : ViewModelBase
     /* Actualiza compras del período consultado. */
     private async Task RefreshPurchasesAsync()
     {
-        ReplaceItems(Purchases, await _compraService.ObtenerPorPeriodoAsync(
-            DateOnly.FromDateTime(ReportStartDate), DateOnly.FromDateTime(ReportEndDate)));
+        var purchases = await _compraService.ObtenerPorPeriodoAsync(
+            DateOnly.FromDateTime(ReportStartDate), DateOnly.FromDateTime(ReportEndDate));
+        var supplierNames = Suppliers.ToDictionary(supplier => supplier.ProveedorID, supplier => supplier.Nombre);
+        ReplaceItems(Purchases, purchases.Select(purchase => new CompraReciente(purchase,
+            purchase.ProveedorID is int id ? supplierNames.GetValueOrDefault(id) ?? $"Proveedor {id}" : "Sin proveedor")));
     }
 
     /* Consulta compras filtradas por producto. */
@@ -329,10 +332,12 @@ public partial class PurchasesViewModel : ViewModelBase
             [new("Fecha"), new("Factura"), new("Producto", 2), new("Cantidad", Numeric: true),
                 new("Costo", Numeric: true), new("Anterior", Numeric: true),
                 new("Variación %", Numeric: true), new("Total", Numeric: true)],
-            rows.Select(row => new ReportRow([row.Fecha.ToString("dd/MM/yyyy"), row.FacturaCodigo,
+            rows.Select(row => new ReportRow([row.Fecha.ToString("dd/MM/yyyy"), row.Referencia.TextoParaReporte,
                 row.ProductoNombre, row.Cantidad.ToString(), Money(row.CostoUnitario),
                 row.CostoAnterior.HasValue ? Money(row.CostoAnterior.Value) : "Sin compra anterior",
                 row.VariacionPorcentual?.ToString("N2") ?? "Sin dato", Money(row.Total)])).ToArray(),
             landscape: true, notes: [$"Monto acumulado: {Money(rows.Sum(row => row.Total))}"]);
     }
 }
+
+public sealed record CompraReciente(FacturaCompra Compra, string Proveedor);

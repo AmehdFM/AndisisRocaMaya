@@ -128,8 +128,14 @@
                               CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0" GridLinesVisibility="Horizontal"
                               ScrollViewer.HorizontalScrollBarVisibility="Auto">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Factura" Binding="{Binding Factura}" Width="1.1*" MinWidth="94"
-                                                ElementStyle="{StaticResource DetailTextCell}" />
+                            <DataGridTemplateColumn Header="Venta" SortMemberPath="FacturaVentaID" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}"
+                                                        Padding="{StaticResource RocaMaya.DataGrid.Density.Compact.Padding}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                             <DataGridTextColumn Header="Hora" Binding="{Binding Fecha, StringFormat=HH:mm}" Width="55"
                                                 ElementStyle="{StaticResource DetailCenteredCell}" HeaderStyle="{StaticResource ModuleCenteredGridHeader}" />
                             <DataGridTextColumn Header="Cliente" Binding="{Binding Cliente}" Width="1.25*" MinWidth="96"

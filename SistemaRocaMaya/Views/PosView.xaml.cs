@@ -95,6 +95,17 @@ public partial class PosView : UserControl
         FormRoot.BindingGroup.CommitEdit();
     }
 
+    private void SearchCustomer_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not PosViewModel { IsBusy: false } viewModel) return;
+        var dialog = new CustomerPickerWindow(viewModel.Customers, viewModel.SelectedCustomer)
+        {
+            Owner = Window.GetWindow(this)
+        };
+        if (dialog.ShowDialog() == true)
+            viewModel.SelectedCustomer = dialog.SelectedCustomer;
+    }
+
     /* Reutiliza el formulario de clientes y selecciona el registro guardado. */
     private async void CreateCustomer_Click(object sender, RoutedEventArgs e)
     {

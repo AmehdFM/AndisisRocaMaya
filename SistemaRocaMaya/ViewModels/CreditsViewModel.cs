@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SistemaRocaMaya.Models;
+using SistemaRocaMaya.Services;
 using SistemaRocaMaya.Services.Interfaces;
 using SistemaRocaMaya.Services.Reports;
 using SistemaRocaMaya.Services.Resultados;
@@ -257,8 +258,7 @@ public partial class CreditsViewModel : ViewModelBase
             var search = SearchText.Trim();
             var sessionCustomers = await _clienteService.ObtenerTodosAsync();
             ReplaceItems(CustomersWithCredit, sessionCustomers.Where(customer => ids.Contains(customer.ClienteID)
-                && ((customer.Nombre ?? "").Contains(search, StringComparison.OrdinalIgnoreCase)
-                    || (customer.Identificacion ?? "").Contains(search, StringComparison.OrdinalIgnoreCase))));
+                && ClienteService.CoincideConBusqueda(customer, search)));
             SelectedCustomer = null;
             return;
         }
@@ -297,8 +297,9 @@ public partial class CreditsViewModel : ViewModelBase
         var rows = await _reporteService.ObtenerAntiguedadSaldosAsync(cutoff);
         var criteria = $"Saldos al {cutoff:dd/MM/yyyy}";
         if (search.Length > 0) criteria += $" · Cliente: {search}";
-        return new(criteria, rows.Where(row =>
-            row.ClienteNombre.Contains(search, StringComparison.OrdinalIgnoreCase)).ToArray());
+        if (search.Length == 0) return new(criteria, rows.ToArray());
+        var customerIds = (await _clienteService.BuscarAsync(search)).Select(customer => customer.ClienteID).ToHashSet();
+        return new(criteria, rows.Where(row => customerIds.Contains(row.ClienteID)).ToArray());
     }
 
     /* Construye documento de antigüedad crediticia. */

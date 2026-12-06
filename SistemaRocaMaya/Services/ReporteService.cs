@@ -63,7 +63,7 @@ public class ReporteService : IReporteService
         foreach (var fila in diario.Where(f => f.Fecha >= inicio))
         {
             saldo += Movimiento(fila);
-            filas.Add(new(fila.Fecha, fila.Codigo, fila.Descripcion, fila.Debe, fila.Haber, saldo));
+            filas.Add(new(fila.Fecha, fila.Codigo, fila.Descripcion, fila.Debe, fila.Haber, saldo, fila.AsientoContableID));
         }
         return filas;
     }
@@ -100,7 +100,7 @@ public class ReporteService : IReporteService
                             join factura in _context.FacturaVenta on credito.FacturaVentaID equals (int?)factura.FacturaVentaID
                             where movimiento.SesionCajaID == sesionCajaId && movimiento.TipoMovimiento == TipoMovimientoCaja.Ingreso
                             orderby movimiento.MovimientoCajaID
-                            select new { factura.FacturaVentaCodigo, abono.Fecha, credito.ClienteID, abono.MontoTotal })
+                            select new { factura.FacturaVentaID, factura.FacturaVentaCodigo, abono.Fecha, credito.ClienteID, abono.MontoTotal })
             .ToListAsync();
         var clientesIds = facturas.Where(f => f.TipoPago == TipoPago.Credito).Select(f => f.ClienteID)
             .Concat(abonos.Select(a => a.ClienteID)).OfType<int>().Distinct().ToArray();
@@ -114,13 +114,13 @@ public class ReporteService : IReporteService
             var esCredito = factura.TipoPago == TipoPago.Credito;
             return porFactura[factura.FacturaVentaID]
                 .GroupBy(linea => new { linea.ProductoID, linea.Nombre, linea.PrecioUnitario })
-                .Select(grupo => new VentaSesion(factura.FacturaVentaCodigo ?? "", factura.Fecha,
+                .Select(grupo => new VentaSesion(factura.FacturaVentaID, factura.FacturaVentaCodigo ?? "", factura.Fecha,
                     esCredito ? NombreCliente(factura.ClienteID) : "Consumidor final", grupo.Key.Nombre ?? "",
                     grupo.Sum(linea => linea.Cantidad ?? 0), grupo.Key.PrecioUnitario,
                     grupo.Sum(linea => (linea.Subtotal ?? 0m) + (linea.Impuesto ?? 0m)),
                     esCredito ? "Crédito" : "Contado", factura.Total));
         });
-        var filasAbonos = abonos.Select(abono => new VentaSesion(abono.FacturaVentaCodigo ?? "", abono.Fecha,
+        var filasAbonos = abonos.Select(abono => new VentaSesion(abono.FacturaVentaID, abono.FacturaVentaCodigo ?? "", abono.Fecha,
             NombreCliente(abono.ClienteID), "—", null, null, abono.MontoTotal ?? 0m, "Abono"));
         return filasVentas.Concat(filasAbonos).OrderBy(fila => fila.Fecha).ToArray();
     }
@@ -136,13 +136,15 @@ public class ReporteService : IReporteService
         var compras = await (from d in _context.FacturaCompraDetalle.AsNoTracking()
                              join f in _context.FacturaCompra on d.FacturaCompraID equals f.FacturaCompraID
                              where d.ProductoID == productoId && f.Fecha <= fin
-                             select new { f.Fecha, Codigo = f.FacturaCompraCodigo, Id = d.FacturaCompraDetalleID, d.Cantidad, Costo = d.CostoUnitario }).ToListAsync();
+                             select new { f.Fecha, f.FacturaCompraID, Codigo = f.FacturaCompraCodigo, Id = d.FacturaCompraDetalleID, d.Cantidad, Costo = d.CostoUnitario }).ToListAsync();
         var ventas = await (from d in _context.FacturaVentaDetalle.AsNoTracking()
                             join f in _context.FacturaVenta on d.FacturaVentaID equals f.FacturaVentaID
                             where d.ProductoID == productoId && f.Fecha <= fin
-                            select new { f.Fecha, Codigo = f.FacturaVentaCodigo, Id = d.FacturaVentaDetalleID, d.Cantidad, Costo = d.CostoUnitario }).ToListAsync();
-        var movimientos = compras.Select(c => new MovimientoInventario(c.Fecha!.Value, c.Codigo ?? "", c.Id, c.Cantidad ?? 0, 0, c.Costo ?? 0m))
-            .Concat(ventas.Select(v => new MovimientoInventario(v.Fecha!.Value, v.Codigo ?? "", v.Id, 0, v.Cantidad ?? 0, v.Costo ?? 0m)))
+                            select new { f.Fecha, f.FacturaVentaID, Codigo = f.FacturaVentaCodigo, Id = d.FacturaVentaDetalleID, d.Cantidad, Costo = d.CostoUnitario }).ToListAsync();
+        var movimientos = compras.Select(c => new MovimientoInventario(c.Fecha!.Value,
+                ReferenciaDocumento.Crear("Compra", c.FacturaCompraID, c.Codigo, "COM-"), c.Id, c.Cantidad ?? 0, 0, c.Costo ?? 0m))
+            .Concat(ventas.Select(v => new MovimientoInventario(v.Fecha!.Value,
+                ReferenciaDocumento.Crear("Venta", v.FacturaVentaID, v.Codigo, "VEN-"), v.Id, 0, v.Cantidad ?? 0, v.Costo ?? 0m)))
             .OrderBy(m => m.Fecha).ThenBy(m => m.Entrada > 0 ? 0 : 1).ThenBy(m => m.Id);
         var filas = new List<FilaKardex>();
         var existencia = 0;
@@ -152,7 +154,7 @@ public class ReporteService : IReporteService
             existencia += movimiento.Entrada - movimiento.Salida;
             valor += (movimiento.Entrada - movimiento.Salida) * movimiento.Costo;
             if (movimiento.Fecha >= inicio)
-                filas.Add(new(movimiento.Fecha, movimiento.Codigo, movimiento.Entrada, movimiento.Salida,
+                filas.Add(new(movimiento.Fecha, movimiento.Referencia, movimiento.Entrada, movimiento.Salida,
                     movimiento.Costo, existencia, valor));
         }
         return filas;
@@ -317,5 +319,5 @@ public class ReporteService : IReporteService
     Métodos:
     Ninguno.
     */
-    private sealed record MovimientoInventario(DateTime Fecha, string Codigo, int Id, int Entrada, int Salida, decimal Costo);
+    private sealed record MovimientoInventario(DateTime Fecha, ReferenciaDocumento Referencia, int Id, int Entrada, int Salida, decimal Costo);
 }

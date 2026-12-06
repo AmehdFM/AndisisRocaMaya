@@ -63,7 +63,7 @@
                             <ColumnDefinition Width="5*" />
                         </Grid.ColumnDefinitions>
                         <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
-                            <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre, teléfono o identidad/RTN" />
+                            <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre, número, teléfono o identidad/RTN" />
                             <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding CustomersWithCredit}"
                                      SelectedItem="{Binding SelectedCustomer}" SelectionChanged="Customer_SelectionChanged">
                                 <ListBox.ItemTemplate>
@@ -74,7 +74,7 @@
                                                 <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                 <TextBlock Text="{Binding Identificacion}" />
                                                 <TextBlock Text="{Binding Telefono}" />
-                                                <TextBlock Text="{Binding ClienteCodigo}" TextTrimming="CharacterEllipsis" ToolTip="{Binding ClienteCodigo}" />
+                                                <TextBlock Text="{Binding ClienteID, StringFormat='Cliente {0}'}" />
                                                 <TextBlock Text="{Binding TipoCliente, Converter={StaticResource EnumLabel}}" />
                                             </StackPanel>
                                         </Border>
@@ -103,12 +103,11 @@
                                                     <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                                                         <Button DockPanel.Dock="Right" Style="{StaticResource ModuleFilterPrimaryButton}"
                                                                 Content="Abonar" IsEnabled="{Binding PuedeAbonar}" Click="RecordPayment_Click"
-                                                                AutomationProperties.Name="{Binding Numero, StringFormat='Abonar factura {0}'}" />
+                                                                AutomationProperties.Name="{Binding Referencia.Texto, StringFormat='Abonar · {0}'}" />
                                                         <StackPanel>
-                                                            <TextBlock Text="{Binding Numero, StringFormat='Factura {0}'}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                            <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}" />
                                                             <TextBlock Text="{Binding Fecha, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" />
                                                             <TextBlock Text="{Binding Credito.FechaVencimiento, StringFormat='Vence el {0:dd/MM/yyyy}', TargetNullValue='Sin vencimiento'}" />
-                                                            <TextBlock Text="{Binding Credito.CreditoCodigo, StringFormat='Crédito · {0}'}" TextWrapping="Wrap" />
                                                             <TextBlock Text="{Binding Credito.FechaInicio, StringFormat='Inicio · {0:dd/MM/yyyy}'}" />
                                                             <TextBlock Text="{Binding Credito.Estado, Converter={StaticResource EnumLabel}}" />
                                                         </StackPanel>
@@ -134,6 +133,12 @@
                                                                    Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                                                         <TextBlock Text="{Binding Saldo, StringFormat='Saldo · L {0:N2}'}" FontWeight="SemiBold" />
                                                     </WrapPanel>
+                                                    <Expander Header="Referencia del crédito" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Credito.CreditoID, StringFormat='Crédito {0}'}" />
+                                                            <TextBlock Text="{Binding Credito.CreditoCodigo}" TextWrapping="Wrap" />
+                                                        </StackPanel>
+                                                    </Expander>
                                                     <Expander Header="Abonos registrados" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
                                                         <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding Abonos}"
                                                                   AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
@@ -172,7 +177,7 @@
                             <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBox Style="{StaticResource CatalogSearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                         AutomationProperties.Name="Buscar por nombre o identidad" ToolTip="Buscar por nombre o identidad">
+                                         AutomationProperties.Name="Buscar por nombre, número o identidad" ToolTip="Buscar por nombre, número o identidad">
                                     <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SearchCommand}"/></TextBox.InputBindings>
                                 </TextBox>
                                 <Button Style="{StaticResource ModuleFilterButton}" Grid.Column="1" Content="Buscar" Command="{Binding SearchCommand}" Margin="8,0,0,0"/>
@@ -182,6 +187,7 @@
                                       CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="Nombre" Binding="{Binding Nombre}" Width="*"/>
+                                    <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="N.º" Binding="{Binding ClienteID}" Width="Auto" />
                                     <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="Identidad" Binding="{Binding Identificacion, TargetNullValue=—}" Width="125"/>
                                 </DataGrid.Columns>
                             </DataGrid>
@@ -227,7 +233,7 @@
                             <TextBlock Text="Saldos al" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <DatePicker AutomationProperties.Name="Saldos al" SelectedDate="{Binding AgingAsOfDate}" Width="130"/>
                         </StackPanel>
-                        <TextBox AutomationProperties.Name="Buscar por cliente" Style="{StaticResource CatalogSearchBox}" Text="{Binding AgingSearchText, UpdateSourceTrigger=PropertyChanged}" Width="174" Margin="8,0" ToolTip="Buscar por cliente">
+                        <TextBox AutomationProperties.Name="Buscar cliente por nombre o número" Style="{StaticResource CatalogSearchBox}" Text="{Binding AgingSearchText, UpdateSourceTrigger=PropertyChanged}" Width="174" Margin="8,0" ToolTip="Buscar cliente por nombre o número">
                             <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding LoadAgingCommand}" /></TextBox.InputBindings>
                         </TextBox>
                         <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">

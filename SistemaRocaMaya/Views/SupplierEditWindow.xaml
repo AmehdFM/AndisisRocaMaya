@@ -21,8 +21,6 @@
             <StackPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
                 <TextBlock Text="Nombre del proveedor" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
                 <TextBox Text="{Binding EditedSupplier.Nombre, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="Código (opcional al crear)" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                <TextBox Text="{Binding EditedSupplier.ProveedorCodigo, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Text="RTN" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
                 <TextBox Text="{Binding EditedSupplier.RTN, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Text="Teléfono" Margin="0,8,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
