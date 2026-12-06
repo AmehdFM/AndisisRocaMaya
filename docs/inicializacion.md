@@ -65,7 +65,7 @@ Se incluyen 50 cuentas entre grupos y cuentas de movimiento. Todas comienzan act
 | 2201 | Préstamos a largo plazo | Pasivo | Acreedora | 22 |
 | 3 | Patrimonio | Patrimonio | Acreedora | — |
 | 31 | Patrimonio del propietario | Patrimonio | Acreedora | 3 |
-| 3101 | Capital inicial | Patrimonio | Acreedora | 31 |
+| 3101 | Capital social | Patrimonio | Acreedora | 31 |
 | 3102 | Aportaciones del propietario | Patrimonio | Acreedora | 31 |
 | 3103 | Retiros del propietario | Patrimonio | Deudora | 31 |
 | 3104 | Resultados acumulados | Patrimonio | Acreedora | 31 |

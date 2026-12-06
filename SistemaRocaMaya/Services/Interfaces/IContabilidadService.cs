@@ -23,6 +23,7 @@ public interface IContabilidadService
 {
     /* Lista cuentas ordenadas por código. */
     Task<IReadOnlyList<CuentaContable>> ObtenerCuentasAsync();
+    Task<IReadOnlyList<CuentaContable>> ObtenerCuentasConMovimientosAsync(DateOnly hasta);
     /* Registra cuenta contable previamente validada. */
     Task<CuentaContable> CrearCuentaAsync(CuentaContable cuenta);
     /* Actualiza cuenta preservando clasificación utilizada. */

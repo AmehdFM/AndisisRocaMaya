@@ -17,6 +17,7 @@ public partial class AccountingViewModel : ViewModelBase
     private readonly IConfiguracionService _configuracionService;
     private IReadOnlyList<FilaDiario> _journal = [];
     private Func<ReportIssuer, ReportDocument>? _buildReport;
+    private DateOnly? _ledgerAccountsCutoff;
 
     [ObservableProperty] private string _selectedSection = "Resumen contable";
     [ObservableProperty] private DateTime _startDate = DateTime.Today;
@@ -72,14 +73,7 @@ public partial class AccountingViewModel : ViewModelBase
             OnPropertyChanged(nameof(SelectedYear));
         else
             SelectedYear = selectedYear;
-        if (SelectedSection == "Libro mayor")
-        {
-            var selectedId = SelectedAccount?.CuentaContableID;
-            var accounts = await _contabilidadService.ObtenerCuentasAsync();
-            ReplaceItems(LedgerAccounts, accounts);
-            SelectedAccount = accounts.FirstOrDefault(account => account.CuentaContableID == selectedId)
-                ?? accounts.FirstOrDefault();
-        }
+        _ledgerAccountsCutoff = null;
         await RefreshSectionAsync();
     });
 
@@ -122,7 +116,8 @@ public partial class AccountingViewModel : ViewModelBase
         RequireManager();
         CancelPendingFilterRefresh();
         if (_buildReport is null) await RefreshSectionAsync();
-        return _buildReport!(await GetReportIssuerAsync(_configuracionService));
+        var buildReport = _buildReport ?? throw new InvalidOperationException(StatusMessage);
+        return buildReport(await GetReportIssuerAsync(_configuracionService));
     }
 
     private async Task RefreshSectionAsync()
@@ -140,6 +135,7 @@ public partial class AccountingViewModel : ViewModelBase
                 await LoadJournalAsync(month, lastDay);
                 break;
             case "Libro mayor":
+                await RefreshLedgerAccountsAsync(lastDay);
                 await LoadLedgerAsync(month, lastDay, period);
                 break;
             case "Estado de resultados":
@@ -217,9 +213,27 @@ public partial class AccountingViewModel : ViewModelBase
                     index == 0 ? entry.Concept : "", line.Debe == 0m ? "" : Money(line.Debe),
                     line.Haber == 0m ? "" : Money(line.Haber)]))).ToArray(), landscape: true);
 
+    private async Task RefreshLedgerAccountsAsync(DateOnly cutoff)
+    {
+        if (_ledgerAccountsCutoff == cutoff) return;
+        var selectedId = SelectedAccount?.CuentaContableID;
+        var accounts = await _contabilidadService.ObtenerCuentasConMovimientosAsync(cutoff);
+        ReplaceItems(LedgerAccounts, accounts);
+        SelectedAccount = accounts.FirstOrDefault(account => account.CuentaContableID == selectedId) ?? accounts.FirstOrDefault();
+        _ledgerAccountsCutoff = cutoff;
+    }
+
     private async Task LoadLedgerAsync(DateOnly month, DateOnly lastDay, string period)
     {
-        var account = SelectedAccount ?? throw new InvalidOperationException("Selecciona una cuenta contable.");
+        if (SelectedAccount is not { } account)
+        {
+            LedgerEntries.Clear();
+            LedgerDebits = LedgerCredits = LedgerBalance = 0m;
+            AppliedCriteria = period;
+            StatusMessage = LedgerAccounts.Count == 0 ? "No hay cuentas con movimientos al cierre del período."
+                : "Seleccione una cuenta contable.";
+            return;
+        }
         var ledger = await _reporteService.ObtenerLibroMayorAsync(account.CuentaContableID, month, lastDay);
         LedgerDebits = ledger.Sum(row => row.Debe);
         LedgerCredits = ledger.Sum(row => row.Haber);

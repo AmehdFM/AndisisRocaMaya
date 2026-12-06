@@ -58,6 +58,18 @@ public class ContabilidadService : IContabilidadService
     public async Task<IReadOnlyList<CuentaContable>> ObtenerCuentasAsync() =>
         await _context.CuentaContable.AsNoTracking().OrderBy(c => c.CuentaContableCodigo).ToListAsync();
 
+    public async Task<IReadOnlyList<CuentaContable>> ObtenerCuentasConMovimientosAsync(DateOnly hasta)
+    {
+        var corte = hasta.ToDateTime(TimeOnly.MaxValue);
+        var movimientos = from detalle in _context.AsientoContableDetalle
+                          join asiento in _context.AsientoContable on detalle.AsientoContableID equals asiento.AsientoContableID
+                          where asiento.Fecha <= corte && ((double)(detalle.Debe ?? 0m) != 0d || (double)(detalle.Haber ?? 0m) != 0d)
+                          select detalle.CuentaContableID;
+        return await _context.CuentaContable.AsNoTracking()
+            .Where(cuenta => movimientos.Contains(cuenta.CuentaContableID))
+            .OrderBy(cuenta => cuenta.CuentaContableCodigo).ToListAsync();
+    }
+
     /* Registra cuenta contable previamente validada. */
     public async Task<CuentaContable> CrearCuentaAsync(CuentaContable cuenta)
     {

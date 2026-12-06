@@ -102,7 +102,7 @@ public static class InitialDataLoader
             ("2201", "Préstamos a largo plazo", TipoCuenta.Pasivo, NaturalezaCuenta.Acreedora, "22"),
             ("3", "Patrimonio", TipoCuenta.Patrimonio, NaturalezaCuenta.Acreedora, null),
             ("31", "Patrimonio del propietario", TipoCuenta.Patrimonio, NaturalezaCuenta.Acreedora, "3"),
-            ("3101", "Capital inicial", TipoCuenta.Patrimonio, NaturalezaCuenta.Acreedora, "31"),
+            ("3101", "Capital social", TipoCuenta.Patrimonio, NaturalezaCuenta.Acreedora, "31"),
             ("3102", "Aportaciones del propietario", TipoCuenta.Patrimonio, NaturalezaCuenta.Acreedora, "31"),
             ("3103", "Retiros del propietario", TipoCuenta.Patrimonio, NaturalezaCuenta.Deudora, "31"),
             ("3104", "Resultados acumulados", TipoCuenta.Patrimonio, NaturalezaCuenta.Acreedora, "31"),
@@ -133,6 +133,9 @@ public static class InitialDataLoader
             ("63", "Impuestos y tasas", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "6"),
             ("6301", "Gastos por impuestos y tasas", TipoCuenta.Gasto, NaturalezaCuenta.Deudora, "63")
         };
+
+        await context.CuentaContable.Where(account => account.CuentaContableCodigo == "3101" && account.Nombre == "Capital inicial")
+            .ExecuteUpdateAsync(accounts => accounts.SetProperty(account => account.Nombre, "Capital social"));
 
         var existing = await context.CuentaContable.AsNoTracking()
             .ToDictionaryAsync(account => account.CuentaContableCodigo!);
