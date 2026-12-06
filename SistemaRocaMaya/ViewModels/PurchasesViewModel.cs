@@ -70,7 +70,7 @@ public partial class PurchasesViewModel : ViewModelBase
     private int _quantity = 1;
 
     [ObservableProperty]
-    private decimal _unitCost;
+    private decimal? _unitCost;
 
     [ObservableProperty]
     private decimal? _salePrice;
@@ -183,11 +183,14 @@ public partial class PurchasesViewModel : ViewModelBase
         ? RefreshHistoryAsync()
         : Task.CompletedTask;
 
-    partial void OnSelectedProductChanged(Producto? value)
+    partial void OnSelectedProductChanged(Producto? value) => ResetAmountInputs();
+
+    private void ResetAmountInputs()
     {
-        UnitCost = value?.Costo ?? 0m;
-        SalePrice = value is null ? null :
-            ProductRows.LastOrDefault(row => row.Product.ProductoID == value.ProductoID)?.SalePrice ?? value.PrecioVenta;
+        if (UnitCost is null) OnPropertyChanged(nameof(UnitCost));
+        else UnitCost = null;
+        if (SalePrice is null) OnPropertyChanged(nameof(SalePrice));
+        else SalePrice = null;
     }
 
     public Task SelectNewProductAsync(int productId) => RunAsync(async () =>
@@ -214,18 +217,11 @@ public partial class PurchasesViewModel : ViewModelBase
     {
         var supplierId = SelectedSupplier?.ProveedorID;
         var productId = SelectedProduct?.ProductoID;
-        var unitCost = UnitCost;
-        var salePrice = SalePrice;
         var matches = supplierId is int id
             ? _catalog.Where(product => product.ProveedorID == id).ToArray()
             : [];
         ReplaceItems(Products, matches);
         SelectedProduct = matches.FirstOrDefault(product => product.ProductoID == productId);
-        if (SelectedProduct is not null)
-        {
-            UnitCost = unitCost;
-            SalePrice = salePrice;
-        }
     }
 
     /* Agrega producto al detalle pendiente. */
@@ -234,7 +230,8 @@ public partial class PurchasesViewModel : ViewModelBase
     {
         if (IsBusy) return;
         if (!IsManager || SelectedSupplier is null || SelectedProduct is null ||
-            SelectedProduct.ProveedorID != SelectedSupplier.ProveedorID || Quantity <= 0 || UnitCost < 0 || decimal.Round(UnitCost, 2) != UnitCost)
+            SelectedProduct.ProveedorID != SelectedSupplier.ProveedorID || Quantity <= 0 ||
+            UnitCost is not decimal cost || cost < 0 || decimal.Round(cost, 2) != cost)
         {
             StatusMessage = "Selecciona un producto del proveedor e indica una cantidad y un costo válidos.";
             return;
@@ -244,14 +241,14 @@ public partial class PurchasesViewModel : ViewModelBase
             StatusMessage = "Indica un precio de venta positivo con hasta dos decimales.";
             return;
         }
-        if ((SalePrice ?? PreviousSalePrice) < Math.Max(UnitCost, MinimumPurchasePrice))
+        if ((SalePrice ?? PreviousSalePrice) < Math.Max(cost, MinimumPurchasePrice))
         {
             StatusMessage = ProductoService.SalePriceBelowCost;
             return;
         }
-        ProductRows.Add(new(SelectedProduct, Quantity, UnitCost, SalePrice));
+        ProductRows.Add(new(SelectedProduct, Quantity, cost, SalePrice));
         Quantity = 1;
-        UnitCost = SelectedProduct.Costo ?? 0m;
+        ResetAmountInputs();
         StatusMessage = "";
     }
 
@@ -292,7 +289,6 @@ public partial class PurchasesViewModel : ViewModelBase
         InvalidateHistory();
         ProductRows.Clear();
         await RefreshProductsAsync();
-        SalePrice = SelectedProduct?.PrecioVenta;
         StatusMessage = "Compra registrada.";
     });
 

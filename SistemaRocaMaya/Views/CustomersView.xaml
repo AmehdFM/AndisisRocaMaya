@@ -7,32 +7,43 @@
         <TextBlock DockPanel.Dock="Bottom" x:Name="Status" Text="{Binding StatusMessage, NotifyOnTargetUpdated=True}" TextWrapping="Wrap"
                    AutomationProperties.LiveSetting="Polite" />
         <Grid>
-            <DockPanel IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
-                <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre, número, teléfono o identidad/RTN" />
-                <Button DockPanel.Dock="Bottom" Style="{StaticResource CatalogPrimaryButton}" Content="+ Agregar cliente"
-                        HorizontalAlignment="Right" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" Click="Add_Click" />
-                <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding Customers}"
-                          AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
-                          HeadersVisibility="Column" AutomationProperties.Name="Clientes">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Cliente" Binding="{Binding Nombre}" Width="*" MinWidth="95" ElementStyle="{StaticResource ModuleCellText}" />
-                        <DataGridTextColumn Header="N.º de cliente" Binding="{Binding ClienteID}" Width="Auto"
-                                            ElementStyle="{StaticResource ModuleCellText}" />
-                        <DataGridTextColumn Header="Tipo" Binding="{Binding TipoCliente, Converter={StaticResource EnumLabel}}"
-                                            Width="Auto" ElementStyle="{StaticResource ModuleCellText}" />
-                        <DataGridTextColumn Header="Identidad / RTN" Binding="{Binding Identificacion}" Width="Auto" ElementStyle="{StaticResource ModuleCellText}" />
-                        <DataGridTextColumn Header="Teléfono" Binding="{Binding Telefono}" Width="Auto" ElementStyle="{StaticResource ModuleCellText}" />
-                        <DataGridTemplateColumn Width="Auto">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <Button Content="Editar" Style="{StaticResource ModuleFilterButton}" Tag="{Binding}" Click="Edit_Click"
-                                            AutomationProperties.Name="{Binding Nombre, StringFormat='Editar cliente {0}'}" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </DockPanel>
+            <Grid IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="5*" />
+                </Grid.ColumnDefinitions>
+                <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                    <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre, número, teléfono o identidad/RTN" />
+                    <Button DockPanel.Dock="Bottom" Style="{StaticResource CatalogPrimaryButton}" Content="+ Agregar cliente"
+                            HorizontalAlignment="Right" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" Click="Add_Click" />
+                    <ListBox x:Name="CustomerList" Style="{StaticResource ModuleList}" ItemsSource="{Binding Customers}"
+                             SelectedItem="{Binding SelectedCustomer}" SelectionChanged="Customer_SelectionChanged"
+                             AutomationProperties.Name="Clientes">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource ModuleRecordCard}"
+                                        Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ListBoxItem}}">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Editar" Style="{StaticResource ModuleFilterButton}"
+                                                VerticalAlignment="Center" Tag="{Binding}" Click="Edit_Click"
+                                                Margin="{StaticResource RocaMaya.Spacing.SM.StartThickness}"
+                                                AutomationProperties.Name="{Binding Nombre, StringFormat='Editar cliente {0}'}" />
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding ClienteID, StringFormat='Cliente {0}'}" />
+                                            <TextBlock Text="{Binding TipoCliente, Converter={StaticResource EnumLabel}}" />
+                                            <TextBlock Text="{Binding Identificacion}" />
+                                            <TextBlock Text="{Binding Telefono}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+                <views:CustomerEditForm x:Name="CustomerEditor" Grid.Column="1" Visibility="Collapsed"
+                                        Saved="CustomerEditor_Saved" Cancelled="CustomerEditor_Cancelled" />
+            </Grid>
             <views:SuccessToast x:Name="CustomerSavedToast" Panel.ZIndex="1"
                                 HorizontalAlignment="Right" VerticalAlignment="Top" />
         </Grid>

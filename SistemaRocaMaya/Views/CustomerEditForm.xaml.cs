@@ -57,9 +57,25 @@ public partial class CustomerEditForm : UserControl
         if (DataContext is not CustomersViewModel { IsBusy: false } viewModel ||
             !FieldFeedback.ValidateAll(FormRoot) || !FormRoot.BindingGroup.CommitEdit()) return;
 
+        var customer = viewModel.EditedCustomer;
+        if (customer.ClienteID != 0)
+        {
+            if (viewModel.SelectedCustomer is { } original && EditableValues(customer) == EditableValues(original))
+            {
+                Cancelled?.Invoke(this, EventArgs.Empty);
+                return;
+            }
+            if (!ConfirmationWindow.AskWarning(Window.GetWindow(this), "Cambios en el cliente",
+                    "Editar los datos del cliente puede generar diferencias con los registros de ventas, créditos o abonos.",
+                    "Guardar cambios")) return;
+        }
+
         await viewModel.SaveAsync();
         if (viewModel.LastOperationSucceeded) Saved?.Invoke(this, EventArgs.Empty);
     }
+
+    private static (TipoCliente? Type, string? Name, string Identity, string Phone) EditableValues(Cliente customer) =>
+        (customer.TipoCliente, customer.Nombre?.Trim(), customer.Identificacion ?? "", customer.Telefono ?? "");
 
     /* Cancela diálogo según disponibilidad operativa. */
     private void Cancel_Click(object sender, RoutedEventArgs e)

@@ -63,6 +63,7 @@ public partial class CustomersViewModel : ViewModelBase
     public void New()
     {
         if (IsBusy) return;
+        StatusMessage = "";
         SelectedCustomer = null;
         EditedCustomer = ModelFactory.CrearCliente();
         EditedCustomer.TipoCliente = TipoCliente.Persona;
@@ -75,6 +76,7 @@ public partial class CustomersViewModel : ViewModelBase
         if (IsBusy) return;
         customer ??= SelectedCustomer;
         if (customer is null) return;
+        StatusMessage = "";
         SelectedCustomer = customer;
         EditedCustomer = new Cliente
         {

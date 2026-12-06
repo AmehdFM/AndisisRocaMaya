@@ -79,14 +79,14 @@
                                                  Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" />
                                     </views:FieldFeedback>
                                     <TextBlock Text="Costo unitario (L)" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
-                                    <views:FieldFeedback x:Name="CostFeedback" Rule="Cost">
+                                    <views:FieldFeedback x:Name="CostFeedback" Rule="Cost" Placeholder="0.00">
                                         <TextBox x:Name="UnitCostInput" Style="{StaticResource ModalField}" AutomationProperties.Name="Costo unitario"
-                                                 Text="{Binding UnitCost, UpdateSourceTrigger=PropertyChanged, ConverterCulture=en-US, StringFormat=F2}" />
+                                                 Text="{Binding UnitCost, Mode=OneWay, ConverterCulture=en-US, StringFormat=F2, TargetNullValue=''}" />
                                     </views:FieldFeedback>
                                     <TextBlock Text="Precio de venta (L)" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
-                                    <views:FieldFeedback x:Name="PriceFeedback" Rule="OptionalSalePrice">
+                                    <views:FieldFeedback x:Name="PriceFeedback" Rule="OptionalSalePrice" Placeholder="0.00">
                                         <TextBox x:Name="SalePriceInput" Style="{StaticResource ModalField}" AutomationProperties.Name="Precio de venta"
-                                                 Text="{Binding SalePrice, UpdateSourceTrigger=PropertyChanged, ConverterCulture=en-US, StringFormat=F2, TargetNullValue=''}" />
+                                                 Text="{Binding SalePrice, Mode=OneWay, ConverterCulture=en-US, StringFormat=F2, TargetNullValue=''}" />
                                     </views:FieldFeedback>
                                 </StackPanel>
                             </Border>

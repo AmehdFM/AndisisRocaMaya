@@ -43,7 +43,8 @@ class ReleaseQualityTests(unittest.TestCase):
         self.assertLess(names.index("SupplierPicker"), names.index("SupplierDetails"))
         for filename in ("ProductEditForm.xaml", "PurchasesView.xaml"):
             view = Xml.parse(VIEWS / filename).getroot()
-            self.assertTrue(any(field.get(xaml_name) == "PriceFeedback" for field in view.iter(feedback)), filename)
+            amounts = [field for field in view.iter(feedback) if field.get(xaml_name) in {"CostFeedback", "PriceFeedback"}]
+            self.assertEqual([field.get("Placeholder") for field in amounts], ["0.00", "0.00"], filename)
 
     def test_search_fields_apply_on_text_change_without_search_or_refresh_buttons(self):
         search_fields = []
@@ -150,17 +151,20 @@ class ReleaseQualityTests(unittest.TestCase):
         self.assertCountEqual([node.get("Command") for node in panel.iter(WPF + "Button")],
                               ["{Binding ExportKardexCommand}", "{Binding PrintKardexCommand}"])
 
-    def test_customer_table_keeps_type_identity_and_phone(self):
+    def test_customer_list_keeps_type_identity_phone_and_edit_action(self):
         view = Xml.parse(VIEWS / "CustomersView.xaml")
-        table = next(node for node in view.iter(WPF + "DataGrid") if node.get("ItemsSource") == "{Binding Customers}")
-        self.assertCountEqual([node.get("Header") for node in table.iter(WPF + "DataGridTextColumn")],
-                              ["Cliente", "N.º de cliente", "Tipo", "Identidad / RTN", "Teléfono"])
+        customers = next(node for node in view.iter(WPF + "ListBox") if node.get("ItemsSource") == "{Binding Customers}")
+        self.assertCountEqual([node.get("Text", "").split(",")[0].removesuffix("}") for node in customers.iter(WPF + "TextBlock")],
+                              ["{Binding Nombre", "{Binding ClienteID", "{Binding TipoCliente", "{Binding Identificacion", "{Binding Telefono"])
+        self.assertEqual(next(customers.iter(WPF + "Button")).get("Content"), "Editar")
         self.assertIsNone(view.find(".//" + WPF + "TabControl"))
 
-    def test_customer_editor_is_modal_and_product_catalog_hosts_its_own_form(self):
+    def test_customer_and_product_catalogs_host_their_editors(self):
         view_namespace = "{clr-namespace:SistemaRocaMaya.Views}"
         customers = Xml.parse(VIEWS / "CustomersView.xaml")
-        self.assertEqual(list(customers.iter(view_namespace + "CustomerEditForm")), [])
+        customer_editor, = customers.iter(view_namespace + "CustomerEditForm")
+        self.assertEqual(customer_editor.get("Grid.Column"), "1")
+        self.assertEqual(customer_editor.get("Visibility"), "Collapsed")
         customer_dialog = Xml.parse(VIEWS / "CustomerEditWindow.xaml").getroot()
         self.assertEqual(customer_dialog.tag, WPF + "Window")
         self.assertIsNotNone(customer_dialog.find(view_namespace + "CustomerEditForm"))

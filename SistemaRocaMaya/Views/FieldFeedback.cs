@@ -63,6 +63,7 @@ public sealed class FieldFeedback : ContentControl
         if (oldContent is TextBox oldBox)
         {
             oldBox.PreviewTextInput -= ValidateTyping;
+            oldBox.PreviewKeyDown -= ValidateKey;
             oldBox.TextChanged -= ClearError;
             oldBox.LostKeyboardFocus -= ValidateOnBlur;
             DataObject.RemovePastingHandler(oldBox, ValidatePaste);
@@ -73,6 +74,7 @@ public sealed class FieldFeedback : ContentControl
         if (newContent is not TextBox box) return;
         ConfigureInput(box);
         box.PreviewTextInput += ValidateTyping;
+        box.PreviewKeyDown += ValidateKey;
         box.TextChanged += ClearError;
         box.LostKeyboardFocus += ValidateOnBlur;
         DataObject.AddPastingHandler(box, ValidatePaste);
@@ -80,6 +82,7 @@ public sealed class FieldFeedback : ContentControl
 
     private bool DigitsOnly => Rule is FieldRule.Phone or FieldRule.Identity or FieldRule.RequiredIdentity or
         FieldRule.Rtn or FieldRule.RequiredRtn or FieldRule.Quantity;
+    private bool IsAmount => Rule is FieldRule.Cost or FieldRule.OptionalCost or FieldRule.SalePrice or FieldRule.OptionalSalePrice;
 
     private void ConfigureInput(TextBox box)
     {
@@ -91,7 +94,7 @@ public sealed class FieldFeedback : ContentControl
             _ => 0
         };
         if (limit > 0) box.MaxLength = limit;
-        if (DigitsOnly) box.AllowDrop = false;
+        if (DigitsOnly || IsAmount) box.AllowDrop = false;
     }
 
     private void ClearError(object sender, TextChangedEventArgs e)
@@ -99,19 +102,39 @@ public sealed class FieldFeedback : ContentControl
         if (Rule != FieldRule.None) ErrorMessage = null;
     }
 
-    private void ValidateOnBlur(object sender, KeyboardFocusChangedEventArgs e) => Validate();
+    private void ValidateOnBlur(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (!Validate() || !IsAmount || !IsVisible || ReadAmount() is not decimal amount || sender is not TextBox box) return;
+        var formatted = amount.ToString("F2", CultureInfo.InvariantCulture);
+        if (box.Text != formatted) box.SetCurrentValue(TextBox.TextProperty, formatted);
+    }
 
     private void ValidateDate(object? sender, SelectionChangedEventArgs e) => Validate();
 
     private void ValidateTyping(object sender, TextCompositionEventArgs e)
     {
-        if (DigitsOnly && !CheckNumericInput((TextBox)sender, e.Text)) e.Handled = true;
+        if (!CheckInput((TextBox)sender, e.Text)) e.Handled = true;
+    }
+
+    private void ValidateKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Space && !CheckInput((TextBox)sender, " ")) e.Handled = true;
     }
 
     private void ValidatePaste(object sender, DataObjectPastingEventArgs e)
     {
-        if (DigitsOnly && (e.DataObject.GetData(DataFormats.UnicodeText) is not string text ||
-                          !CheckNumericInput((TextBox)sender, text))) e.CancelCommand();
+        if ((DigitsOnly || IsAmount) && (e.DataObject.GetData(DataFormats.UnicodeText) is not string text ||
+                                        !CheckInput((TextBox)sender, text))) e.CancelCommand();
+    }
+
+    private bool CheckInput(TextBox box, string text)
+    {
+        if (DigitsOnly) return CheckNumericInput(box, text);
+        if (!IsAmount) return true;
+        var proposed = box.Text.Remove(box.SelectionStart, box.SelectionLength).Insert(box.SelectionStart, text);
+        if (ProductoService.IsAmountInput(proposed)) return true;
+        ErrorMessage = "Ingrese solo números y un punto, con hasta dos decimales.";
+        return false;
     }
 
     private bool CheckNumericInput(TextBox box, string text)
@@ -157,8 +180,6 @@ public sealed class FieldFeedback : ContentControl
                 ? null : "Ingrese un porcentaje entre 0 y 100.";
         if (!ProductoService.TryParseAmount(box.Text, out var amount)) return "Ingrese un número con hasta dos decimales.";
         if ((Rule is FieldRule.SalePrice or FieldRule.OptionalSalePrice) && amount <= 0) return "Ingrese un precio mayor que cero.";
-        var formatted = amount.ToString("F2", CultureInfo.InvariantCulture);
-        if (box.Text != formatted) box.SetCurrentValue(TextBox.TextProperty, formatted);
         return null;
     }
 

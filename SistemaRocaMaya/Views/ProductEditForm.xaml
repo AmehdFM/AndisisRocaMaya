@@ -32,11 +32,11 @@
                 </StackPanel>
                 <StackPanel x:Name="AmountFields" Visibility="Collapsed">
                     <TextBlock Text="Costo de compra:" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                    <views:FieldFeedback x:Name="CostFeedback" Rule="Cost">
+                    <views:FieldFeedback x:Name="CostFeedback" Rule="Cost" Placeholder="0.00">
                         <TextBox x:Name="CostInput" AutomationProperties.Name="Costo de compra" />
                     </views:FieldFeedback>
                     <TextBlock Text="Precio de venta:" Margin="0,12,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                    <views:FieldFeedback x:Name="PriceFeedback" Rule="SalePrice">
+                    <views:FieldFeedback x:Name="PriceFeedback" Rule="SalePrice" Placeholder="0.00">
                         <TextBox x:Name="PriceInput" AutomationProperties.Name="Precio de venta" />
                     </views:FieldFeedback>
                 </StackPanel>

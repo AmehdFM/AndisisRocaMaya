@@ -98,15 +98,12 @@ public class ProductoService : IProductoService
             return producto;
         });
 
+    internal static bool IsAmountInput(string text) => Regex.IsMatch(text, @"^[0-9]*(?:\.[0-9]{0,2})?\z");
+
     internal static bool TryParseAmount(string text, out decimal amount)
     {
         amount = 0m;
-        text = text.Trim();
-        if (!Regex.IsMatch(text, @"^[0-9]+(?:\.[0-9]{1,2})?\z") ||
-            !decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out amount))
-            return false;
-
-        return true;
+        return IsAmountInput(text) && decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out amount);
     }
 
     internal const string SalePriceBelowCost = "Ingrese un precio de venta mayor";
