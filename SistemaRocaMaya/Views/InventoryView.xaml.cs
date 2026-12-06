@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using SistemaRocaMaya.Models;
 using SistemaRocaMaya.ViewModels;
 
@@ -47,9 +49,28 @@ public partial class InventoryView : UserControl
     /* Carga historial del producto seleccionado. */
     private async void Product_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (sender is not ListBox { IsVisible: true, SelectedItem: Producto product } ||
-            DataContext is not InventoryViewModel { IsManager: true, IsBusy: false } viewModel) return;
-        viewModel.SelectedProduct = product;
-        await viewModel.LoadHistoryAsync();
+        if (!ReferenceEquals(e.Source, sender) ||
+            sender is not Selector { IsVisible: true } selector ||
+            DataContext is not InventoryViewModel { IsManager: true } viewModel) return;
+        viewModel.SelectedProduct = selector.SelectedItem as Producto;
+        if (viewModel.SelectedProduct is not null) await viewModel.LoadHistoryAsync();
+    }
+
+    private void KardexProduct_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || sender is not ComboBox picker ||
+            DataContext is not InventoryViewModel { IsManager: true } viewModel ||
+            !int.TryParse(picker.Text.Trim(), out var id)) return;
+
+        e.Handled = true;
+        var product = viewModel.Products.FirstOrDefault(item => item.ProductoID == id);
+        if (product is null)
+        {
+            viewModel.StatusMessage = $"No se encontró un producto con el código {id}.";
+            return;
+        }
+
+        picker.SelectedItem = product;
+        picker.IsDropDownOpen = false;
     }
 }

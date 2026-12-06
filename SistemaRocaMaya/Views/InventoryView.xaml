@@ -8,205 +8,144 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
         <DataTemplate x:Key="ProductKardex">
-            <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                <Border Background="{StaticResource RocaMaya.Color.Surface.Secondary.Brush}" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}"
-                        BorderThickness="0,0,0,1" Padding="16,10">
-                    <Grid>
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Text="{Binding SelectedProduct.Nombre, TargetNullValue='Selecciona un producto'}"
-                                       FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
-                            <TextBlock Text="{Binding SelectedProduct.ProductoID, StringFormat='ID: {0}'}" Margin="0,4,0,0" FontSize="10" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                            <Button Content="Editar" Style="{StaticResource CatalogButton}" Click="EditProduct_Click" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" Margin="0,0,0,6" />
-                            <TextBlock Text="EXISTENCIA" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
-                            <TextBlock Text="{Binding SelectedProduct.Cantidad}" Margin="0,3,0,0" FontSize="20" FontWeight="Bold" Foreground="{StaticResource RocaMaya.Color.Text.Heading.Brush}" />
-                        </StackPanel>
-                    </Grid>
-                </Border>
-                <WrapPanel Grid.Row="1" Margin="0,10,0,0" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}">
-                    <Button Style="{StaticResource ModuleFilterButton}" Content="Consultar" Command="{Binding LoadHistoryCommand}" />
-                    <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportKardexCommand}" Margin="6,0" />
-                    <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintKardexCommand}" />
-                </WrapPanel>
-                <DataGrid Grid.Row="2" Style="{StaticResource ModuleDataGrid}"
-                          Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}"
-                          Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}"
-                          ItemsSource="{Binding SelectedProductHistory}"
-                          AutomationProperties.Name="Movimientos del producto"
-                          IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False"
-                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                          CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yyyy}"
-                                            Width="Auto" MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Date.Min}"
-                                            ElementStyle="{StaticResource ModuleCellText}" />
-                        <DataGridTemplateColumn Header="Concepto" Width="150">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexGroupedHeader}">
-                            <DataGridTemplateColumn.Header>
-                                <StackPanel>
-                                    <TextBlock Text="Entradas" HorizontalAlignment="Center" />
-                                    <UniformGrid Columns="3">
-                                        <TextBlock Text="Cantidad" TextAlignment="Center" />
-                                        <TextBlock Text="Costo" TextAlignment="Center" />
-                                        <TextBlock Text="Total" TextAlignment="Center" />
-                                    </UniformGrid>
-                                </StackPanel>
-                            </DataGridTemplateColumn.Header>
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <UniformGrid Columns="3">
-                                        <TextBlock Text="{Binding Entrada}" Style="{StaticResource ModuleCellNumber}" />
-                                        <TextBlock Text="{Binding CostoEntrada, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
-                                        <TextBlock Text="{Binding TotalEntrada, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
-                                    </UniformGrid>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexGroupedHeader}">
-                            <DataGridTemplateColumn.Header>
-                                <StackPanel>
-                                    <TextBlock Text="Salidas" HorizontalAlignment="Center" />
-                                    <UniformGrid Columns="3">
-                                        <TextBlock Text="Cantidad" TextAlignment="Center" />
-                                        <TextBlock Text="Costo unit." TextAlignment="Center" />
-                                        <TextBlock Text="Total" TextAlignment="Center" />
-                                    </UniformGrid>
-                                </StackPanel>
-                            </DataGridTemplateColumn.Header>
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <UniformGrid Columns="3">
-                                        <TextBlock Text="{Binding Salida}" Style="{StaticResource ModuleCellNumber}" />
-                                        <TextBlock Text="{Binding CostoSalida, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
-                                        <TextBlock Text="{Binding TotalSalida, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
-                                    </UniformGrid>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexGroupedHeader}">
-                            <DataGridTemplateColumn.Header>
-                                <StackPanel>
-                                    <TextBlock Text="Existencias" HorizontalAlignment="Center" />
-                                    <UniformGrid Columns="3">
-                                        <TextBlock Text="Cantidad" TextAlignment="Center" />
-                                        <TextBlock Text="Costo unit." TextAlignment="Center" />
-                                        <TextBlock Text="Total" TextAlignment="Center" />
-                                    </UniformGrid>
-                                </StackPanel>
-                            </DataGridTemplateColumn.Header>
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <UniformGrid Columns="3">
-                                        <TextBlock Text="{Binding Existencia}" Style="{StaticResource ModuleCellNumber}" />
-                                        <TextBlock Text="{Binding CostoExistencia, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
-                                        <TextBlock Text="{Binding ValorExistencia, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
-                                    </UniformGrid>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Grid>
+            <DataGrid Style="{StaticResource ModuleDataGrid}"
+                      Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}"
+                      Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}"
+                      ItemsSource="{Binding SelectedProductHistory}"
+                      AutomationProperties.Name="Movimientos del producto"
+                      IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="False"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                      CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM/yyyy}"
+                                        Width="Auto" MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Date.Min}"
+                                        ElementStyle="{StaticResource ModuleCellText}" />
+                    <DataGridTemplateColumn Header="Concepto" Width="*" MinWidth="150">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexGroupedHeader}">
+                        <DataGridTemplateColumn.Header>
+                            <StackPanel>
+                                <TextBlock Text="Entradas" HorizontalAlignment="Center" />
+                                <UniformGrid Columns="3">
+                                    <TextBlock Text="Cantidad" TextAlignment="Center" />
+                                    <TextBlock Text="Costo" TextAlignment="Center" />
+                                    <TextBlock Text="Total" TextAlignment="Center" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </DataGridTemplateColumn.Header>
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <UniformGrid Columns="3">
+                                    <TextBlock Text="{Binding Entrada}" Style="{StaticResource ModuleCellNumber}" />
+                                    <TextBlock Text="{Binding CostoEntrada, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                    <TextBlock Text="{Binding TotalEntrada, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                </UniformGrid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexGroupedHeader}">
+                        <DataGridTemplateColumn.Header>
+                            <StackPanel>
+                                <TextBlock Text="Salidas" HorizontalAlignment="Center" />
+                                <UniformGrid Columns="3">
+                                    <TextBlock Text="Cantidad" TextAlignment="Center" />
+                                    <TextBlock Text="Costo unit." TextAlignment="Center" />
+                                    <TextBlock Text="Total" TextAlignment="Center" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </DataGridTemplateColumn.Header>
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <UniformGrid Columns="3">
+                                    <TextBlock Text="{Binding Salida}" Style="{StaticResource ModuleCellNumber}" />
+                                    <TextBlock Text="{Binding CostoSalida, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                    <TextBlock Text="{Binding TotalSalida, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                </UniformGrid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Width="228" HeaderStyle="{StaticResource KardexGroupedHeader}">
+                        <DataGridTemplateColumn.Header>
+                            <StackPanel>
+                                <TextBlock Text="Existencias" HorizontalAlignment="Center" />
+                                <UniformGrid Columns="3">
+                                    <TextBlock Text="Cantidad" TextAlignment="Center" />
+                                    <TextBlock Text="Costo unit." TextAlignment="Center" />
+                                    <TextBlock Text="Total" TextAlignment="Center" />
+                                </UniformGrid>
+                            </StackPanel>
+                        </DataGridTemplateColumn.Header>
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <UniformGrid Columns="3">
+                                    <TextBlock Text="{Binding Existencia}" Style="{StaticResource ModuleCellNumber}" />
+                                    <TextBlock Text="{Binding CostoExistencia, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                    <TextBlock Text="{Binding ValorExistencia, StringFormat='L {0:N2}', TargetNullValue=''}" Style="{StaticResource ModuleCellNumber}" />
+                                </UniformGrid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
         </DataTemplate>
     </UserControl.Resources>
     <Grid>
-        <DockPanel>
+        <DockPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}"
+                   IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
             <DockPanel.Style>
                 <Style TargetType="DockPanel">
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding ShowProductCatalog}" Value="True">
+                        <DataTrigger Binding="{Binding IsManager}" Value="True">
                             <Setter Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </DockPanel.Style>
-            <TextBlock DockPanel.Dock="Bottom" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" Text="{Binding StatusMessage}" MinHeight="22" Margin="14,6" TextWrapping="Wrap" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
-            <Grid IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}" Background="{StaticResource RocaMaya.Color.Surface.Page.Brush}" Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                <Border Style="{StaticResource ModuleHeaderSurface}" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}">
-                    <DockPanel>
-                        <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource CatalogWordmark}" Margin="12,0,0,0" />
-                        <Button Style="{StaticResource CatalogPrimaryButton}" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Crear producto" Click="CreateProduct_Click" />
-                        <TextBlock Text="Inventario" Style="{StaticResource CatalogTitle}" VerticalAlignment="Center" />
-                    </DockPanel>
-                </Border>
-                <Grid Grid.Row="1" Margin="0,0,0,0">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="0.9*" /><ColumnDefinition Width="1.2*" /></Grid.ColumnDefinitions>
-                    <Grid Grid.Column="0">
-                        <Grid.Style>
-                            <Style TargetType="Grid">
-                                <Setter Property="Margin" Value="0,0,12,0"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsManager}" Value="False">
-                                        <Setter Property="Grid.ColumnSpan" Value="2"/>
-                                        <Setter Property="Margin" Value="0"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Grid.Style>
-                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                        <Grid>
-                            <TextBox AutomationProperties.Name="Buscar producto por nombre o código" Style="{StaticResource CatalogSearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                     VerticalContentAlignment="Center"
-                                     ToolTip="Buscar por nombre o código (Enter)">
-                                <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SearchCommand}" /></TextBox.InputBindings>
-                            </TextBox>
-                            <TextBlock Text="Ingrese nombre o código" IsHitTestVisible="False" Margin="10,0" VerticalAlignment="Center"
-                                       Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <MultiDataTrigger>
-                                                <MultiDataTrigger.Conditions>
-                                                    <Condition Binding="{Binding IsManager}" Value="False"/>
-                                                    <Condition Binding="{Binding SearchText}" Value=""/>
-                                                </MultiDataTrigger.Conditions>
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </MultiDataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </Grid>
-                        <Border Grid.Row="1" Margin="0,10,0,0" Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}" BorderThickness="0,1,0,0">
-                        <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}" SelectionChanged="Product_SelectionChanged" Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderThickness="0">
-
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Padding="{StaticResource RocaMaya.Layout.ContainerPadding.Thickness}" BorderBrush="{StaticResource RocaMaya.Color.Border.Subtle.Brush}" BorderThickness="0,0,0,1"
-                                                Background="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Background}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                                <StackPanel>
-                                                    <TextBlock Text="{Binding Nombre}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
-                                                    <TextBlock Text="{Binding ProductoID, StringFormat='ID: {0}'}" Margin="0,3,0,0" FontSize="10" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
-                                                </StackPanel>
-                                                <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Cantidad}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource RocaMaya.Color.Text.Heading.Brush}" HorizontalAlignment="Right" />
-                                                    <TextBlock Text="unidades" FontSize="9" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" HorizontalAlignment="Right" />
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
+            <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre o código" />
+            <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding Products}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource ModuleRecordCard}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Cantidad, StringFormat='Unidades: {0}'}"
+                                           VerticalAlignment="Center" FontWeight="SemiBold" />
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding ProductoID, StringFormat='Código {0}'}" />
+                                </StackPanel>
+                            </DockPanel>
                         </Border>
-                    </Grid>
-                    <ContentControl Grid.Column="1" Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}"
-                                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
-                                    Content="{Binding}" ContentTemplate="{StaticResource ProductKardex}" />
-                </Grid>
-            </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+        <DockPanel Visibility="{Binding ShowKardex, Converter={StaticResource BoolVisibility}}"
+                   Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
+            <ContentControl DockPanel.Dock="Top" Style="{StaticResource ModulePageHeader}" Content="Hojas de Kardex" />
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite" />
+            <WrapPanel DockPanel.Dock="Top" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
+                <TextBlock Text="Producto" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                <ComboBox ItemsSource="{Binding Products}" IsEditable="True" IsTextSearchEnabled="True"
+                          DisplayMemberPath="Nombre" TextSearch.TextPath="Nombre" Width="280"
+                          MaxDropDownHeight="320" SelectedItem="{Binding SelectedProduct}"
+                          SelectionChanged="Product_SelectionChanged" PreviewKeyDown="KardexProduct_PreviewKeyDown"
+                          AutomationProperties.Name="Buscar producto por nombre o código"
+                          ToolTip="Escribe el nombre o ingresa el código y pulsa Enter."
+                          Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
+                    <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportKardexCommand}"
+                            Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                    <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintKardexCommand}" />
+                </StackPanel>
+            </WrapPanel>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProductKardex}"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
         </DockPanel>
         <DockPanel Visibility="{Binding ShowProductCatalog, Converter={StaticResource BoolVisibility}}"
                    Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}"
@@ -247,6 +186,11 @@
                 <DockPanel Grid.Column="1">
                     <TextBlock DockPanel.Dock="Top" Text="Kardex PEPS" FontWeight="SemiBold"
                                Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}" />
+                    <WrapPanel DockPanel.Dock="Top" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
+                        <Button Style="{StaticResource ModuleFilterButton}" Content="Consultar" Command="{Binding LoadHistoryCommand}" />
+                        <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportKardexCommand}" Margin="6,0" />
+                        <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintKardexCommand}" />
+                    </WrapPanel>
                     <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProductKardex}"
                                     HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
                 </DockPanel>

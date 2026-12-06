@@ -46,7 +46,7 @@
             <DataTrigger Binding="{Binding}" Value="Productos">
                 <Setter Property="Content" Value="{StaticResource ShellIconPackage}" />
             </DataTrigger>
-            <DataTrigger Binding="{Binding}" Value="Kardex PEPS">
+            <DataTrigger Binding="{Binding}" Value="Hojas de Kardex">
                 <Setter Property="Content" Value="{StaticResource ShellIconLayers}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding}" Value="Compras">

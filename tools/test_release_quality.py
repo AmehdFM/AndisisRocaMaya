@@ -46,8 +46,8 @@ class ReleaseQualityTests(unittest.TestCase):
     def test_product_kardex_groups_movement_columns_without_date_filters(self):
         view = Xml.parse(VIEWS / "InventoryView.xaml")
         panel = next(node for node in view.iter(WPF + "DockPanel")
-                     if any(child.get("Text") == "Kardex PEPS" for child in node))
-        content = next(panel.iter(WPF + "ContentControl"))
+                     if any(child.get("Content") == "Hojas de Kardex" for child in node))
+        content = next(node for node in panel.iter(WPF + "ContentControl") if node.get("ContentTemplate"))
         key = content.get("ContentTemplate").removeprefix("{StaticResource ").removesuffix("}")
         template = next(node for node in view.iter(WPF + "DataTemplate")
                         if node.get("{http://schemas.microsoft.com/winfx/2006/xaml}Key") == key)
@@ -58,8 +58,14 @@ class ReleaseQualityTests(unittest.TestCase):
         self.assertEqual(groups, [["Entradas", "Cantidad", "Costo", "Total"],
                                   ["Salidas", "Cantidad", "Costo unit.", "Total"],
                                   ["Existencias", "Cantidad", "Costo unit.", "Total"]])
-        self.assertCountEqual([node.get("Command") for node in template.iter(WPF + "Button") if node.get("Command")],
-                              ["{Binding LoadHistoryCommand}", "{Binding ExportKardexCommand}", "{Binding PrintKardexCommand}"])
+        self.assertEqual(next(template.iter(WPF + "DataGrid")).get("IsReadOnly"), "True")
+        self.assertEqual(list(template.iter(WPF + "Button")), [])
+        picker = next(panel.iter(WPF + "ComboBox"))
+        self.assertEqual(picker.get("IsEditable"), "True")
+        self.assertEqual(picker.get("IsTextSearchEnabled"), "True")
+        self.assertEqual(picker.get("SelectionChanged"), "Product_SelectionChanged")
+        self.assertCountEqual([node.get("Command") for node in panel.iter(WPF + "Button")],
+                              ["{Binding ExportKardexCommand}", "{Binding PrintKardexCommand}"])
 
     def test_customer_table_keeps_type_identity_and_phone(self):
         view = Xml.parse(VIEWS / "CustomersView.xaml")

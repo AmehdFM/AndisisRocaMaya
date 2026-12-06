@@ -47,6 +47,9 @@ public partial class InventoryViewModel : ViewModelBase
     [ObservableProperty]
     private bool _showProductCatalog;
 
+    [ObservableProperty]
+    private bool _showKardex;
+
     public ObservableCollection<Proveedor> SupplierOptions { get; } = [];
     public Producto? LastSavedProduct { get; private set; }
     private readonly IInventarioService _inventarioService;
@@ -157,13 +160,16 @@ public partial class InventoryViewModel : ViewModelBase
     public Task LoadHistoryAsync() => RunAsync(async () =>
     {
         RequireManager();
-        var product = SelectedProduct ?? throw new InvalidOperationException("Selecciona un producto.");
-        var entries = await _inventarioService.ObtenerEntradasDisponiblesAsync(product.ProductoID);
-        var snapshot = await QueryKardexAsync(product);
-        if (SelectedProduct?.ProductoID != product.ProductoID) return;
-        ReplaceItems(AvailableEntries, entries);
-        ReplaceItems(SelectedProductHistory, snapshot.Rows);
-        _appliedKardex = snapshot;
+        while (SelectedProduct is { } product)
+        {
+            var entries = await _inventarioService.ObtenerEntradasDisponiblesAsync(product.ProductoID);
+            var snapshot = await QueryKardexAsync(product);
+            if (SelectedProduct?.ProductoID != product.ProductoID) continue;
+            ReplaceItems(AvailableEntries, entries);
+            ReplaceItems(SelectedProductHistory, snapshot.Rows);
+            _appliedKardex = snapshot;
+            return;
+        }
     });
 
     /* Exporta movimientos del producto seleccionado. */
@@ -207,8 +213,10 @@ public partial class InventoryViewModel : ViewModelBase
     /* Actualiza productos usando filtro actual. */
     private async Task RefreshAsync()
     {
-        ReplaceItems(Products, await _productoService.BuscarAsync(SearchText));
         SelectedProduct = null;
+        ReplaceItems(Products, ShowKardex
+            ? await _productoService.ObtenerTodosAsync()
+            : await _productoService.BuscarAsync(SearchText));
         AvailableEntries.Clear();
         SelectedProductHistory.Clear();
         _appliedKardex = null;

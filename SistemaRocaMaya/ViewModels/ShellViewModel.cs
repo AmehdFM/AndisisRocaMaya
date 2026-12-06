@@ -43,6 +43,7 @@ Métodos:
 public partial class ShellViewModel : ViewModelBase
 {
     internal const string SettingsSection = "Configuración";
+    internal const string KardexSection = "Hojas de Kardex";
 
     private readonly ICajaService _cajaService;
     private int _availableSidebarWidth = RocaMayaTokens.Layout.Sidebar.Expanded;
@@ -110,7 +111,7 @@ public partial class ShellViewModel : ViewModelBase
         OnPropertyChanged(nameof(SessionLabel));
         var sections = IsManager
             ? new[] { "Ventas", "Clientes", "Crédito", "Productos", "Compras" }
-                .Concat(AccountingViewModel.Sections).Append("Kardex PEPS")
+                .Concat(AccountingViewModel.Sections).Append(KardexSection)
             : new[] { "Caja", "Crédito", "Inventario" };
         ReplaceItems(Sections, sections);
         await ActivateSectionAsync(IsManager ? "Ventas" : "Caja");
@@ -198,12 +199,13 @@ public partial class ShellViewModel : ViewModelBase
                 "Ventas" => Sales,
                 "Clientes" => Customers,
                 "Crédito" => Credits,
-                "Productos" or "Inventario" or "Kardex PEPS" => Inventory,
+                "Productos" or "Inventario" or KardexSection => Inventory,
                 "Compras" => Purchases,
                 SettingsSection => Settings,
                 _ => throw new InvalidOperationException("Sección no encontrada.")
             };
         }
+        Inventory.ShowKardex = section == KardexSection;
         Inventory.ShowProductCatalog = section == "Productos";
         CurrentSectionTitle = section;
         IsFocusMode = false;
