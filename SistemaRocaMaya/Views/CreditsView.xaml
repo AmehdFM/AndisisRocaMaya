@@ -64,7 +64,7 @@
                         </Grid.ColumnDefinitions>
                         <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                             <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre, número, teléfono o identidad/RTN" />
-                            <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding CustomersWithCredit}"
+                            <ListBox x:Name="ManagerCreditCustomers" Style="{StaticResource ModuleList}" ItemsSource="{Binding CustomersWithCredit}"
                                      SelectedItem="{Binding SelectedCustomer}" SelectionChanged="Customer_SelectionChanged">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
@@ -82,7 +82,7 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
                         </DockPanel>
-                        <DockPanel Grid.Column="1">
+                        <DockPanel x:Name="ManagerCreditMovements" Grid.Column="1">
                             <TextBlock DockPanel.Dock="Top" Text="{Binding SelectedCustomer.Nombre, FallbackValue=''}"
                                        Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}"
                                        FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -238,7 +238,7 @@
                         <TextBox AutomationProperties.Name="Buscar cliente por nombre o número" Style="{StaticResource CatalogSearchBox}" Text="{Binding AgingSearchText, UpdateSourceTrigger=PropertyChanged}" Width="174" Margin="8,0" ToolTip="Buscar cliente por nombre o número" />
                         <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                             <TextBlock Text="Ordenar por" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
-                            <ComboBox ItemsSource="{Binding AgingOrders}" SelectedItem="{Binding AgingOrder}"
+                            <ComboBox x:Name="AgingOrderPicker" ItemsSource="{Binding AgingOrders}" SelectedItem="{Binding AgingOrder}"
                                       AutomationProperties.Name="Ordenar clientes por" MinWidth="126" />
                         </StackPanel>
                         <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportAgingReportCommand}" Margin="0,0,8,0"/>

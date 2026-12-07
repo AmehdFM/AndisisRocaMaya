@@ -146,7 +146,7 @@
                        AutomationProperties.LiveSetting="Polite" />
             <WrapPanel DockPanel.Dock="Top" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                 <TextBlock Text="Producto" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
-                <ComboBox ItemsSource="{Binding Products}" IsEditable="True" IsTextSearchEnabled="True"
+                <ComboBox x:Name="KardexProductPicker" ItemsSource="{Binding Products}" IsEditable="True" IsTextSearchEnabled="True"
                           DisplayMemberPath="Nombre" TextSearch.TextPath="Nombre" Width="280"
                           MaxDropDownHeight="320" SelectedItem="{Binding SelectedProduct}"
                           SelectionChanged="Product_SelectionChanged" PreviewKeyDown="KardexProduct_PreviewKeyDown"
@@ -176,7 +176,7 @@
                 </Grid.ColumnDefinitions>
                 <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                     <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre o código" />
-                    <Button DockPanel.Dock="Bottom" Style="{StaticResource CatalogPrimaryButton}" Content="+ Agregar producto"
+                    <Button x:Name="AddCatalogProductButton" DockPanel.Dock="Bottom" Style="{StaticResource CatalogPrimaryButton}" Content="+ Agregar producto"
                             HorizontalAlignment="Right" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" Click="CreateProduct_Click" />
                     <ListBox x:Name="ProductCatalogList" Style="{StaticResource ModuleList}" ItemsSource="{Binding Products}"
                              SelectedItem="{Binding SelectedProduct}" SelectionChanged="CatalogProduct_SelectionChanged"

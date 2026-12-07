@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Media;
 
 namespace SistemaRocaMaya.Views;
 
@@ -40,7 +39,7 @@ public partial class ShellWindow
 
     private async Task MoveEmployeeTourAsync(int direction)
     {
-        if (_tour is not { } tour) return;
+        if (_tour is null) return;
 
         _tourIndex += direction;
         var step = EmployeeTourSteps[_tourIndex];
@@ -51,18 +50,7 @@ public partial class ShellWindow
             return;
         }
 
-        if (_viewModel.CurrentSectionTitle != step.Section)
-        {
-            EmployeeCashDemo.Visibility = Visibility.Collapsed;
-            ShowTourStep($"Abriendo «{step.Section}»…", null);
-            await NavigateAndSynchronizeAsync(step.Section);
-            if (!ReferenceEquals(tour, _tour)) return;
-            if (_viewModel.CurrentSectionTitle != step.Section)
-            {
-                EndTour();
-                return;
-            }
-        }
+        if (!await OpenTourSectionIfNeededAsync(step.Section)) return;
 
         SectionContent.UpdateLayout();
         var spotlight = EmployeeSpotlight(step);
@@ -88,56 +76,5 @@ public partial class ShellWindow
         }
 
         return VisibleSpotlight(FindTourView<InventoryView>(SectionContent)?.EmployeeInventoryList);
-    }
-
-    private FrameworkElement VisibleSpotlight(FrameworkElement? element) =>
-        element is { IsVisible: true } ? element : SectionContent;
-
-    private static T? FindTourView<T>(DependencyObject parent) where T : FrameworkElement
-    {
-        if (parent is T view) return view;
-
-        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
-        {
-            if (FindTourView<T>(VisualTreeHelper.GetChild(parent, index)) is { } child) return child;
-        }
-
-        return null;
-    }
-
-    private void PositionEmployeeTourCard(Rect opening)
-    {
-        const double margin = 24;
-        var width = TourCard.ActualWidth;
-        var height = TourCard.ActualHeight;
-        var right = Math.Max(margin, TourInput.ActualWidth - margin - width);
-        var bottom = Math.Max(margin, TourInput.ActualHeight - margin - height);
-
-        var horizontal = HorizontalAlignment.Right;
-        var vertical = VerticalAlignment.Bottom;
-        if (!opening.IsEmpty && width > 0 && height > 0)
-        {
-            var smallestOverlap = double.PositiveInfinity;
-            foreach (var (x, y, h, v) in new[]
-            {
-                (right, bottom, HorizontalAlignment.Right, VerticalAlignment.Bottom),
-                (margin, bottom, HorizontalAlignment.Left, VerticalAlignment.Bottom),
-                (right, margin, HorizontalAlignment.Right, VerticalAlignment.Top),
-                (margin, margin, HorizontalAlignment.Left, VerticalAlignment.Top)
-            })
-            {
-                var overlap = Rect.Intersect(opening, new Rect(x, y, width, height));
-                var area = overlap.IsEmpty ? 0 : overlap.Width * overlap.Height;
-                if (area >= smallestOverlap) continue;
-
-                smallestOverlap = area;
-                horizontal = h;
-                vertical = v;
-                if (area == 0) break;
-            }
-        }
-
-        TourCard.HorizontalAlignment = horizontal;
-        TourCard.VerticalAlignment = vertical;
     }
 }

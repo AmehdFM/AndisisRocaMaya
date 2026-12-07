@@ -11,28 +11,10 @@ namespace SistemaRocaMaya.Views;
 
 public partial class ShellWindow
 {
-    private static readonly IReadOnlyDictionary<string, string> TourDescriptions = new Dictionary<string, string>
-    {
-        ["Caja"] = "Aquí buscas productos, armas el carrito y cobras la venta. También puedes consultar el estado de la caja y abrirla o cerrarla según tus permisos.",
-        ["Ventas"] = "Aquí consultas las ventas registradas. Usa los filtros para encontrar una venta y selecciona una fila para revisar su detalle.",
-        ["Clientes"] = "Aquí buscas, registras y editas clientes. La ficha de cada cliente reúne sus datos de contacto e identificación.",
-        ["Crédito"] = "Aquí consultas los saldos pendientes y el historial de abonos. Selecciona un crédito para ver su detalle y, si tienes permiso, registrar un pago.",
-        ["Productos"] = "Aquí administras el catálogo de productos. Puedes buscar por nombre o código y revisar las existencias, los precios y los datos del proveedor.",
-        ["Inventario"] = "Aquí consultas los productos y sus existencias. Usa la búsqueda para localizar lo que necesitas antes de atender una venta.",
-        ["Compras"] = "Aquí consultas las compras y registras entradas de productos. Cada compra reúne el proveedor, los artículos, sus cantidades y sus costos.",
-        ["Resumen contable"] = "Aquí consultas los indicadores contables y los gráficos del período seleccionado.",
-        ["Libro diario"] = "Aquí revisas los asientos en orden cronológico. Selecciona una fecha para consultar los movimientos y sus cargos y abonos.",
-        ["Libro mayor"] = "Aquí consultas los movimientos y saldos de una cuenta. Elige la cuenta y el período que quieres revisar.",
-        ["Estado de resultados"] = "Aquí revisas los ingresos, costos y gastos del período para conocer la utilidad o pérdida.",
-        ["Estado de situación financiera"] = "Aquí consultas los activos, pasivos y patrimonio a la fecha seleccionada.",
-        [ShellViewModel.KardexSection] = "Aquí consultas los movimientos por producto. La hoja de Kardex muestra entradas, salidas y existencias para el período elegido."
-    };
-
     private TourAdorner? _tour;
     private AdornerLayer? _tourLayer;
     private Button? _tourStartButton;
     private FrameworkElement? _tourSpotlight;
-    private string[] _tourSections = [];
     private int _tourIndex;
     private Rect _tourShieldBounds = Rect.Empty;
     private Rect _tourShieldOpening = Rect.Empty;
@@ -46,7 +28,6 @@ public partial class ShellWindow
 
         SessionMenu.IsOpen = false;
         _viewModel.ExitFocus();
-        _tourSections = _viewModel.Sections.ToArray();
         _tourIndex = 0;
         EmployeeCashDemo.Reset();
         _tourStartButton = startButton;
@@ -60,19 +41,7 @@ public partial class ShellWindow
         if (_viewModel.IsEmployee)
             ShowEmployeeNavigation(EmployeeTourSteps[0]);
         else
-            ShowTourDestination();
-    }
-
-    private void ShowTourDestination()
-    {
-        var section = _tourSections[_tourIndex];
-        if (section == _viewModel.CurrentSectionTitle)
-        {
-            ShowTourExplanation();
-            return;
-        }
-
-        ShowTourNavigation(section);
+            ShowTourNavigation(ManagerTourSteps[0].Section, ManagerTourSteps[0].Text, "Siguiente");
     }
 
     private void ShowTourNavigation(string section, string? description = null, string? nextLabel = null)
@@ -94,55 +63,41 @@ public partial class ShellWindow
     {
         if (!IsTourAction(_tourSpotlight)) return;
 
-        if (_viewModel.IsEmployee)
-            await MoveEmployeeTourAsync(1);
-        else
-            await OpenTourSectionAsync();
+        await MoveTourAsync(1);
     }
 
     private async void TourPrevious_Click(object sender, RoutedEventArgs e)
     {
-        if (_tourSpotlight is null || _tourIndex == 0) return;
-
-        if (_viewModel.IsEmployee)
-        {
-            await MoveEmployeeTourAsync(-1);
-            return;
-        }
-
-        _tourIndex--;
-        await OpenTourSectionAsync();
+        if (_tourSpotlight is not null && _tourIndex > 0)
+            await MoveTourAsync(-1);
     }
 
-    private async Task OpenTourSectionAsync()
+    private Task MoveTourAsync(int direction)
     {
-        if (_tour is not { } tour) return;
+        if (_viewModel.IsEmployee) return MoveEmployeeTourAsync(direction);
 
-        var section = _tourSections[_tourIndex];
-        if (section == _viewModel.CurrentSectionTitle)
-        {
-            ShowTourExplanation();
-            return;
-        }
-
-        ShowTourStep($"Abriendo «{section}»…", null);
-        await NavigateAndSynchronizeAsync(section);
-        if (!ReferenceEquals(tour, _tour)) return;
-
-        if (_viewModel.CurrentSectionTitle == section)
-            ShowTourExplanation();
-        else
-            EndTour();
+        _tourIndex += direction;
+        return ShowManagerTourStepAsync();
     }
 
-    private void ShowTourExplanation() =>
-        ShowTourStep(TourDescriptions[_tourSections[_tourIndex]], SectionContent,
-            _tourIndex + 1 == _tourSections.Length ? "Finalizar" : "Siguiente");
+    private async Task<bool> OpenTourSectionIfNeededAsync(string section)
+    {
+        if (_tour is not { } tour) return false;
+        if (section == _viewModel.CurrentSectionTitle) return true;
+
+        EmployeeCashDemo.Visibility = Visibility.Collapsed;
+        ShowTourStep($"Abriendo {section}…", null);
+        await NavigateAndSynchronizeAsync(section);
+        if (!ReferenceEquals(tour, _tour)) return false;
+        if (_viewModel.CurrentSectionTitle == section) return true;
+
+        EndTour();
+        return false;
+    }
 
     private void ShowTourStep(string description, FrameworkElement? spotlight, string? nextLabel = null)
     {
-        var title = _viewModel.IsEmployee ? _viewModel.CurrentSectionTitle
-            : $"{_tourSections[_tourIndex]} · {_tourIndex + 1} de {_tourSections.Length}";
+        var title = _viewModel.CurrentSectionTitle;
         TourHeading.Text = title;
         TourDescription.Text = description;
         var helpText = $"{title}. {description}";
@@ -151,7 +106,11 @@ public partial class ShellWindow
         AutomationProperties.SetHelpText(TourPreviousButton, helpText);
         AutomationProperties.SetHelpText(TourContinueButton, helpText);
         _tourSpotlight = spotlight;
-        if (_viewModel.IsEmployee && spotlight is Button { Content: string label })
+        if (spotlight is TabItem { Header: string tab })
+            AutomationProperties.SetName(TourDestinationButton, $"Abrir {tab}");
+        else if (spotlight is ListBoxItem item && ItemsControl.ItemsControlFromItemContainer(item) != NavigationList)
+            AutomationProperties.SetName(TourDestinationButton, "Seleccionar tarjeta");
+        else if (spotlight is Button { Content: string label } && _viewModel.IsEmployee)
             AutomationProperties.SetName(TourDestinationButton, $"{label} en el recorrido");
 
         TourPreviousButton.Visibility = _tourIndex > 0 && spotlight is not null
@@ -174,24 +133,13 @@ public partial class ShellWindow
 
     private async void TourContinue_Click(object sender, RoutedEventArgs e)
     {
-        if (_viewModel.IsEmployee && _tourSpotlight is not null)
-        {
-            if (_tourIndex + 1 == EmployeeTourSteps.Length)
-                EndTour();
-            else
-                await MoveEmployeeTourAsync(1);
-            return;
-        }
+        if (_tourSpotlight is null) return;
 
-        if (_tourSpotlight != SectionContent) return;
-        if (_tourIndex + 1 == _tourSections.Length)
-        {
+        var count = _viewModel.IsEmployee ? EmployeeTourSteps.Length : ManagerTourSteps.Length;
+        if (_tourIndex + 1 == count)
             EndTour();
-            return;
-        }
-
-        _tourIndex++;
-        ShowTourDestination();
+        else
+            await MoveTourAsync(1);
     }
 
     private void TourExit_Click(object sender, RoutedEventArgs e) => EndTour();
@@ -204,13 +152,18 @@ public partial class ShellWindow
             opening = spotlight.TransformToAncestor(ShellLayout)
                 .TransformBounds(new Rect(spotlight.RenderSize));
             opening.Intersect(new Rect(ShellLayout.RenderSize));
+            for (var parent = VisualTreeHelper.GetParent(spotlight); parent is Visual visual && parent != ShellLayout;
+                parent = VisualTreeHelper.GetParent(visual))
+            {
+                if (parent is ScrollContentPresenter viewport)
+                    opening.Intersect(viewport.TransformToAncestor(ShellLayout).TransformBounds(new Rect(viewport.RenderSize)));
+            }
         }
 
         UpdateTourShield(new Rect(TourInput.RenderSize), TourPracticeEditor is null ? Rect.Empty : opening);
         var isDestination = IsTourAction(_tourSpotlight);
-        _tour?.ShowSpotlight(opening, isDestination || (_viewModel.IsEmployee && !opening.IsEmpty));
-        if (_viewModel.IsEmployee)
-            PositionEmployeeTourCard(opening);
+        _tour?.ShowSpotlight(opening, !opening.IsEmpty);
+        PositionTourCard(opening);
         if (isDestination && !opening.IsEmpty && opening.Width > 0 && opening.Height > 0)
         {
             // The input grid and adorned shell fill the same window area.
@@ -238,7 +191,7 @@ public partial class ShellWindow
     }
 
     private bool IsTourAction(FrameworkElement? spotlight) =>
-        spotlight is ListBoxItem || (_viewModel.IsEmployee && spotlight is Button);
+        spotlight is ListBoxItem or TabItem || (_viewModel.IsEmployee && spotlight is Button);
 
     private void BlockTourContextMenu(object sender, ContextMenuEventArgs e) => e.Handled = true;
 
@@ -251,6 +204,57 @@ public partial class ShellWindow
             !ReferenceEquals(focus, TourPreviousButton) &&
             !ReferenceEquals(focus, TourContinueButton))
             e.Handled = true;
+    }
+
+    private FrameworkElement VisibleSpotlight(FrameworkElement? element) =>
+        element is { IsVisible: true } ? element : SectionContent;
+
+    private static T? FindTourView<T>(DependencyObject parent) where T : FrameworkElement
+    {
+        if (parent is T view) return view;
+
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+        {
+            if (FindTourView<T>(VisualTreeHelper.GetChild(parent, index)) is { } child) return child;
+        }
+
+        return null;
+    }
+
+    private void PositionTourCard(Rect opening)
+    {
+        const double margin = 24;
+        var width = TourCard.ActualWidth;
+        var height = TourCard.ActualHeight;
+        var right = Math.Max(margin, TourInput.ActualWidth - margin - width);
+        var bottom = Math.Max(margin, TourInput.ActualHeight - margin - height);
+
+        var horizontal = HorizontalAlignment.Right;
+        var vertical = VerticalAlignment.Bottom;
+        if (!opening.IsEmpty && width > 0 && height > 0)
+        {
+            var smallestOverlap = double.PositiveInfinity;
+            foreach (var (x, y, h, v) in new[]
+            {
+                (right, bottom, HorizontalAlignment.Right, VerticalAlignment.Bottom),
+                (margin, bottom, HorizontalAlignment.Left, VerticalAlignment.Bottom),
+                (right, margin, HorizontalAlignment.Right, VerticalAlignment.Top),
+                (margin, margin, HorizontalAlignment.Left, VerticalAlignment.Top)
+            })
+            {
+                var overlap = Rect.Intersect(opening, new Rect(x, y, width, height));
+                var area = overlap.IsEmpty ? 0 : overlap.Width * overlap.Height;
+                if (area >= smallestOverlap) continue;
+
+                smallestOverlap = area;
+                horizontal = h;
+                vertical = v;
+                if (area == 0) break;
+            }
+        }
+
+        TourCard.HorizontalAlignment = horizontal;
+        TourCard.VerticalAlignment = vertical;
     }
 
     private void EndTour(bool restoreFocus = true)

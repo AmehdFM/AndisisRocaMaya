@@ -14,7 +14,7 @@
                 </Grid.ColumnDefinitions>
                 <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                     <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre, número, teléfono o identidad/RTN" />
-                    <Button DockPanel.Dock="Bottom" Style="{StaticResource CatalogPrimaryButton}" Content="+ Agregar cliente"
+                    <Button x:Name="AddCustomerButton" DockPanel.Dock="Bottom" Style="{StaticResource CatalogPrimaryButton}" Content="+ Agregar cliente"
                             HorizontalAlignment="Right" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" Click="Add_Click" />
                     <ListBox x:Name="CustomerList" Style="{StaticResource ModuleList}" ItemsSource="{Binding Customers}"
                              SelectedItem="{Binding SelectedCustomer}" SelectionChanged="Customer_SelectionChanged"

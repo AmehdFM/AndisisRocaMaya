@@ -91,7 +91,7 @@
         </StackPanel>
 
         <Grid Grid.Row="2">
-            <TabControl ItemsSource="{Binding ManagementIndicators}" SelectedItem="{Binding SelectedIndicator}"
+            <TabControl x:Name="IndicatorTabs" ItemsSource="{Binding ManagementIndicators}" SelectedItem="{Binding SelectedIndicator}"
                         Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Resumen contable'}">
                 <TabControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Nombre}" /></DataTemplate></TabControl.ItemTemplate>
                 <TabControl.ContentTemplate>
@@ -125,7 +125,7 @@
 
             <Grid Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Libro diario'}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="180" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding JournalDays}" SelectedItem="{Binding SelectedJournalDay}"
+                <ListBox x:Name="JournalDayList" Style="{StaticResource ModuleList}" ItemsSource="{Binding JournalDays}" SelectedItem="{Binding SelectedJournalDay}"
                          AutomationProperties.Name="Día del libro diario" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
@@ -208,7 +208,7 @@
 
             <Grid Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Libro mayor'}">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="218" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding LedgerAccounts}"
+                <ListBox x:Name="LedgerAccountList" Style="{StaticResource ModuleList}" ItemsSource="{Binding LedgerAccounts}"
                          SelectedItem="{Binding SelectedAccount}" SelectionChanged="LedgerAccount_SelectionChanged"
                          AutomationProperties.Name="Cuenta contable" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                     <ListBox.ItemTemplate>
@@ -250,7 +250,7 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False"
                           PreviewMouseWheel="Statement_PreviewMouseWheel"
                           Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Estado de resultados'}">
-                <StackPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
+                <StackPanel x:Name="IncomeReportBody" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                     <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                         <TextBlock DockPanel.Dock="Right" Text="Saldo" FontWeight="SemiBold" />
                         <TextBlock Text="Concepto" FontWeight="SemiBold" />
@@ -273,7 +273,7 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False"
                           PreviewMouseWheel="Statement_PreviewMouseWheel"
                           Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Estado de situación financiera'}">
-                <StackPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
+                <StackPanel x:Name="PositionReportBody" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">

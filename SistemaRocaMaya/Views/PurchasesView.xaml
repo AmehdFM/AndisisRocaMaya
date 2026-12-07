@@ -21,7 +21,7 @@
                    Foreground="{StaticResource RocaMaya.Color.Text.Heading.Brush}" />
         <TabControl x:Name="PurchaseTabs" Grid.Row="2" SelectionChanged="Tabs_SelectionChanged" SelectedIndex="0" Background="Transparent"
                     BorderThickness="0" Padding="0" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
-            <TabItem Header="Registrar compra">
+            <TabItem x:Name="RegisterTab" Header="Registrar compra">
                 <Grid Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" MaxWidth="360" />
@@ -166,7 +166,7 @@
                     <WrapPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                         <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                             <TextBlock Text="Proveedor" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.XS.EndThickness}" />
-                            <ComboBox ItemsSource="{Binding ReportSuppliers}" SelectedItem="{Binding SelectedReportSupplier}"
+                            <ComboBox x:Name="HistorySupplierPicker" ItemsSource="{Binding ReportSuppliers}" SelectedItem="{Binding SelectedReportSupplier}"
                                       DisplayMemberPath="Name" Width="190" AutomationProperties.Name="Proveedor" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
