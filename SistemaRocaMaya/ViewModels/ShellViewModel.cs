@@ -80,6 +80,7 @@ public partial class ShellViewModel : ViewModelBase
     public double SidebarWidth => IsFocusMode
         ? 0
         : ShowSidebarLabels ? _availableSidebarWidth : RocaMayaTokens.Layout.Sidebar.Collapsed;
+    public bool IsEmployee => Authentication.EsModoEmpleado;
     public string SessionLabel => Authentication.EsModoEmpleado ? "Empleado" : Authentication.UsuarioActual?.Nombre ?? "";
 
     /* Recibe servicios y pantallas disponibles. */

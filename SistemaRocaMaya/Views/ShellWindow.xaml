@@ -94,7 +94,10 @@
                                              Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}"
                                              BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}"
                                              FontFamily="{StaticResource RocaMaya.Typography.Family}">
-                                    <MenuItem Header="Configuración" Click="Settings_Click" />
+                                    <MenuItem Header="Ayuda" Click="EmployeeHelp_Click"
+                                              Visibility="{Binding IsEmployee, Converter={StaticResource BoolVisibility}}" />
+                                    <MenuItem Header="Configuración" Click="Settings_Click"
+                                              Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" />
                                     <MenuItem Header="Cerrar sesión" Click="SignOut_Click" />
                                 </ContextMenu>
                             </Button.ContextMenu>
@@ -111,6 +114,7 @@
                     <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <ContentControl x:Name="SectionContent" Content="{Binding CurrentViewModel}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                                     IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}" />
+                    <views:EmployeeCashTourPreview x:Name="EmployeeCashDemo" Visibility="Collapsed" IsHitTestVisible="False" />
                     <TextBlock Grid.Row="1" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                                Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}"
                                Foreground="{StaticResource RocaMaya.Color.Status.Error.Foreground.Brush}">
@@ -145,7 +149,7 @@
                     </Button.Template>
                 </Button>
             </Canvas>
-            <Border Width="364" Padding="16" Margin="24" CornerRadius="8"
+            <Border x:Name="TourCard" Width="364" Padding="16" Margin="24" CornerRadius="8"
                     HorizontalAlignment="Right" VerticalAlignment="Bottom" BorderThickness="1"
                     Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}"
                     BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}"
@@ -157,7 +161,7 @@
                     <WrapPanel HorizontalAlignment="Right">
                         <Button x:Name="TourExitButton" Content="Salir del recorrido" Click="TourExit_Click"
                                 Style="{StaticResource ModuleFilterButton}" />
-                        <Button x:Name="TourPreviousButton" Content="Anterior" Click="TourPrevious_Click"
+                        <Button x:Name="TourPreviousButton" Content="Atrás" Click="TourPrevious_Click"
                                 Style="{StaticResource ModuleFilterButton}" Margin="8,0,0,0" />
                         <Button x:Name="TourContinueButton" Click="TourContinue_Click" Margin="8,0,0,0"
                                 Style="{StaticResource ModuleFilterPrimaryButton}" />

@@ -51,7 +51,10 @@ public partial class ShellWindow
         ShellLayout.LayoutUpdated += RefreshTourSpotlight;
         PreviewGotKeyboardFocus += KeepTourFocus;
         ContextMenuOpening += BlockTourContextMenu;
-        ShowTourDestination();
+        if (_viewModel.IsEmployee)
+            ShowEmployeeNavigation(EmployeeTourSteps[0]);
+        else
+            ShowTourDestination();
     }
 
     private void ShowTourDestination()
@@ -63,6 +66,11 @@ public partial class ShellWindow
             return;
         }
 
+        ShowTourNavigation(section);
+    }
+
+    private void ShowTourNavigation(string section, string? description = null, string? nextLabel = null)
+    {
         NavigationList.ScrollIntoView(section);
         NavigationList.UpdateLayout();
         if (NavigationList.ItemContainerGenerator.ContainerFromItem(section) is not ListBoxItem item)
@@ -73,18 +81,28 @@ public partial class ShellWindow
         }
 
         AutomationProperties.SetName(TourDestinationButton, $"Abrir {section}");
-        ShowTourStep($"Selecciona «{section}» en el menú lateral.", item);
+        ShowTourStep(description ?? $"Selecciona «{section}» en el menú lateral.", item, nextLabel);
     }
 
     private async void TourDestination_Click(object sender, RoutedEventArgs e)
     {
-        if (_tourSpotlight is ListBoxItem)
+        if (!IsTourAction(_tourSpotlight)) return;
+
+        if (_viewModel.IsEmployee)
+            await MoveEmployeeTourAsync(1);
+        else
             await OpenTourSectionAsync();
     }
 
     private async void TourPrevious_Click(object sender, RoutedEventArgs e)
     {
         if (_tourSpotlight is null || _tourIndex == 0) return;
+
+        if (_viewModel.IsEmployee)
+        {
+            await MoveEmployeeTourAsync(-1);
+            return;
+        }
 
         _tourIndex--;
         await OpenTourSectionAsync();
@@ -117,7 +135,8 @@ public partial class ShellWindow
 
     private void ShowTourStep(string description, FrameworkElement? spotlight, string? nextLabel = null)
     {
-        var title = $"{_tourSections[_tourIndex]} · {_tourIndex + 1} de {_tourSections.Length}";
+        var title = _viewModel.IsEmployee ? _viewModel.CurrentSectionTitle
+            : $"{_tourSections[_tourIndex]} · {_tourIndex + 1} de {_tourSections.Length}";
         TourHeading.Text = title;
         TourDescription.Text = description;
         var helpText = $"{title}. {description}";
@@ -126,13 +145,16 @@ public partial class ShellWindow
         AutomationProperties.SetHelpText(TourPreviousButton, helpText);
         AutomationProperties.SetHelpText(TourContinueButton, helpText);
         _tourSpotlight = spotlight;
+        if (_viewModel.IsEmployee && spotlight is Button { Content: string label })
+            AutomationProperties.SetName(TourDestinationButton, $"{label} en el recorrido");
+
         TourPreviousButton.Visibility = _tourIndex > 0 && spotlight is not null
             ? Visibility.Visible : Visibility.Collapsed;
         TourContinueButton.Content = nextLabel;
         TourContinueButton.Visibility = nextLabel is null ? Visibility.Collapsed : Visibility.Visible;
         RefreshTourSpotlight(null, EventArgs.Empty);
 
-        var focus = spotlight is ListBoxItem ? TourDestinationButton
+        var focus = IsTourAction(spotlight) ? TourDestinationButton
             : nextLabel is null ? TourExitButton : TourContinueButton;
         var tour = _tour;
         Dispatcher.InvokeAsync(() =>
@@ -141,8 +163,17 @@ public partial class ShellWindow
         }, DispatcherPriority.Loaded);
     }
 
-    private void TourContinue_Click(object sender, RoutedEventArgs e)
+    private async void TourContinue_Click(object sender, RoutedEventArgs e)
     {
+        if (_viewModel.IsEmployee && _tourSpotlight is not null)
+        {
+            if (_tourIndex + 1 == EmployeeTourSteps.Length)
+                EndTour();
+            else
+                await MoveEmployeeTourAsync(1);
+            return;
+        }
+
         if (_tourSpotlight != SectionContent) return;
         if (_tourIndex + 1 == _tourSections.Length)
         {
@@ -166,8 +197,10 @@ public partial class ShellWindow
             opening.Intersect(new Rect(ShellLayout.RenderSize));
         }
 
-        var isDestination = _tourSpotlight is ListBoxItem;
-        _tour?.ShowSpotlight(opening, isDestination);
+        var isDestination = IsTourAction(_tourSpotlight);
+        _tour?.ShowSpotlight(opening, isDestination || (_viewModel.IsEmployee && !opening.IsEmpty));
+        if (_viewModel.IsEmployee)
+            PositionEmployeeTourCard(opening);
         if (isDestination && !opening.IsEmpty && opening.Width > 0 && opening.Height > 0)
         {
             // The input grid and adorned shell fill the same window area.
@@ -182,6 +215,9 @@ public partial class ShellWindow
             TourDestinationButton.Visibility = Visibility.Collapsed;
         }
     }
+
+    private bool IsTourAction(FrameworkElement? spotlight) =>
+        spotlight is ListBoxItem || (_viewModel.IsEmployee && spotlight is Button);
 
     private void BlockTourContextMenu(object sender, ContextMenuEventArgs e) => e.Handled = true;
 
@@ -204,6 +240,9 @@ public partial class ShellWindow
         PreviewGotKeyboardFocus -= KeepTourFocus;
         ContextMenuOpening -= BlockTourContextMenu;
         TourInput.Visibility = Visibility.Collapsed;
+        EmployeeCashDemo.Visibility = Visibility.Collapsed;
+        TourCard.HorizontalAlignment = HorizontalAlignment.Right;
+        TourCard.VerticalAlignment = VerticalAlignment.Bottom;
         _tourLayer?.Remove(tour);
         _tourLayer = null;
         var startButton = _tourStartButton;

@@ -232,7 +232,7 @@
                     <TextBlock Text="Caja cerrada" HorizontalAlignment="Center"
                                FontSize="{StaticResource RocaMaya.Typography.Size.H4}" FontWeight="SemiBold"
                                Foreground="{StaticResource RocaMaya.Color.Status.Warning.Foreground.Brush}" />
-                    <Button Style="{StaticResource ModalPrimaryButton}" Content="Abrir caja" Click="ToggleCashSession_Click"
+                    <Button Style="{StaticResource ModalPrimaryButton}" x:Name="OpenCashButton" Content="Abrir caja" Click="ToggleCashSession_Click"
                             Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" HorizontalAlignment="Center" />
                     <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource InlineErrorStatus}" MaxWidth="440" />
                 </StackPanel>

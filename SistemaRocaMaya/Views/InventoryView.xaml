@@ -122,7 +122,7 @@
                 </Style>
             </DockPanel.Style>
             <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre o código" />
-            <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding Products}">
+            <ListBox x:Name="EmployeeInventoryList" Style="{StaticResource ModuleList}" ItemsSource="{Binding Products}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource ModuleRecordCard}">
