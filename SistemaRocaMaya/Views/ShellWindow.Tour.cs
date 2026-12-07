@@ -78,9 +78,29 @@ public partial class ShellWindow
 
     private async void TourDestination_Click(object sender, RoutedEventArgs e)
     {
-        if (_tour is not { } tour || _tourSpotlight is not ListBoxItem) return;
+        if (_tourSpotlight is ListBoxItem)
+            await OpenTourSectionAsync();
+    }
+
+    private async void TourPrevious_Click(object sender, RoutedEventArgs e)
+    {
+        if (_tourSpotlight is null || _tourIndex == 0) return;
+
+        _tourIndex--;
+        await OpenTourSectionAsync();
+    }
+
+    private async Task OpenTourSectionAsync()
+    {
+        if (_tour is not { } tour) return;
 
         var section = _tourSections[_tourIndex];
+        if (section == _viewModel.CurrentSectionTitle)
+        {
+            ShowTourExplanation();
+            return;
+        }
+
         ShowTourStep($"Abriendo «{section}»…", null);
         await NavigateAndSynchronizeAsync(section);
         if (!ReferenceEquals(tour, _tour)) return;
@@ -103,8 +123,11 @@ public partial class ShellWindow
         var helpText = $"{title}. {description}";
         AutomationProperties.SetHelpText(TourDestinationButton, helpText);
         AutomationProperties.SetHelpText(TourExitButton, helpText);
+        AutomationProperties.SetHelpText(TourPreviousButton, helpText);
         AutomationProperties.SetHelpText(TourContinueButton, helpText);
         _tourSpotlight = spotlight;
+        TourPreviousButton.Visibility = _tourIndex > 0 && spotlight is not null
+            ? Visibility.Visible : Visibility.Collapsed;
         TourContinueButton.Content = nextLabel;
         TourContinueButton.Visibility = nextLabel is null ? Visibility.Collapsed : Visibility.Visible;
         RefreshTourSpotlight(null, EventArgs.Empty);
@@ -167,6 +190,7 @@ public partial class ShellWindow
         if (e.NewFocus is DependencyObject focus &&
             !ReferenceEquals(focus, TourDestinationButton) &&
             !ReferenceEquals(focus, TourExitButton) &&
+            !ReferenceEquals(focus, TourPreviousButton) &&
             !ReferenceEquals(focus, TourContinueButton))
             e.Handled = true;
     }

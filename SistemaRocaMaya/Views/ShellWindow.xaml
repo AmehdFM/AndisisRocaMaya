@@ -154,12 +154,14 @@
                     <TextBlock x:Name="TourHeading" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
                     <TextBlock x:Name="TourDescription" TextWrapping="Wrap" Margin="0,8,0,16"
                                AutomationProperties.LiveSetting="Polite" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <WrapPanel HorizontalAlignment="Right">
                         <Button x:Name="TourExitButton" Content="Salir del recorrido" Click="TourExit_Click"
                                 Style="{StaticResource ModuleFilterButton}" />
+                        <Button x:Name="TourPreviousButton" Content="Anterior" Click="TourPrevious_Click"
+                                Style="{StaticResource ModuleFilterButton}" Margin="8,0,0,0" />
                         <Button x:Name="TourContinueButton" Click="TourContinue_Click" Margin="8,0,0,0"
                                 Style="{StaticResource ModuleFilterPrimaryButton}" />
-                    </StackPanel>
+                    </WrapPanel>
                 </StackPanel>
             </Border>
         </Grid>
