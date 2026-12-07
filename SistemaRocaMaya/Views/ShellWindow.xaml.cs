@@ -62,6 +62,17 @@ public partial class ShellWindow : Window
     {
         if (e.OriginalSource != NavigationList || NavigationList.SelectedItem is not string section
             || section == _viewModel.SelectedNavigationSection) return;
+        if (_tour is not null)
+        {
+            NavigationList.SetCurrentValue(ListBox.SelectedItemProperty, _viewModel.SelectedNavigationSection);
+            return;
+        }
+
+        await NavigateAndSynchronizeAsync(section);
+    }
+
+    private async Task NavigateAndSynchronizeAsync(string section)
+    {
         await _viewModel.NavigateAsync(section);
         NavigationList.SetCurrentValue(ListBox.SelectedItemProperty, _viewModel.SelectedNavigationSection);
     }
@@ -90,6 +101,7 @@ public partial class ShellWindow : Window
     /* Controla salida verificando cierre operativo. */
     private async void ShellWindow_Closing(object? sender, CancelEventArgs e)
     {
+        EndTour(restoreFocus: false);
         if (_allowClose) return;
         e.Cancel = true;
         if (_closeRequested || _endingSession) return;
@@ -155,6 +167,35 @@ public partial class ShellWindow : Window
     /* Gestiona atajos del modo enfocado. */
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (_tour is not null)
+        {
+            if (e.Key == Key.Escape)
+            {
+                EndTour();
+                e.Handled = true;
+            }
+            else if (TourPracticeEditor is { } editor && e.Key == Key.Tab)
+            {
+                var reverse = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
+                if (editor.IsKeyboardFocused)
+                {
+                    (reverse ? TourPreviousButton : TourContinueButton).Focus();
+                    e.Handled = true;
+                }
+                else if (reverse ? TourContinueButton.IsKeyboardFocused : TourPreviousButton.IsKeyboardFocused)
+                {
+                    editor.Focus();
+                    editor.SelectAll();
+                    e.Handled = true;
+                }
+            }
+            else if (!TourInput.IsKeyboardFocusWithin && TourPracticeEditor?.IsKeyboardFocusWithin != true)
+            {
+                e.Handled = true;
+            }
+            return;
+        }
+
         if (e.Key == Key.Escape && SessionMenu.IsOpen) return;
         if (e.Key == Key.Escape) _viewModel.ExitFocus();
         else if (e.Key == Key.F11 && _viewModel.CurrentViewModel == _viewModel.Pos) _viewModel.ToggleFocus();

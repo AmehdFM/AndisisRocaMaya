@@ -182,7 +182,7 @@
                         </Grid.ColumnDefinitions>
                         <DockPanel Margin="0,0,12,0">
                             <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre, número o identidad" />
-                            <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding CustomersWithCredit}" SelectedItem="{Binding SelectedCustomer}"
+                            <DataGrid x:Name="EmployeeCreditCustomers" Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding CustomersWithCredit}" SelectedItem="{Binding SelectedCustomer}"
                                       SelectionChanged="Customer_SelectionChanged" AutoGenerateColumns="False" IsReadOnly="True"
                                       CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0">
                                 <DataGrid.Columns>
@@ -194,7 +194,7 @@
                         </DockPanel>
                         <DockPanel Grid.Column="1">
                             <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                            <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding CustomerSessionSales}" AutoGenerateColumns="False" IsReadOnly="True"
+                            <DataGrid x:Name="EmployeeCreditSales" Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding CustomerSessionSales}" AutoGenerateColumns="False" IsReadOnly="True"
                                       CanUserAddRows="False" HeadersVisibility="Column" RowHeaderWidth="0">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn ElementStyle="{StaticResource ModuleCellText}" Header="Hora" Binding="{Binding Fecha, StringFormat=HH:mm}" Width="65"/>

@@ -16,20 +16,50 @@ CheckReports();
 
 static void CheckSaleReference()
 {
-    var prefix = CodigoVenta.Prefijo(new DateTime(2026, 12, 5));
-    var code = CodigoVenta.Formatear(prefix, 1);
-    Require(code == "vt2612050001", "La referencia de venta incluye fecha y cuatro dígitos.");
-    Require(CodigoVenta.TryLeerConsecutivo("VT2612050099", prefix, out var next) && next == 99,
-        "El consecutivo se reconoce aunque la referencia anterior esté en mayúsculas.");
-    Require(!CodigoVenta.EsDiario("vt2612320001") && !CodigoVenta.EsDiario("vt2612050000"),
-        "Las fechas y consecutivos inválidos no se toman como referencias diarias.");
-    var daily = ReferenciaDocumento.CrearVenta(1, code);
-    var legacy = ReferenciaDocumento.CrearVenta(2, "VEN-00000000000000000000000000000001");
-    var external = ReferenciaDocumento.CrearVenta(3, "001-001-01-00000001");
-    Require(daily.Texto == code && daily.Folio is null && daily.TextoParaReporte == code,
-        "El código diario se muestra como referencia de venta.");
-    Require(legacy.Texto == "Venta 2" && legacy.CodigoOriginal?.StartsWith("VEN-") == true &&
-        external.Folio == "001-001-01-00000001", "Las ventas anteriores conservan su referencia y folio.");
+    var date = new DateOnly(2026, 12, 5);
+    var prefixes = new[]
+    {
+        CodigoRegistro.Venta, CodigoRegistro.Compra, CodigoRegistro.Cliente, CodigoRegistro.Proveedor,
+        CodigoRegistro.Producto, CodigoRegistro.Credito, CodigoRegistro.SesionCaja, CodigoRegistro.Usuario,
+        CodigoRegistro.PeriodoContable, CodigoRegistro.AsientoContable
+    };
+    foreach (var mnemonic in prefixes)
+    {
+        var prefix = CodigoRegistro.Prefijo(mnemonic, date);
+        var nextMonth = CodigoRegistro.Prefijo(mnemonic, date.AddMonths(1));
+        Require(prefix == mnemonic + "1226" && nextMonth == mnemonic + "0127", "Orden mes y año.");
+        Require(CodigoRegistro.Siguiente(prefix, []) == prefix + "0000", "La secuencia empieza en cero.");
+        Require(CodigoRegistro.Siguiente(prefix, [prefix + "0000", nextMonth + "0001", prefix + "000x"]) ==
+            prefix + "0001", "El consecutivo solo toma códigos válidos del mismo mes y tabla.");
+        var casiLleno = Enumerable.Range(0, 999).Select(numero => prefix + numero.ToString("D4")).ToArray();
+        Require(CodigoRegistro.Siguiente(prefix, casiLleno) == prefix + "0999", "Último consecutivo permitido.");
+        Require(CodigoRegistro.Siguiente(prefix, [prefix + "0999"]) == prefix + "0000", "Se aprovechan números libres.");
+        try
+        {
+            CodigoRegistro.Siguiente(prefix, casiLleno.Append(prefix + "0999"));
+        }
+        catch (InvalidOperationException)
+        {
+            continue;
+        }
+
+        throw new InvalidOperationException("Se debe detener la serie agotada.");
+    }
+
+    var monthly = ReferenciaDocumento.CrearVenta(1, "VT12260000");
+    var daily = ReferenciaDocumento.CrearVenta(2, "vt2612050001");
+    var legacy = ReferenciaDocumento.CrearVenta(3, "VEN-00000000000000000000000000000001");
+    var external = ReferenciaDocumento.CrearVenta(4, "001-001-01-00000001");
+    var purchase = ReferenciaDocumento.Crear("Compra", 5, "COM12260000", "COM-", "001-00015");
+    Require(monthly.TextoParaReporte == "VT12260000" && monthly.Folio is null &&
+        daily.TextoParaReporte == "vt2612050001" && daily.Folio is null, "Códigos internos de venta actuales e históricos.");
+    Require(legacy.Texto == "Venta 3" && legacy.Folio is null &&
+        external.Folio == "001-001-01-00000001", "Referencias anteriores y folios externos.");
+    Require(purchase.TextoParaReporte == "COM12260000\nFolio 001-00015" && purchase.Folio == "001-00015",
+        "Código interno y folio separado de compra.");
+    Require(!CodigoVenta.EsInterno("VT13260000") && !CodigoVenta.EsInterno("VT1226000x") &&
+        !CodigoVenta.EsInterno("VT12261000") && !CodigoVenta.EsInterno("vt12260000") &&
+        !CodigoVenta.EsInterno("vt2612320001"), "Formatos y fechas inválidos.");
 }
 
 static void CheckCatalog()

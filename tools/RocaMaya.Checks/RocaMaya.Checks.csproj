@@ -10,6 +10,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="QuestPDF" Version="2026.9.2" />
     <Compile Include="$(AppDirectory)/Assets/Generated/RocaMayaTokens.g.cs" />
+    <Compile Include="$(AppDirectory)/Models/CodigoRegistro.cs" />
     <Compile Include="$(AppDirectory)/Models/CodigoVenta.cs" />
     <Compile Include="$(AppDirectory)/Models/ReferenciaDocumento.cs" />
     <Compile Include="$(AppDirectory)/Views/CatalogPager.cs" />

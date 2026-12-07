@@ -34,6 +34,7 @@ public partial class SettingsViewModel : ViewModelBase
     [RelayCommand]
     public override Task LoadAsync() => RunAsync(async () =>
     {
+        if (Authentication.EsModoEmpleado) return;
         RequireManager();
         Configuration = await _configuracionService.ObtenerAsync() ?? new Configuracion
         {

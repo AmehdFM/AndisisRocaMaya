@@ -69,7 +69,8 @@ public static class InitialDataLoader
 
         context.Usuario.Add(new Usuario
         {
-            UsuarioCodigo = "USR-ADMIN",
+            UsuarioCodigo = await GeneradorCodigoRegistro.GenerarAsync(
+                context.Usuario.Select(e => e.UsuarioCodigo), CodigoRegistro.Usuario, DateOnly.FromDateTime(DateTime.Today)),
             Nombre = "Administrador",
             NombreUsuario = "admin",
             ContrasenaHash = SeguridadContrasena.CrearHash("megmin2121"),
@@ -120,9 +121,8 @@ public static class InitialDataLoader
         if (await context.PeriodoContable.AnyAsync(period => period.FechaInicio <= end && period.FechaFin >= start))
             throw new InvalidOperationException("El período actual se superpone con otro. Revisa la configuración de períodos.");
 
-        var code = $"PER-{start:yyyyMMdd}";
-        if (await context.PeriodoContable.AnyAsync(period => period.PeriodoContableCodigo == code))
-            throw new InvalidOperationException("El código del período actual ya existe con otras fechas.");
+        var code = await GeneradorCodigoRegistro.GenerarAsync(
+            context.PeriodoContable.Select(period => period.PeriodoContableCodigo), CodigoRegistro.PeriodoContable, start);
 
         context.PeriodoContable.Add(new PeriodoContable
         {

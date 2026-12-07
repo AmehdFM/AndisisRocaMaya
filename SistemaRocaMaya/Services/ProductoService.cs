@@ -90,7 +90,8 @@ public class ProductoService : IProductoService
             }
 
             producto.Nombre = nombre;
-            producto.ProductoCodigo = null;
+            producto.ProductoCodigo = await GeneradorCodigoRegistro.GenerarAsync(
+                _context.Producto.Select(e => e.ProductoCodigo), CodigoRegistro.Producto, DateOnly.FromDateTime(DateTime.Today));
             producto.Costo = costoInicial;
             producto.PrecioVenta = precioInicial;
             producto.Cantidad = 0;

@@ -127,6 +127,7 @@ public partial class InventoryViewModel : ViewModelBase
         EditedProduct = new Producto
         {
             ProductoID = product.ProductoID,
+            ProductoCodigo = product.ProductoCodigo,
             Nombre = product.Nombre,
             PrecioVenta = product.PrecioVenta,
             Costo = product.Costo,

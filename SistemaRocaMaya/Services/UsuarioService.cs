@@ -38,19 +38,19 @@ public class UsuarioService : IUsuarioService
         _context.Usuario.AsNoTracking().SingleOrDefaultAsync(u => u.UsuarioID == usuarioId);
 
     /* Registra usuarios nuevos previamente validados. */
-    public async Task<Usuario> CrearAsync(Usuario usuario, string contrasena)
-    {
-        if (usuario.UsuarioID != 0) throw new ArgumentException("El usuario ya tiene un identificador.");
-        usuario.UsuarioCodigo = string.IsNullOrWhiteSpace(usuario.UsuarioCodigo)
-            ? $"USR-{Guid.NewGuid():N}" : usuario.UsuarioCodigo.Trim();
-        await ValidarAsync(usuario);
-        if (ManagerCredentials.PasswordError(contrasena) is { } error) throw new ArgumentException(error);
-        usuario.ContrasenaHash = SeguridadContrasena.CrearHash(contrasena);
-        usuario.Activo ??= true;
-        _context.Usuario.Add(usuario);
-        await _context.SaveChangesAsync();
-        return usuario;
-    }
+    public Task<Usuario> CrearAsync(Usuario usuario, string contrasena) =>
+        OperacionDatos.EjecutarAsync(_context, async () =>
+        {
+            if (usuario.UsuarioID != 0) throw new ArgumentException("El usuario ya tiene un identificador.");
+            usuario.UsuarioCodigo = await GeneradorCodigoRegistro.GenerarAsync(
+                _context.Usuario.Select(e => e.UsuarioCodigo), CodigoRegistro.Usuario, DateOnly.FromDateTime(DateTime.Today));
+            await ValidarAsync(usuario);
+            if (ManagerCredentials.PasswordError(contrasena) is { } error) throw new ArgumentException(error);
+            usuario.ContrasenaHash = SeguridadContrasena.CrearHash(contrasena);
+            usuario.Activo ??= true;
+            _context.Usuario.Add(usuario);
+            return usuario;
+        });
 
     /* Actualiza datos registrados de usuarios. */
     public async Task<Usuario> ActualizarAsync(Usuario usuario)
@@ -58,7 +58,6 @@ public class UsuarioService : IUsuarioService
         await ValidarAsync(usuario);
         var actual = await _context.Usuario.FindAsync(usuario.UsuarioID)
             ?? throw new InvalidOperationException("Usuario no encontrado.");
-        actual.UsuarioCodigo = usuario.UsuarioCodigo;
         actual.Nombre = usuario.Nombre;
         actual.NombreUsuario = usuario.NombreUsuario;
         await _context.SaveChangesAsync();

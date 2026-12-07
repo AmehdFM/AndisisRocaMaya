@@ -122,7 +122,7 @@
                 </Style>
             </DockPanel.Style>
             <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre o código" />
-            <ListBox Style="{StaticResource ModuleList}" ItemsSource="{Binding Products}">
+            <ListBox x:Name="EmployeeInventoryList" Style="{StaticResource ModuleList}" ItemsSource="{Binding Products}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource ModuleRecordCard}">
@@ -131,7 +131,7 @@
                                            VerticalAlignment="Center" FontWeight="SemiBold" />
                                 <StackPanel>
                                     <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding ProductoID, StringFormat='Código {0}'}" />
+                                    <TextBlock Text="{Binding CodigoVisible, StringFormat='Código {0}'}" />
                                 </StackPanel>
                             </DockPanel>
                         </Border>
@@ -187,7 +187,7 @@
                                         Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ListBoxItem}}">
                                     <StackPanel>
                                         <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding ProductoID}" />
+                                        <TextBlock Text="{Binding CodigoVisible}" />
                                         <TextBlock Text="{Binding Cantidad, StringFormat='Existencia: {0}', TargetNullValue='Existencia: Sin registrar'}" />
                                     </StackPanel>
                                 </Border>

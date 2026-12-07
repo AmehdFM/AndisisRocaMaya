@@ -133,7 +133,7 @@ public class ReporteService : IReporteService
                             join factura in _context.FacturaVenta on credito.FacturaVentaID equals (int?)factura.FacturaVentaID
                             where movimiento.SesionCajaID == sesionCajaId && movimiento.TipoMovimiento == TipoMovimientoCaja.Ingreso
                             orderby movimiento.MovimientoCajaID
-                            select new { factura.FacturaVentaID, factura.FacturaVentaCodigo, abono.Fecha, credito.ClienteID, abono.MontoTotal })
+                            select new { factura.FacturaVentaID, factura.FacturaVentaCodigo, factura.FolioExterno, abono.Fecha, credito.ClienteID, abono.MontoTotal })
             .ToListAsync();
         var clientesIds = facturas.Where(f => f.TipoPago == TipoPago.Credito).Select(f => f.ClienteID)
             .Concat(abonos.Select(a => a.ClienteID)).OfType<int>().Distinct().ToArray();
@@ -151,10 +151,10 @@ public class ReporteService : IReporteService
                     esCredito ? NombreCliente(factura.ClienteID) : "Consumidor final", grupo.Key.Nombre ?? "",
                     grupo.Sum(linea => linea.Cantidad ?? 0), grupo.Key.PrecioUnitario,
                     grupo.Sum(linea => (linea.Subtotal ?? 0m) + (linea.Impuesto ?? 0m)),
-                    esCredito ? "Crédito" : "Contado", factura.Total));
+                    esCredito ? "Crédito" : "Contado", factura.Total, factura.FolioExterno));
         });
         var filasAbonos = abonos.Select(abono => new VentaSesion(abono.FacturaVentaID, abono.FacturaVentaCodigo ?? "", abono.Fecha,
-            NombreCliente(abono.ClienteID), "—", null, null, abono.MontoTotal ?? 0m, "Abono"));
+            NombreCliente(abono.ClienteID), "—", null, null, abono.MontoTotal ?? 0m, "Abono", FolioExterno: abono.FolioExterno));
         return filasVentas.Concat(filasAbonos).OrderBy(fila => fila.Fecha).ToArray();
     }
 
@@ -171,16 +171,16 @@ public class ReporteService : IReporteService
         var compras = await (from d in _context.FacturaCompraDetalle.AsNoTracking()
                              join f in _context.FacturaCompra on d.FacturaCompraID equals f.FacturaCompraID
                              where d.ProductoID == productoId && f.Fecha <= fin
-                             select new { f.Fecha, f.FacturaCompraID, Codigo = f.FacturaCompraCodigo, Id = d.FacturaCompraDetalleID, d.Cantidad, Costo = d.CostoUnitario }).ToListAsync();
+                             select new { f.Fecha, f.FacturaCompraID, Codigo = f.FacturaCompraCodigo, f.FolioExterno, Id = d.FacturaCompraDetalleID, d.Cantidad, Costo = d.CostoUnitario }).ToListAsync();
         var ventas = await (from d in _context.FacturaVentaDetalle.AsNoTracking()
                             join f in _context.FacturaVenta on d.FacturaVentaID equals f.FacturaVentaID
                             where d.ProductoID == productoId && f.Fecha <= fin
-                            select new { f.Fecha, f.FacturaVentaID, Codigo = f.FacturaVentaCodigo, Id = d.FacturaVentaDetalleID, d.Cantidad, Costo = d.CostoUnitario }).ToListAsync();
+                            select new { f.Fecha, f.FacturaVentaID, Codigo = f.FacturaVentaCodigo, f.FolioExterno, Id = d.FacturaVentaDetalleID, d.Cantidad, Costo = d.CostoUnitario }).ToListAsync();
         var movimientos = compras.Select(c => new MovimientoInventario(c.Fecha!.Value,
-                ReferenciaDocumento.Crear("Compra", c.FacturaCompraID, c.Codigo, "COM-") with { Texto = $"Compra de {nombre} fact:{c.FacturaCompraID}" },
+                ReferenciaDocumento.Crear("Compra", c.FacturaCompraID, c.Codigo, "COM-", c.FolioExterno) with { Texto = $"Compra de {nombre} fact:{c.FacturaCompraID}" },
                 c.Id, c.Cantidad ?? 0, 0, c.Costo ?? 0m))
             .Concat(ventas.Select(v => new MovimientoInventario(v.Fecha!.Value,
-                ReferenciaDocumento.CrearVenta(v.FacturaVentaID, v.Codigo) with { Texto = $"Venta de {nombre} fact:{v.FacturaVentaID}" },
+                ReferenciaDocumento.CrearVenta(v.FacturaVentaID, v.Codigo, v.FolioExterno) with { Texto = $"Venta de {nombre} fact:{v.FacturaVentaID}" },
                 v.Id, 0, v.Cantidad ?? 0, v.Costo ?? 0m)))
             .OrderBy(m => m.Fecha).ThenBy(m => m.Entrada > 0 ? 0 : 1).ThenBy(m => m.Id);
         var filas = new List<FilaKardex>();
@@ -307,7 +307,8 @@ public class ReporteService : IReporteService
                 {
                     ProveedorID = compra.Factura.ProveedorID,
                     ProveedorNombre = compra.ProveedorNombre ?? "Sin proveedor",
-                    TipoPago = compra.Factura.TipoPago
+                    TipoPago = compra.Factura.TipoPago,
+                    FolioExterno = compra.Factura.FolioExterno
                 });
             anteriores[clave] = costo;
         }

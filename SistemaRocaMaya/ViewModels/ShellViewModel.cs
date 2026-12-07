@@ -82,6 +82,7 @@ public partial class ShellViewModel : ViewModelBase
     public double SidebarWidth => IsFocusMode
         ? 0
         : ShowSidebarLabels ? _availableSidebarWidth : RocaMayaTokens.Layout.Sidebar.Collapsed;
+    public bool IsEmployee => Authentication.EsModoEmpleado;
     public string SessionLabel => Authentication.EsModoEmpleado ? "Empleado" : Authentication.UsuarioActual?.Nombre ?? "";
 
     /* Recibe servicios y pantallas disponibles. */
@@ -186,7 +187,7 @@ public partial class ShellViewModel : ViewModelBase
     /* Selecciona pantalla y carga datos. */
     private async Task ActivateSectionAsync(string section)
     {
-        if (section == SettingsSection ? !IsManager : !Sections.Contains(section))
+        if (section == SettingsSection ? !IsManager && !Authentication.EsModoEmpleado : !Sections.Contains(section))
             throw new InvalidOperationException("No tienes acceso a esta sección.");
         if (AccountingViewModel.Sections.Contains(section))
         {

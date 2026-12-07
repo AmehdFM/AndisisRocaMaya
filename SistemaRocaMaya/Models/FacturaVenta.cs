@@ -19,6 +19,7 @@ public class FacturaVenta
     public int FacturaVentaID { get; set; }
     public int? ClienteID { get; set; }
     public string? FacturaVentaCodigo { get; set; }
+    public string? FolioExterno { get; set; }
     public DateTime? Fecha { get; set; }
     public TipoPago? TipoPago { get; set; }
     public decimal? Subtotal { get; set; }

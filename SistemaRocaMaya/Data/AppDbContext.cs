@@ -77,12 +77,14 @@ public class AppDbContext : DbContext
         {
             entity.ToTable("Proveedor");
             entity.HasKey(e => e.ProveedorID);
+            entity.HasIndex(e => e.ProveedorCodigo).IsUnique();
         });
 
         modelBuilder.Entity<Producto>(entity =>
         {
             entity.ToTable("Producto");
             entity.HasKey(e => e.ProductoID);
+            entity.HasIndex(e => e.ProductoCodigo).IsUnique();
             entity.Property(e => e.PrecioVenta).HasColumnType("REAL");
             entity.Property(e => e.Costo).HasColumnType("REAL");
             entity.HasOne<Proveedor>().WithMany().HasForeignKey(e => e.ProveedorID)
@@ -93,6 +95,7 @@ public class AppDbContext : DbContext
         {
             entity.ToTable("FacturaCompra");
             entity.HasKey(e => e.FacturaCompraID);
+            entity.HasIndex(e => e.FacturaCompraCodigo).IsUnique();
             entity.Property(e => e.Subtotal).HasColumnType("REAL");
             entity.Property(e => e.Impuesto).HasColumnType("REAL");
             entity.Property(e => e.Total).HasColumnType("REAL");
@@ -127,6 +130,7 @@ public class AppDbContext : DbContext
         {
             entity.ToTable("Cliente");
             entity.HasKey(e => e.ClienteID);
+            entity.HasIndex(e => e.ClienteCodigo).IsUnique();
             entity.Property(e => e.TipoCliente).HasConversion<string>();
         });
 
@@ -134,6 +138,7 @@ public class AppDbContext : DbContext
         {
             entity.ToTable("FacturaVenta");
             entity.HasKey(e => e.FacturaVentaID);
+            entity.HasIndex(e => e.FacturaVentaCodigo).IsUnique();
             entity.Property(e => e.Subtotal).HasColumnType("REAL");
             entity.Property(e => e.Impuesto).HasColumnType("REAL");
             entity.Property(e => e.Total).HasColumnType("REAL");
@@ -149,6 +154,7 @@ public class AppDbContext : DbContext
         {
             entity.ToTable("Credito");
             entity.HasKey(e => e.CreditoID);
+            entity.HasIndex(e => e.CreditoCodigo).IsUnique();
             entity.Property(e => e.MontoCapital).HasColumnType("REAL");
             entity.Property(e => e.TasaInteres).HasColumnType("REAL");
             entity.Property(e => e.SaldoCapital).HasColumnType("REAL");
@@ -204,6 +210,7 @@ public class AppDbContext : DbContext
         {
             entity.ToTable("SesionCaja");
             entity.HasKey(e => e.SesionCajaID);
+            entity.HasIndex(e => e.SesionCajaCodigo).IsUnique();
             entity.Property(e => e.MontoInicial).HasColumnType("REAL");
             entity.Property(e => e.TotalVentasContado).HasColumnType("REAL");
             entity.Property(e => e.TotalOtrosIngresos).HasColumnType("REAL");
@@ -246,6 +253,7 @@ public class AppDbContext : DbContext
         {
             entity.ToTable("PeriodoContable");
             entity.HasKey(e => e.PeriodoContableID);
+            entity.HasIndex(e => e.PeriodoContableCodigo).IsUnique();
             entity.Property(e => e.Estado).HasConversion<string>();
         });
 
@@ -266,6 +274,7 @@ public class AppDbContext : DbContext
         {
             entity.ToTable("AsientoContable");
             entity.HasKey(e => e.AsientoContableID);
+            entity.HasIndex(e => e.AsientoContableCodigo).IsUnique();
 
             entity.HasOne<PeriodoContable>()
                 .WithMany()
@@ -315,6 +324,7 @@ public class AppDbContext : DbContext
         {
             entity.ToTable("Usuario");
             entity.HasKey(e => e.UsuarioID);
+            entity.HasIndex(e => e.UsuarioCodigo).IsUnique();
         });
 
         modelBuilder.Entity<Configuracion>(entity =>

@@ -21,6 +21,7 @@ public class FacturaCompra
     public int FacturaCompraID { get; set; }
     public int? ProveedorID { get; set; }
     public string? FacturaCompraCodigo { get; set; }
+    public string? FolioExterno { get; set; }
     public DateTime? Fecha { get; set; }
     public TipoPago? TipoPago { get; set; }
     public decimal? Subtotal { get; set; }
@@ -28,5 +29,5 @@ public class FacturaCompra
     public decimal? Total { get; set; }
 
     [NotMapped]
-    public ReferenciaDocumento Referencia => ReferenciaDocumento.Crear("Compra", FacturaCompraID, FacturaCompraCodigo, "COM-");
+    public ReferenciaDocumento Referencia => ReferenciaDocumento.Crear("Compra", FacturaCompraID, FacturaCompraCodigo, "COM-", FolioExterno);
 }

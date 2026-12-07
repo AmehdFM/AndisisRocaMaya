@@ -108,9 +108,9 @@
                                         <StackPanel>
                                             <TextBlock Text="{Binding Nombre}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"
                                                        Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}" MaxHeight="38" ToolTip="{Binding Nombre}" />
-                                            <TextBlock Text="{Binding ProductoID}" FontSize="10" Margin="0,4,0,0"
+                                            <TextBlock Text="{Binding CodigoVisible}" FontSize="10" Margin="0,4,0,0"
                                                        Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" TextTrimming="CharacterEllipsis"
-                                                       ToolTip="{Binding ProductoID}" />
+                                                       ToolTip="{Binding CodigoVisible}" />
                                             <TextBlock Text="{Binding Cantidad, StringFormat='En inventario: {0}', TargetNullValue='En inventario: 0'}"
                                                        FontSize="10" Margin="0,2,0,0" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
                                         </StackPanel>
@@ -118,7 +118,7 @@
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                             <TextBlock Text="{Binding PrecioVenta, StringFormat='L {0:N2}'}" FontSize="16" VerticalAlignment="Center"
                                                        FontWeight="Bold" Foreground="{StaticResource RocaMaya.Color.Status.Success.Foreground.Brush}" />
-                                            <Button Grid.Column="1" Width="90" Margin="8,0,0,0" Style="{StaticResource ProductAddButtonStyle}" Content="Agregar"
+                                            <Button x:Name="AddProductButton" Grid.Column="1" Width="90" Margin="8,0,0,0" Style="{StaticResource ProductAddButtonStyle}" Content="Agregar"
                                                 Click="AddProduct_Click" Tag="{Binding}" IsEnabled="{Binding TieneExistencias}" />
                                         </Grid>
                                     </Grid>
@@ -156,7 +156,7 @@
                                         <StackPanel>
                                             <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,8,0" Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}" />
                                             <views:FieldFeedback Margin="0,6,0,0" HorizontalAlignment="Left">
-                                                <TextBox Text="{Binding Quantity, Mode=OneWay}" Width="60" HorizontalAlignment="Left"
+                                                <TextBox x:Name="CartQuantityBox" Text="{Binding Quantity, Mode=OneWay}" Width="60" HorizontalAlignment="Left"
                                                      HorizontalContentAlignment="Center" AllowDrop="False" MaxLength="10"
                                                      PreviewTextInput="Quantity_PreviewTextInput" PreviewKeyDown="Quantity_PreviewKeyDown"
                                                      DataObject.Pasting="Quantity_Pasting" TextChanged="Quantity_TextChanged" LostKeyboardFocus="Quantity_LostKeyboardFocus"
@@ -186,7 +186,7 @@
                                        FontSize="{StaticResource RocaMaya.Typography.Size.Display}" FontWeight="Bold" Typography.NumeralAlignment="Tabular" />
                         </Grid>
                         <TextBlock Text="Método de pago" Margin="0,10,0,4" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
-                        <ComboBox AutomationProperties.Name="Método de pago" ItemsSource="{Binding PaymentMethods}" SelectedItem="{Binding SelectedPaymentMethod}"
+                        <ComboBox x:Name="PaymentMethodBox" AutomationProperties.Name="Método de pago" ItemsSource="{Binding PaymentMethods}" SelectedItem="{Binding SelectedPaymentMethod}"
                                   SelectionChanged="PaymentSelection_Changed"
                                   Height="28" MinHeight="28" Padding="6,0" FontSize="12" VerticalContentAlignment="Center"
                                   Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}" BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}">
@@ -207,7 +207,7 @@
                             <Button Content="Crear cliente" Click="CreateCustomer_Click" Style="{StaticResource CatalogButton}"
                                     HorizontalAlignment="Right" Margin="{StaticResource RocaMaya.Spacing.XS.TopThickness}" />
                         </StackPanel>
-                        <Button Style="{StaticResource CheckoutButtonStyle}" Margin="0,12,0,0"
+                        <Button x:Name="CheckoutButton" Style="{StaticResource CheckoutButtonStyle}" Margin="0,12,0,0"
                                 IsEnabled="{Binding IsCashOpen}"
                                 Click="Checkout_Click" />
                     </StackPanel>
@@ -232,7 +232,7 @@
                     <TextBlock Text="Caja cerrada" HorizontalAlignment="Center"
                                FontSize="{StaticResource RocaMaya.Typography.Size.H4}" FontWeight="SemiBold"
                                Foreground="{StaticResource RocaMaya.Color.Status.Warning.Foreground.Brush}" />
-                    <Button Style="{StaticResource ModalPrimaryButton}" Content="Abrir caja" Click="ToggleCashSession_Click"
+                    <Button Style="{StaticResource ModalPrimaryButton}" x:Name="OpenCashButton" Content="Abrir caja" Click="ToggleCashSession_Click"
                             Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" HorizontalAlignment="Center" />
                     <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource InlineErrorStatus}" MaxWidth="440" />
                 </StackPanel>
