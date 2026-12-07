@@ -21,5 +21,6 @@ public class Producto
     public decimal? Costo { get; set; }
     public int? Cantidad { get; set; }
     public int? ProveedorID { get; set; }
+    public string CodigoVisible => string.IsNullOrWhiteSpace(ProductoCodigo) ? ProductoID.ToString() : ProductoCodigo;
     public bool TieneExistencias => Cantidad > 0;
 }

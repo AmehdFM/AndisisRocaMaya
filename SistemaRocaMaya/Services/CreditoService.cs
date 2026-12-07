@@ -159,10 +159,8 @@ public class CreditoService : ICreditoService
             credito.SaldoInteres = 0m;
             credito.Estado = credito.FechaVencimiento < DateOnly.FromDateTime(DateTime.Today)
                 ? EstadoCredito.Vencido : EstadoCredito.Vigente;
-            credito.CreditoCodigo = string.IsNullOrWhiteSpace(credito.CreditoCodigo)
-                ? $"CRE-{Guid.NewGuid():N}" : credito.CreditoCodigo.Trim();
-            if (await _context.Credito.AnyAsync(c => c.CreditoCodigo == credito.CreditoCodigo))
-                throw new InvalidOperationException("El código del crédito ya existe.");
+            credito.CreditoCodigo = await GeneradorCodigoRegistro.GenerarAsync(
+                _context.Credito.Select(e => e.CreditoCodigo), CodigoRegistro.Credito, inicio);
             _context.Credito.Add(credito);
             await _context.SaveChangesAsync();
             return credito;

@@ -61,17 +61,17 @@ public class ProveedorService : IProveedorService
         proveedor.Correo?.Contains(texto, StringComparison.OrdinalIgnoreCase) == true;
 
     /* Registra proveedores nuevos previamente validados. */
-    public async Task<Proveedor> CrearAsync(Proveedor proveedor)
-    {
-        if (proveedor.ProveedorID != 0) throw new ArgumentException("El registro ya tiene un identificador.");
-        proveedor.Nombre = proveedor.Nombre?.Trim();
-        proveedor.ProveedorCodigo = string.IsNullOrWhiteSpace(proveedor.ProveedorCodigo)
-            ? $"PROV-{Guid.NewGuid():N}" : proveedor.ProveedorCodigo.Trim();
-        await ValidarAsync(proveedor);
-        _context.Proveedor.Add(proveedor);
-        await _context.SaveChangesAsync();
-        return proveedor;
-    }
+    public Task<Proveedor> CrearAsync(Proveedor proveedor) =>
+        OperacionDatos.EjecutarAsync(_context, async () =>
+        {
+            if (proveedor.ProveedorID != 0) throw new ArgumentException("El registro ya tiene un identificador.");
+            proveedor.Nombre = proveedor.Nombre?.Trim();
+            proveedor.ProveedorCodigo = await GeneradorCodigoRegistro.GenerarAsync(
+                _context.Proveedor.Select(e => e.ProveedorCodigo), CodigoRegistro.Proveedor, DateOnly.FromDateTime(DateTime.Today));
+            await ValidarAsync(proveedor);
+            _context.Proveedor.Add(proveedor);
+            return proveedor;
+        });
 
     /* Actualiza datos registrados de proveedores. */
     public async Task<Proveedor> ActualizarAsync(Proveedor proveedor)

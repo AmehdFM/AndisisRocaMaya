@@ -118,10 +118,8 @@ public class ContabilidadService : IContabilidadService
                 throw new ArgumentException("Las fechas no corresponden al tipo de período configurado.");
             if (await _context.PeriodoContable.AnyAsync(p => p.FechaInicio <= periodo.FechaFin && p.FechaFin >= periodo.FechaInicio))
                 throw new InvalidOperationException("El período se superpone con uno existente.");
-            periodo.PeriodoContableCodigo = string.IsNullOrWhiteSpace(periodo.PeriodoContableCodigo)
-                ? $"PER-{inicio:yyyyMMdd}" : periodo.PeriodoContableCodigo.Trim();
-            if (await _context.PeriodoContable.AnyAsync(p => p.PeriodoContableCodigo == periodo.PeriodoContableCodigo))
-                throw new InvalidOperationException("El código del período ya existe.");
+            periodo.PeriodoContableCodigo = await GeneradorCodigoRegistro.GenerarAsync(
+                _context.PeriodoContable.Select(e => e.PeriodoContableCodigo), CodigoRegistro.PeriodoContable, inicio);
             periodo.Anio = inicio.Year;
             periodo.Mes = inicio.Month;
             periodo.Estado = EstadoPeriodoContable.Abierto;
@@ -204,10 +202,8 @@ public class ContabilidadService : IContabilidadService
             if (detalles.Sum(d => d.Debe ?? 0m) != detalles.Sum(d => d.Haber ?? 0m))
                 throw new ArgumentException("La suma del debe debe coincidir con la suma del haber.");
             asiento.PeriodoContableID = periodo.PeriodoContableID;
-            asiento.AsientoContableCodigo = string.IsNullOrWhiteSpace(asiento.AsientoContableCodigo)
-                ? $"ASI-{Guid.NewGuid():N}" : asiento.AsientoContableCodigo.Trim();
-            if (await _context.AsientoContable.AnyAsync(a => a.AsientoContableCodigo == asiento.AsientoContableCodigo))
-                throw new InvalidOperationException("El código del asiento ya existe.");
+            asiento.AsientoContableCodigo = await GeneradorCodigoRegistro.GenerarAsync(
+                _context.AsientoContable.Select(e => e.AsientoContableCodigo), CodigoRegistro.AsientoContable, fecha);
             _context.AsientoContable.Add(asiento);
             await _context.SaveChangesAsync();
             foreach (var detalle in detalles)

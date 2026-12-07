@@ -131,7 +131,7 @@
                                            VerticalAlignment="Center" FontWeight="SemiBold" />
                                 <StackPanel>
                                     <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding ProductoID, StringFormat='Código {0}'}" />
+                                    <TextBlock Text="{Binding CodigoVisible, StringFormat='Código {0}'}" />
                                 </StackPanel>
                             </DockPanel>
                         </Border>
@@ -190,7 +190,7 @@
                                                 AutomationProperties.Name="{Binding Nombre, StringFormat='Editar producto {0}'}" />
                                         <StackPanel>
                                             <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding ProductoID}" />
+                                            <TextBlock Text="{Binding CodigoVisible}" />
                                             <TextBlock Text="{Binding Cantidad, StringFormat='Existencia: {0}', TargetNullValue='Existencia: Sin registrar'}" />
                                         </StackPanel>
                                     </DockPanel>

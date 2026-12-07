@@ -71,7 +71,7 @@
                             <Border Style="{StaticResource ModuleRecordCard}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
                                 <StackPanel>
                                     <TextBlock Text="{Binding SelectedProduct.Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding SelectedProduct.ProductoID}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding SelectedProduct.CodigoVisible}" TextWrapping="Wrap" />
                                     <TextBlock Text="{Binding SelectedProduct.Cantidad, StringFormat='Existencia · {0}'}" />
                                     <TextBlock Text="Cantidad" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
                                     <views:FieldFeedback x:Name="QuantityFeedback" Rule="Quantity">

@@ -108,9 +108,9 @@
                                         <StackPanel>
                                             <TextBlock Text="{Binding Nombre}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"
                                                        Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}" MaxHeight="38" ToolTip="{Binding Nombre}" />
-                                            <TextBlock Text="{Binding ProductoID}" FontSize="10" Margin="0,4,0,0"
+                                            <TextBlock Text="{Binding CodigoVisible}" FontSize="10" Margin="0,4,0,0"
                                                        Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" TextTrimming="CharacterEllipsis"
-                                                       ToolTip="{Binding ProductoID}" />
+                                                       ToolTip="{Binding CodigoVisible}" />
                                             <TextBlock Text="{Binding Cantidad, StringFormat='En inventario: {0}', TargetNullValue='En inventario: 0'}"
                                                        FontSize="10" Margin="0,2,0,0" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
                                         </StackPanel>

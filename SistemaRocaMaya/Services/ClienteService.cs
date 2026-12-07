@@ -58,18 +58,18 @@ public class ClienteService : IClienteService
         cliente.ClienteCodigo?.Contains(texto, StringComparison.OrdinalIgnoreCase) == true;
 
     /* Registra clientes nuevos previamente validados. */
-    public async Task<Cliente> CrearAsync(Cliente cliente)
-    {
-        if (cliente.ClienteID != 0) throw new ArgumentException("El registro ya tiene un identificador.");
-        cliente.Nombre = cliente.Nombre?.Trim();
-        cliente.ClienteCodigo = string.IsNullOrWhiteSpace(cliente.ClienteCodigo)
-            ? $"CLI-{Guid.NewGuid():N}" : cliente.ClienteCodigo.Trim();
-        cliente.Identificacion = string.IsNullOrEmpty(cliente.Identificacion) ? null : cliente.Identificacion;
-        await ValidarAsync(cliente);
-        _context.Cliente.Add(cliente);
-        await _context.SaveChangesAsync();
-        return cliente;
-    }
+    public Task<Cliente> CrearAsync(Cliente cliente) =>
+        OperacionDatos.EjecutarAsync(_context, async () =>
+        {
+            if (cliente.ClienteID != 0) throw new ArgumentException("El registro ya tiene un identificador.");
+            cliente.Nombre = cliente.Nombre?.Trim();
+            cliente.ClienteCodigo = await GeneradorCodigoRegistro.GenerarAsync(
+                _context.Cliente.Select(e => e.ClienteCodigo), CodigoRegistro.Cliente, DateOnly.FromDateTime(DateTime.Today));
+            cliente.Identificacion = string.IsNullOrEmpty(cliente.Identificacion) ? null : cliente.Identificacion;
+            await ValidarAsync(cliente);
+            _context.Cliente.Add(cliente);
+            return cliente;
+        });
 
     /* Actualiza datos registrados de clientes. */
     public async Task<Cliente> ActualizarAsync(Cliente cliente)

@@ -86,8 +86,14 @@ public class CompraService : ICompraService
             factura.Fecha ??= DateTime.Now;
             if (factura.Fecha > DateTime.Now) throw new ArgumentException("La compra no puede tener una fecha futura.");
             factura.FacturaCompraCodigo = string.IsNullOrWhiteSpace(factura.FacturaCompraCodigo)
-                ? $"COM-{Guid.NewGuid():N}" : factura.FacturaCompraCodigo.Trim();
-            if (await _context.FacturaCompra.AnyAsync(f => f.FacturaCompraCodigo == factura.FacturaCompraCodigo))
+                ? await GeneradorCodigoRegistro.GenerarAsync(
+                    _context.FacturaCompra.Select(e => e.FacturaCompraCodigo), CodigoRegistro.Compra, DateOnly.FromDateTime(factura.Fecha.Value))
+                : factura.FacturaCompraCodigo.Trim();
+            var codigoInterno = CodigoRegistro.EsMensual(factura.FacturaCompraCodigo, CodigoRegistro.Compra);
+            if (codigoInterno) factura.FacturaCompraCodigo = factura.FacturaCompraCodigo.ToLowerInvariant();
+            if (await _context.FacturaCompra.AnyAsync(f => codigoInterno
+                ? f.FacturaCompraCodigo != null && f.FacturaCompraCodigo.ToLower() == factura.FacturaCompraCodigo
+                : f.FacturaCompraCodigo == factura.FacturaCompraCodigo))
                 throw new InvalidOperationException("El código de compra ya existe.");
             foreach (var detalle in detalles)
             {

@@ -51,10 +51,12 @@ public class CajaService : ICajaService
             if (await _context.SesionCaja.AnyAsync(s => s.Estado == EstadoSesionCaja.Abierta))
                 throw new InvalidOperationException("Ya hay una caja abierta.");
             var ahora = DateTime.Now;
+            var fecha = DateOnly.FromDateTime(ahora);
             var sesion = new SesionCaja
             {
-                SesionCajaCodigo = $"CAJA-{Guid.NewGuid():N}",
-                Fecha = DateOnly.FromDateTime(ahora),
+                SesionCajaCodigo = await GeneradorCodigoRegistro.GenerarAsync(
+                    _context.SesionCaja.Select(e => e.SesionCajaCodigo), CodigoRegistro.SesionCaja, fecha),
+                Fecha = fecha,
                 HoraApertura = TimeOnly.FromDateTime(ahora),
                 MontoInicial = montoInicial,
                 TotalVentasContado = 0m,
