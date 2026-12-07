@@ -18,18 +18,7 @@ public partial class CustomersView : UserControl
         if (DataContext is not CustomersViewModel { IsManager: true, IsBusy: false } viewModel) return;
 
         viewModel.New();
-        var dialog = new CustomerEditWindow(viewModel) { Owner = Window.GetWindow(this) };
-        if (dialog.ShowDialog() == true) ShowSavedToast(viewModel);
-    }
-
-    private void Edit_Click(object sender, RoutedEventArgs e)
-    {
-        if (DataContext is not CustomersViewModel { IsManager: true, IsBusy: false } viewModel ||
-            sender is not Button { Tag: Cliente customer }) return;
-        if (!ReferenceEquals(CustomerList.SelectedItem, customer))
-            CustomerList.SetCurrentValue(ListBox.SelectedItemProperty, customer);
-        else if (CustomerEditor.Visibility == Visibility.Collapsed)
-            ShowEditor(viewModel, customer);
+        ShowEditor(viewModel);
         CustomerEditor.FocusName();
     }
 
@@ -39,12 +28,14 @@ public partial class CustomersView : UserControl
         if (CustomerList.SelectedItem is not Cliente customer)
             CustomerEditor.Visibility = Visibility.Collapsed;
         else if (!viewModel.IsBusy)
-            ShowEditor(viewModel, customer);
+        {
+            viewModel.Edit(customer);
+            ShowEditor(viewModel);
+        }
     }
 
-    private void ShowEditor(CustomersViewModel viewModel, Cliente customer)
+    private void ShowEditor(CustomersViewModel viewModel)
     {
-        viewModel.Edit(customer);
         CustomerEditor.Prepare(viewModel);
         CustomerEditor.Visibility = Visibility.Visible;
     }

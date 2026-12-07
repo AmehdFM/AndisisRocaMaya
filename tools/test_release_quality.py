@@ -162,12 +162,11 @@ class ReleaseQualityTests(unittest.TestCase):
         self.assertCountEqual([node.get("Command") for node in panel.iter(WPF + "Button")],
                               ["{Binding ExportKardexCommand}", "{Binding PrintKardexCommand}"])
 
-    def test_customer_list_keeps_type_identity_phone_and_edit_action(self):
+    def test_customer_cards_keep_type_identity_and_phone(self):
         view = Xml.parse(VIEWS / "CustomersView.xaml")
         customers = next(node for node in view.iter(WPF + "ListBox") if node.get("ItemsSource") == "{Binding Customers}")
         self.assertCountEqual([node.get("Text", "").split(",")[0].removesuffix("}") for node in customers.iter(WPF + "TextBlock")],
                               ["{Binding Nombre", "{Binding ClienteID", "{Binding TipoCliente", "{Binding Identificacion", "{Binding Telefono"])
-        self.assertEqual(next(customers.iter(WPF + "Button")).get("Content"), "Editar")
         self.assertIsNone(view.find(".//" + WPF + "TabControl"))
 
     def test_customer_and_product_catalogs_host_their_editors(self):
@@ -186,6 +185,20 @@ class ReleaseQualityTests(unittest.TestCase):
         editor = next(catalog.iter(view_namespace + "ProductEditForm"))
         self.assertEqual(editor.get("Grid.Column"), "1")
         self.assertEqual(editor.get("Visibility"), "Collapsed")
+        customer_grid = next(node for node in customers.iter(WPF + "Grid") if customer_editor in list(node))
+        product_grid = next(node for node in catalog.iter(WPF + "Grid") if editor in list(node))
+        columns = WPF + "Grid.ColumnDefinitions"
+        self.assertEqual([column.get("Width") for column in customer_grid.find(columns)], ["2*", "3*"])
+        self.assertEqual([column.get("Width") for column in product_grid.find(columns)], ["2*", "3*"])
+        for grid, label, handler in [(customer_grid, "+ Agregar cliente", "Customer_SelectionChanged"),
+                                     (product_grid, "+ Agregar producto", "CatalogProduct_SelectionChanged")]:
+            search, add, cards = grid.find(WPF + "DockPanel")
+            self.assertEqual(search.tag, view_namespace + "CatalogSearch")
+            self.assertEqual(search.get("DockPanel.Dock"), "Top")
+            self.assertEqual(add.get("DockPanel.Dock"), "Bottom")
+            self.assertEqual(add.get("Content"), label)
+            self.assertEqual(cards.get("SelectionChanged"), handler)
+            self.assertIsNone(cards.find(".//" + WPF + "Button"))
         self.assertFalse(any(node.get("ContentTemplate") == "{StaticResource ProductKardex}"
                              for node in catalog.iter(WPF + "ContentControl")))
         product_dialog = Xml.parse(VIEWS / "ProductEditWindow.xaml").getroot()

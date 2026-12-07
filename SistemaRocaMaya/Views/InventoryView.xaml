@@ -179,21 +179,17 @@
                     <Button DockPanel.Dock="Bottom" Style="{StaticResource CatalogPrimaryButton}" Content="+ Agregar producto"
                             HorizontalAlignment="Right" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" Click="CreateProduct_Click" />
                     <ListBox x:Name="ProductCatalogList" Style="{StaticResource ModuleList}" ItemsSource="{Binding Products}"
-                             SelectedItem="{Binding SelectedProduct}" SelectionChanged="CatalogProduct_SelectionChanged">
+                             SelectedItem="{Binding SelectedProduct}" SelectionChanged="CatalogProduct_SelectionChanged"
+                             AutomationProperties.Name="Productos">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Border Style="{StaticResource ModuleRecordCard}">
-                                    <DockPanel>
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource ModuleFilterButton}" Content="›"
-                                                Tag="{Binding}" Click="EditProduct_Click" VerticalAlignment="Center"
-                                                ToolTip="Editar producto"
-                                                AutomationProperties.Name="{Binding Nombre, StringFormat='Editar producto {0}'}" />
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding ProductoID}" />
-                                            <TextBlock Text="{Binding Cantidad, StringFormat='Existencia: {0}', TargetNullValue='Existencia: Sin registrar'}" />
-                                        </StackPanel>
-                                    </DockPanel>
+                                <Border Style="{StaticResource ModuleRecordCard}"
+                                        Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ListBoxItem}}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding ProductoID}" />
+                                        <TextBlock Text="{Binding Cantidad, StringFormat='Existencia: {0}', TargetNullValue='Existencia: Sin registrar'}" />
+                                    </StackPanel>
                                 </Border>
                             </DataTemplate>
                         </ListBox.ItemTemplate>

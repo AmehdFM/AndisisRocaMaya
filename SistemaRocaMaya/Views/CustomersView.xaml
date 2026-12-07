@@ -10,7 +10,7 @@
             <Grid IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="2*" />
-                    <ColumnDefinition Width="5*" />
+                    <ColumnDefinition Width="3*" />
                 </Grid.ColumnDefinitions>
                 <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                     <views:CatalogSearch DockPanel.Dock="Top" Placeholder="Buscar por nombre, número, teléfono o identidad/RTN" />
@@ -23,19 +23,13 @@
                             <DataTemplate>
                                 <Border Style="{StaticResource ModuleRecordCard}"
                                         Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ListBoxItem}}">
-                                    <DockPanel>
-                                        <Button DockPanel.Dock="Right" Content="Editar" Style="{StaticResource ModuleFilterButton}"
-                                                VerticalAlignment="Center" Tag="{Binding}" Click="Edit_Click"
-                                                Margin="{StaticResource RocaMaya.Spacing.SM.StartThickness}"
-                                                AutomationProperties.Name="{Binding Nombre, StringFormat='Editar cliente {0}'}" />
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding ClienteID, StringFormat='Cliente {0}'}" />
-                                            <TextBlock Text="{Binding TipoCliente, Converter={StaticResource EnumLabel}}" />
-                                            <TextBlock Text="{Binding Identificacion}" />
-                                            <TextBlock Text="{Binding Telefono}" />
-                                        </StackPanel>
-                                    </DockPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding ClienteID, StringFormat='Cliente {0}'}" />
+                                        <TextBlock Text="{Binding TipoCliente, Converter={StaticResource EnumLabel}}" />
+                                        <TextBlock Text="{Binding Identificacion}" />
+                                        <TextBlock Text="{Binding Telefono}" />
+                                    </StackPanel>
                                 </Border>
                             </DataTemplate>
                         </ListBox.ItemTemplate>

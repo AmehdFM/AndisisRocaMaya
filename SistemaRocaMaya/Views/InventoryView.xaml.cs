@@ -14,7 +14,6 @@ Ninguno.
 Métodos:
 - InventoryView: Inicializa componentes visuales del inventario.
 - CreateProduct_Click: Abre formulario para crear productos.
-- EditProduct_Click: Abre formulario del producto seleccionado.
 - Product_SelectionChanged: Carga historial del producto seleccionado.
 */
 public partial class InventoryView : UserControl
@@ -29,21 +28,6 @@ public partial class InventoryView : UserControl
 
         viewModel.New();
         ShowEditor(viewModel);
-        ProductEditor.FocusName();
-    }
-
-    private void EditProduct_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not Button { Tag: Producto product } ||
-            DataContext is not InventoryViewModel { IsManager: true, IsBusy: false, ShowProductCatalog: true } viewModel) return;
-
-        if (!ReferenceEquals(ProductCatalogList.SelectedItem, product))
-            ProductCatalogList.SelectedItem = product;
-        else if (ProductEditor.Visibility == Visibility.Collapsed)
-        {
-            viewModel.Edit(product);
-            ShowEditor(viewModel);
-        }
         ProductEditor.FocusName();
     }
 
@@ -71,7 +55,7 @@ public partial class InventoryView : UserControl
 
     private void ProductEditor_Closed(object? sender, EventArgs e)
     {
-        ProductCatalogList.SelectedItem = null;
+        ProductCatalogList.SetCurrentValue(ListBox.SelectedItemProperty, null);
         ProductEditor.Visibility = Visibility.Collapsed;
     }
 
