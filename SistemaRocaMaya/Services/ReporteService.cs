@@ -87,9 +87,9 @@ public class ReporteService : IReporteService
         ValidarPeriodo(desde, hasta);
         var cuenta = await _context.CuentaContable.AsNoTracking().SingleOrDefaultAsync(c => c.CuentaContableID == cuentaId)
             ?? throw new InvalidOperationException("Cuenta contable no encontrada.");
-        var gastosOperativos = cuenta.CuentaContableCodigo == CatalogoContable.GastosOperativos;
+        var gastosOperativos = cuenta.ClavePlan == CatalogoContable.GastosOperativos;
         var diario = (await ObtenerDiarioHastaAsync(hasta)).Where(f => f.CuentaContableID == cuentaId
-            || (gastosOperativos && CatalogoContable.GastosOperativosHistoricos.Contains(f.CuentaCodigo))).ToArray();
+            || (gastosOperativos && CatalogoContable.GastosOperativosHistoricos.Contains(f.ClavePlan))).ToArray();
         var inicio = desde.ToDateTime(TimeOnly.MinValue);
         /* Calcula importe según naturaleza contable. */
         decimal Movimiento(FilaDiario fila) => cuenta.Naturaleza == NaturalezaCuenta.Deudora
@@ -258,13 +258,13 @@ public class ReporteService : IReporteService
         ValidarPeriodo(desde, hasta);
         var resultados = await ObtenerEstadoResultadosAsync(desde, hasta);
         var cierre = await ObtenerSituacionFinancieraAsync(hasta);
-        var activoCorriente = cierre.Cuentas.Where(c => c.TipoCuenta == TipoCuenta.Activo && c.Codigo.StartsWith("11"))
+        var activoCorriente = cierre.Cuentas.Where(c => c.TipoCuenta == TipoCuenta.Activo && c.ClavePlan.StartsWith("11"))
             .Sum(c => c.Debe - c.Haber);
-        var pasivoCorriente = cierre.Cuentas.Where(c => c.TipoCuenta == TipoCuenta.Pasivo && c.Codigo.StartsWith("21"))
+        var pasivoCorriente = cierre.Cuentas.Where(c => c.TipoCuenta == TipoCuenta.Pasivo && c.ClavePlan.StartsWith("21"))
             .Sum(c => c.Haber - c.Debe);
-        var inventario = cierre.Cuentas.Where(c => c.Codigo == CatalogoContable.Inventario)
+        var inventario = cierre.Cuentas.Where(c => c.ClavePlan == CatalogoContable.Inventario)
             .Sum(c => c.Debe - c.Haber);
-        var ventasNetas = resultados.Cuentas.Where(c => c.TipoCuenta == TipoCuenta.Ingreso && !CatalogoContable.EsOtroIngreso(c.Codigo))
+        var ventasNetas = resultados.Cuentas.Where(c => c.TipoCuenta == TipoCuenta.Ingreso && !CatalogoContable.EsOtroIngreso(c.ClavePlan))
             .Sum(c => c.Haber - c.Debe);
         return new IndicadorFinanciero[]
         {
@@ -341,7 +341,7 @@ public class ReporteService : IReporteService
         {
             var primero = grupo.First();
             var cuentaCompra = grupo.FirstOrDefault(r => r.Detalle.Debe > 0m &&
-                r.Cuenta.CuentaContableCodigo?.StartsWith("12", StringComparison.Ordinal) == true)?.Cuenta;
+                r.Cuenta.ClavePlan?.StartsWith("12", StringComparison.Ordinal) == true)?.Cuenta;
             return ConceptoDiario(primero.Asiento, primero.Pago, cuentaCompra?.Nombre);
         });
         return registros.Select(r => new FilaDiario(r.Asiento.AsientoContableID, r.Asiento.Fecha!.Value,
@@ -351,6 +351,7 @@ public class ReporteService : IReporteService
             r.Cuenta.Naturaleza ?? throw new InvalidOperationException("Una cuenta no tiene naturaleza."),
             r.Detalle.Debe ?? 0m, r.Detalle.Haber ?? 0m)
         {
+            ClavePlan = r.Cuenta.ClavePlan ?? "",
             FolioFactura = string.IsNullOrWhiteSpace(r.Folio) ? null : r.Folio.Trim(),
             EsVenta = r.Asiento.FacturaVentaID.HasValue
         }).ToArray();
@@ -379,7 +380,7 @@ public class ReporteService : IReporteService
     }
 
     private static int OrdenLineaDiario(FilaDiario fila) => fila.EsVenta
-        ? fila.CuentaCodigo switch
+        ? fila.ClavePlan switch
         {
             CatalogoContable.Caja or CatalogoContable.Clientes => 0,
             CatalogoContable.Ventas => 1,
@@ -392,11 +393,11 @@ public class ReporteService : IReporteService
 
     /* Agrupa importes calculando saldos naturales. */
     private static IReadOnlyList<SaldoCuentaReporte> AgruparSaldos(IEnumerable<FilaDiario> diario) =>
-        diario.GroupBy(f => new { f.CuentaContableID, f.CuentaCodigo, f.CuentaNombre, f.TipoCuenta, f.Naturaleza })
-            .Select(g => new SaldoCuentaReporte(g.Key.CuentaContableID, g.Key.CuentaCodigo, g.Key.CuentaNombre,
+        diario.GroupBy(f => new { f.CuentaContableID, f.CuentaCodigo, f.ClavePlan, f.CuentaNombre, f.TipoCuenta, f.Naturaleza })
+            .Select(g => new SaldoCuentaReporte(g.Key.CuentaContableID, g.Key.CuentaCodigo, g.Key.ClavePlan, g.Key.CuentaNombre,
                 g.Key.TipoCuenta, g.Key.Naturaleza, g.Sum(f => f.Debe), g.Sum(f => f.Haber),
                 g.Key.Naturaleza == NaturalezaCuenta.Deudora ? g.Sum(f => f.Debe - f.Haber) : g.Sum(f => f.Haber - f.Debe)))
-            .OrderBy(c => c.Codigo).ToArray();
+            .OrderBy(c => c.ClavePlan).ToArray();
 
     /* Valida orden cronológico del período. */
     private static void ValidarPeriodo(DateOnly desde, DateOnly hasta)

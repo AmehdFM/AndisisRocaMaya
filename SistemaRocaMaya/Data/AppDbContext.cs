@@ -261,6 +261,7 @@ public class AppDbContext : DbContext
         {
             entity.ToTable("CuentaContable");
             entity.HasKey(e => e.CuentaContableID);
+            entity.HasIndex(e => e.CuentaContableCodigo).IsUnique();
             entity.Property(e => e.TipoCuenta).HasConversion<string>();
             entity.Property(e => e.Naturaleza).HasConversion<string>();
 

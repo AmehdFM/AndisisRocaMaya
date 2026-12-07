@@ -21,8 +21,11 @@ static void CheckSaleReference()
     {
         CodigoRegistro.Venta, CodigoRegistro.Compra, CodigoRegistro.Cliente, CodigoRegistro.Proveedor,
         CodigoRegistro.Producto, CodigoRegistro.Credito, CodigoRegistro.SesionCaja, CodigoRegistro.Usuario,
-        CodigoRegistro.PeriodoContable, CodigoRegistro.AsientoContable
+        CodigoRegistro.PeriodoContable, CodigoRegistro.AsientoContable, CodigoRegistro.CuentaContable
     };
+    Require(prefixes.Distinct(StringComparer.Ordinal).Count() == prefixes.Length &&
+        prefixes.All(prefix => prefix.Length is >= 1 and <= 4 && prefix.All(letter => letter is >= 'A' and <= 'Z')),
+        "Los nemónicos son únicos y tienen hasta cuatro letras mayúsculas.");
     foreach (var mnemonic in prefixes)
     {
         var prefix = CodigoRegistro.Prefijo(mnemonic, date);

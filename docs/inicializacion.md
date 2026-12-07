@@ -41,9 +41,9 @@ No se cargan clientes, proveedores, productos, dinero, deuda o transacciones fic
 
 ## Catálogo inicial
 
-El catálogo operativo tiene 13 cuentas activas de sistema, sin grupos. Los prefijos 11 y 21 identifican activos y pasivos corrientes en los estados financieros y los indicadores.
+El catálogo operativo tiene 13 cuentas activas de sistema, sin grupos. Cada cuenta recibe un código interno con prefijo `CTA`. La clave del plan contable conserva la clasificación. Sus prefijos 11 y 21 identifican activos y pasivos corrientes en los estados financieros y los indicadores.
 
-| Código | Nombre | Tipo | Naturaleza |
+| Clave del plan | Nombre | Tipo | Naturaleza |
 | --- | --- | --- | --- |
 | 1101 | Caja General | Activo | Deudora |
 | 1102 | Cuentas por Cobrar | Activo | Deudora |

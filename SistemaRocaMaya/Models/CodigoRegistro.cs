@@ -14,6 +14,7 @@ internal static class CodigoRegistro
     internal const string Usuario = "USR";
     internal const string PeriodoContable = "PER";
     internal const string AsientoContable = "ASI";
+    internal const string CuentaContable = "CTA";
 
     internal const int LongitudConsecutivo = 4;
     internal const int CapacidadMensual = 1000;

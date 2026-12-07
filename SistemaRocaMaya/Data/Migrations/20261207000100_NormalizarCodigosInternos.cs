@@ -39,39 +39,30 @@ public sealed class NormalizarCodigosInternos : Migration
             """);
 
         foreach (var (tabla, mnemonico, fecha) in Series)
-        {
-            NormalizarSerie(migrationBuilder, tabla, mnemonico, fecha);
-            migrationBuilder.CreateIndex($"IX_{tabla}_{tabla}Codigo", tabla, $"{tabla}Codigo", unique: true);
+            AgregarSerie(migrationBuilder, tabla, mnemonico, fecha);
+    }
 
-            var codigo = $"NEW.\"{tabla}Codigo\"";
-            foreach (var evento in new[] { (Nombre: "insert", Sql: "INSERT"), (Nombre: "update", Sql: $"UPDATE OF \"{tabla}Codigo\"") })
-                migrationBuilder.Sql($"""
-                    CREATE TRIGGER "CodigoInterno_{tabla}_{evento.Nombre}"
-                    BEFORE {evento.Sql} ON "{tabla}"
-                    WHEN {codigo} IS NULL OR NOT ({EsMensual(codigo, mnemonico, "[0]")})
-                    BEGIN
-                        SELECT RAISE(ABORT, 'Código interno inválido en {tabla}.');
-                    END;
-                    """);
-        }
+    internal static void AgregarSerie(MigrationBuilder migrationBuilder, string tabla, string mnemonico, string? fecha)
+    {
+        NormalizarSerie(migrationBuilder, tabla, mnemonico, fecha);
+        migrationBuilder.CreateIndex($"IX_{tabla}_{tabla}Codigo", tabla, $"{tabla}Codigo", unique: true);
+
+        var codigo = $"NEW.\"{tabla}Codigo\"";
+        foreach (var evento in new[] { (Nombre: "insert", Sql: "INSERT"), (Nombre: "update", Sql: $"UPDATE OF \"{tabla}Codigo\"") })
+            migrationBuilder.Sql($"""
+                CREATE TRIGGER "CodigoInterno_{tabla}_{evento.Nombre}"
+                BEFORE {evento.Sql} ON "{tabla}"
+                WHEN {codigo} IS NULL OR NOT ({EsMensual(codigo, mnemonico, "[0]")})
+                BEGIN
+                    SELECT RAISE(ABORT, 'Código interno inválido en {tabla}.');
+                END;
+                """);
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
         foreach (var (tabla, _, _) in Series)
-        {
-            migrationBuilder.Sql($"""
-                DROP TRIGGER "CodigoInterno_{tabla}_insert";
-                DROP TRIGGER "CodigoInterno_{tabla}_update";
-                """);
-            migrationBuilder.DropIndex($"IX_{tabla}_{tabla}Codigo", tabla);
-            migrationBuilder.Sql($"""
-                UPDATE "{tabla}" AS registro
-                SET "{tabla}Codigo" = anteriores."CodigoAnterior"
-                FROM "CodigosInternosAnteriores" AS anteriores
-                WHERE anteriores."Tabla" = '{tabla}' AND anteriores."RegistroID" = registro."{tabla}ID";
-                """);
-        }
+            QuitarSerie(migrationBuilder, tabla);
 
         foreach (var tabla in new[] { "FacturaVenta", "FacturaCompra" })
             migrationBuilder.Sql($"""
@@ -81,6 +72,22 @@ public sealed class NormalizarCodigosInternos : Migration
                 """);
 
         migrationBuilder.Sql("""DROP TABLE "CodigosInternosAnteriores";""");
+    }
+
+    internal static void QuitarSerie(MigrationBuilder migrationBuilder, string tabla)
+    {
+        migrationBuilder.Sql($"""
+            DROP TRIGGER "CodigoInterno_{tabla}_insert";
+            DROP TRIGGER "CodigoInterno_{tabla}_update";
+            """);
+        migrationBuilder.DropIndex($"IX_{tabla}_{tabla}Codigo", tabla);
+        migrationBuilder.Sql($"""
+            UPDATE "{tabla}" AS registro
+            SET "{tabla}Codigo" = anteriores."CodigoAnterior"
+            FROM "CodigosInternosAnteriores" AS anteriores
+            WHERE anteriores."Tabla" = '{tabla}' AND anteriores."RegistroID" = registro."{tabla}ID";
+            """);
+        migrationBuilder.Sql($"DELETE FROM \"CodigosInternosAnteriores\" WHERE \"Tabla\" = '{tabla}';");
     }
 
     private static string EsMensual(string codigo, string mnemonico, string digitoInicial = "[0-9]") =>

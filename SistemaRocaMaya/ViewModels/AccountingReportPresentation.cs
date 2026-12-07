@@ -66,10 +66,10 @@ internal static class AccountingReportPresentation
             var accounts = report.Cuentas.Where(account => account.TipoCuenta == type).ToArray();
             decimal Amount(SaldoCuentaReporte account) => type == TipoCuenta.Activo
                 ? account.Debe - account.Haber : account.Haber - account.Debe;
-            AddGroup($"{title} corriente", accounts.Where(account => account.Codigo.StartsWith(current, StringComparison.Ordinal)));
-            AddGroup($"{title} no corriente", accounts.Where(account => account.Codigo.StartsWith(nonCurrent, StringComparison.Ordinal)));
-            var unclassified = accounts.Where(account => !account.Codigo.StartsWith(current, StringComparison.Ordinal) &&
-                !account.Codigo.StartsWith(nonCurrent, StringComparison.Ordinal)).ToArray();
+            AddGroup($"{title} corriente", accounts.Where(account => account.ClavePlan.StartsWith(current, StringComparison.Ordinal)));
+            AddGroup($"{title} no corriente", accounts.Where(account => account.ClavePlan.StartsWith(nonCurrent, StringComparison.Ordinal)));
+            var unclassified = accounts.Where(account => !account.ClavePlan.StartsWith(current, StringComparison.Ordinal) &&
+                !account.ClavePlan.StartsWith(nonCurrent, StringComparison.Ordinal)).ToArray();
             if (unclassified.Length > 0) AddGroup("Otras cuentas", unclassified);
 
             void AddGroup(string group, IEnumerable<SaldoCuentaReporte> entries)
@@ -83,14 +83,14 @@ internal static class AccountingReportPresentation
     }
 
     private static bool OtherIncome(SaldoCuentaReporte account) =>
-        account.TipoCuenta == TipoCuenta.Ingreso && CatalogoContable.EsOtroIngreso(account.Codigo);
+        account.TipoCuenta == TipoCuenta.Ingreso && CatalogoContable.EsOtroIngreso(account.ClavePlan);
 
     private static bool OtherExpense(SaldoCuentaReporte account) =>
         account.TipoCuenta == TipoCuenta.Gasto && account.Nombre.StartsWith("Otros gastos", StringComparison.OrdinalIgnoreCase) &&
-        !account.Codigo.StartsWith("61", StringComparison.Ordinal) && !FinancialCost(account);
+        !account.ClavePlan.StartsWith("61", StringComparison.Ordinal) && !FinancialCost(account);
 
     private static bool FinancialCost(SaldoCuentaReporte account) =>
-        account.TipoCuenta == TipoCuenta.Gasto && account.Codigo.StartsWith("62", StringComparison.Ordinal);
+        account.TipoCuenta == TipoCuenta.Gasto && account.ClavePlan.StartsWith("62", StringComparison.Ordinal);
 
     private static bool IncomeTax(SaldoCuentaReporte account) =>
         account.TipoCuenta == TipoCuenta.Gasto &&

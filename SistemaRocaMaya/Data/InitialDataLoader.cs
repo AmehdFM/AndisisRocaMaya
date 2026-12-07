@@ -81,13 +81,19 @@ public static class InitialDataLoader
     private static async Task LoadAccountsAsync(AppDbContext context)
     {
         var existing = await context.CuentaContable
-            .Where(account => CatalogoContable.Codigos.Contains(account.CuentaContableCodigo!))
-            .ToDictionaryAsync(account => account.CuentaContableCodigo!);
+            .Where(account => CatalogoContable.Codigos.Contains(account.ClavePlan!))
+            .ToDictionaryAsync(account => account.ClavePlan!);
         foreach (var item in CatalogoContable.Cuentas)
         {
             if (!existing.TryGetValue(item.Codigo, out var account))
             {
-                account = new CuentaContable { CuentaContableCodigo = item.Codigo };
+                account = new CuentaContable
+                {
+                    ClavePlan = item.Codigo,
+                    CuentaContableCodigo = await GeneradorCodigoRegistro.GenerarAsync(
+                        context.CuentaContable.Select(cuenta => cuenta.CuentaContableCodigo), CodigoRegistro.CuentaContable,
+                        DateOnly.FromDateTime(DateTime.Today))
+                };
                 context.CuentaContable.Add(account);
             }
 
@@ -97,6 +103,8 @@ public static class InitialDataLoader
             account.CuentaPadreID = null;
             account.EsCuentaSistema = true;
             account.Activa = true;
+            if (context.Entry(account).State == EntityState.Added)
+                await context.SaveChangesAsync();
         }
     }
 

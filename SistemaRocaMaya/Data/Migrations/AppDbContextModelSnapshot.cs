@@ -447,6 +447,9 @@ public class AppDbContextModelSnapshot : ModelSnapshot
             entity.Property<string?>("CuentaContableCodigo")
                 .HasColumnType("TEXT");
 
+            entity.Property<string?>("ClavePlan")
+                .HasColumnType("TEXT");
+
             entity.Property<string?>("Nombre")
                 .HasColumnType("TEXT");
 
@@ -463,6 +466,7 @@ public class AppDbContextModelSnapshot : ModelSnapshot
                 .HasColumnType("INTEGER");
 
             entity.HasKey("CuentaContableID");
+            entity.HasIndex("CuentaContableCodigo").IsUnique();
             entity.HasIndex("CuentaPadreID");
             entity.ToTable("CuentaContable");
         });

@@ -57,8 +57,8 @@ public class ContabilidadService : IContabilidadService
     /* Lista cuentas ordenadas por código. */
     public async Task<IReadOnlyList<CuentaContable>> ObtenerCuentasAsync() =>
         await _context.CuentaContable.AsNoTracking()
-            .Where(cuenta => CatalogoContable.Codigos.Contains(cuenta.CuentaContableCodigo!))
-            .OrderBy(cuenta => cuenta.CuentaContableCodigo).ToListAsync();
+            .Where(cuenta => CatalogoContable.Codigos.Contains(cuenta.ClavePlan!))
+            .OrderBy(cuenta => cuenta.ClavePlan).ToListAsync();
 
     public async Task<IReadOnlyList<CuentaContable>> ObtenerCuentasConMovimientosAsync(DateOnly hasta)
     {
@@ -67,25 +67,28 @@ public class ContabilidadService : IContabilidadService
                           join asiento in _context.AsientoContable on detalle.AsientoContableID equals asiento.AsientoContableID
                           join cuenta in _context.CuentaContable on detalle.CuentaContableID equals cuenta.CuentaContableID
                           where asiento.Fecha <= corte && ((double)(detalle.Debe ?? 0m) != 0d || (double)(detalle.Haber ?? 0m) != 0d)
-                          select CatalogoContable.GastosOperativosHistoricos.Contains(cuenta.CuentaContableCodigo!)
-                              ? CatalogoContable.GastosOperativos : cuenta.CuentaContableCodigo;
+                          select CatalogoContable.GastosOperativosHistoricos.Contains(cuenta.ClavePlan!)
+                              ? CatalogoContable.GastosOperativos : cuenta.ClavePlan;
         return await _context.CuentaContable.AsNoTracking()
-            .Where(cuenta => CatalogoContable.Codigos.Contains(cuenta.CuentaContableCodigo!)
-                && movimientos.Contains(cuenta.CuentaContableCodigo))
-            .OrderBy(cuenta => cuenta.CuentaContableCodigo).ToListAsync();
+            .Where(cuenta => CatalogoContable.Codigos.Contains(cuenta.ClavePlan!)
+                && movimientos.Contains(cuenta.ClavePlan))
+            .OrderBy(cuenta => cuenta.ClavePlan).ToListAsync();
     }
 
     /* Registra cuenta contable previamente validada. */
-    public async Task<CuentaContable> CrearCuentaAsync(CuentaContable cuenta)
-    {
-        if (cuenta.CuentaContableID != 0) throw new ArgumentException("La cuenta ya tiene un identificador.");
-        await ValidarCuentaAsync(cuenta);
-        cuenta.Activa ??= true;
-        cuenta.EsCuentaSistema ??= false;
-        _context.CuentaContable.Add(cuenta);
-        await _context.SaveChangesAsync();
-        return cuenta;
-    }
+    public Task<CuentaContable> CrearCuentaAsync(CuentaContable cuenta) =>
+        OperacionDatos.EjecutarAsync(_context, async () =>
+        {
+            if (cuenta.CuentaContableID != 0) throw new ArgumentException("La cuenta ya tiene un identificador.");
+            await ValidarCuentaAsync(cuenta);
+            cuenta.CuentaContableCodigo = await GeneradorCodigoRegistro.GenerarAsync(
+                _context.CuentaContable.Select(e => e.CuentaContableCodigo), CodigoRegistro.CuentaContable,
+                DateOnly.FromDateTime(DateTime.Today));
+            cuenta.Activa ??= true;
+            cuenta.EsCuentaSistema ??= false;
+            _context.CuentaContable.Add(cuenta);
+            return cuenta;
+        });
 
     /* Actualiza cuenta preservando clasificación utilizada. */
     public async Task<CuentaContable> ActualizarCuentaAsync(CuentaContable cuenta)
@@ -95,11 +98,11 @@ public class ContabilidadService : IContabilidadService
             ?? throw new InvalidOperationException("Cuenta no encontrada.");
         var tieneMovimientos = await _context.AsientoContableDetalle.AnyAsync(d => d.CuentaContableID == cuenta.CuentaContableID);
         if ((tieneMovimientos || actual.EsCuentaSistema == true)
-            && (actual.CuentaContableCodigo != cuenta.CuentaContableCodigo || actual.TipoCuenta != cuenta.TipoCuenta
+            && (actual.ClavePlan != cuenta.ClavePlan || actual.TipoCuenta != cuenta.TipoCuenta
                 || actual.Naturaleza != cuenta.Naturaleza || actual.EsCuentaSistema != cuenta.EsCuentaSistema))
-            throw new InvalidOperationException("No cambies la clasificación o código de una cuenta utilizada o de sistema.");
+            throw new InvalidOperationException("No cambies la clasificación o clave del plan de una cuenta utilizada o de sistema.");
         actual.Nombre = cuenta.Nombre;
-        actual.CuentaContableCodigo = cuenta.CuentaContableCodigo;
+        actual.ClavePlan = cuenta.ClavePlan;
         actual.CuentaPadreID = cuenta.CuentaPadreID;
         actual.TipoCuenta = cuenta.TipoCuenta;
         actual.Naturaleza = cuenta.Naturaleza;
@@ -188,7 +191,7 @@ public class ContabilidadService : IContabilidadService
                     ?? throw new InvalidOperationException("El movimiento de origen no existe.");
                 if (movimiento.FacturaCompraID.HasValue || movimiento.FacturaVentaID.HasValue || movimiento.AbonoCreditoID.HasValue)
                     throw new ArgumentException("Contabiliza este movimiento mediante su factura o abono para evitar duplicidades.");
-                var cuentaCaja = await _context.CuentaContable.AsNoTracking().SingleOrDefaultAsync(c => c.CuentaContableCodigo == CuentaCaja)
+                var cuentaCaja = await _context.CuentaContable.AsNoTracking().SingleOrDefaultAsync(c => c.ClavePlan == CuentaCaja)
                     ?? throw new InvalidOperationException("Configura la cuenta de caja.");
                 var efectoCaja = detalles.Where(d => d.CuentaContableID == cuentaCaja.CuentaContableID)
                     .Sum(d => (d.Debe ?? 0m) - (d.Haber ?? 0m));
@@ -215,7 +218,7 @@ public class ContabilidadService : IContabilidadService
                 var cuenta = await _context.CuentaContable.FindAsync(detalle.CuentaContableID)
                     ?? throw new InvalidOperationException("Cuenta contable no encontrada.");
                 if (cuenta.Activa != true) throw new InvalidOperationException("La cuenta contable está inactiva.");
-                if (!CatalogoContable.Codigos.Contains(cuenta.CuentaContableCodigo))
+                if (!CatalogoContable.Codigos.Contains(cuenta.ClavePlan))
                     throw new InvalidOperationException("Selecciona una cuenta del catálogo operativo.");
             }
             if (detalles.Sum(d => d.Debe ?? 0m) != detalles.Sum(d => d.Haber ?? 0m))
@@ -308,7 +311,7 @@ public class ContabilidadService : IContabilidadService
     private async Task AgregarDetalleAsync(List<AsientoContableDetalle> detalles, string codigo, decimal debe, decimal haber)
     {
         if (debe == 0m && haber == 0m) return;
-        var cuenta = await _context.CuentaContable.AsNoTracking().SingleOrDefaultAsync(c => c.CuentaContableCodigo == codigo)
+        var cuenta = await _context.CuentaContable.AsNoTracking().SingleOrDefaultAsync(c => c.ClavePlan == codigo)
             ?? throw new InvalidOperationException($"Configura la cuenta de sistema {codigo} antes de registrar operaciones.");
         if (cuenta.EsCuentaSistema != true || cuenta.Activa != true)
             throw new InvalidOperationException($"La cuenta {codigo} debe estar activa y marcada como cuenta de sistema.");
@@ -322,15 +325,15 @@ public class ContabilidadService : IContabilidadService
     private async Task ValidarCuentaAsync(CuentaContable cuenta)
     {
         cuenta.Nombre = cuenta.Nombre?.Trim();
-        cuenta.CuentaContableCodigo = cuenta.CuentaContableCodigo?.Trim();
-        if (string.IsNullOrWhiteSpace(cuenta.Nombre) || string.IsNullOrWhiteSpace(cuenta.CuentaContableCodigo))
-            throw new ArgumentException("El código y nombre de la cuenta son obligatorios.");
+        cuenta.ClavePlan = cuenta.ClavePlan?.Trim();
+        if (string.IsNullOrWhiteSpace(cuenta.Nombre) || string.IsNullOrWhiteSpace(cuenta.ClavePlan))
+            throw new ArgumentException("La clave del plan y el nombre de la cuenta son obligatorios.");
         if (cuenta.TipoCuenta is not TipoCuenta tipo || !Enum.IsDefined(tipo)
             || cuenta.Naturaleza is not NaturalezaCuenta naturaleza || !Enum.IsDefined(naturaleza))
             throw new ArgumentException("La clasificación y naturaleza de la cuenta no son válidas.");
-        if (await _context.CuentaContable.AnyAsync(c => c.CuentaContableID != cuenta.CuentaContableID && c.CuentaContableCodigo == cuenta.CuentaContableCodigo))
-            throw new InvalidOperationException("El código de cuenta ya existe.");
-        var cuentaSistema = CatalogoContable.Cuentas.SingleOrDefault(item => item.Codigo == cuenta.CuentaContableCodigo);
+        if (await _context.CuentaContable.AnyAsync(c => c.CuentaContableID != cuenta.CuentaContableID && c.ClavePlan == cuenta.ClavePlan))
+            throw new InvalidOperationException("La clave del plan contable ya existe.");
+        var cuentaSistema = CatalogoContable.Cuentas.SingleOrDefault(item => item.Codigo == cuenta.ClavePlan);
         if (cuentaSistema is not null && (cuenta.EsCuentaSistema != true || tipo != cuentaSistema.Tipo || naturaleza != cuentaSistema.Naturaleza))
             throw new ArgumentException("La cuenta de sistema debe tener su clasificación y naturaleza correspondientes.");
         var padreId = cuenta.CuentaPadreID;
