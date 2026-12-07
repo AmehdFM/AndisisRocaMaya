@@ -25,9 +25,7 @@ public partial class EmployeeCashTourPreview : UserControl
     {
         InitializeComponent();
         PracticeSale.ChangePracticeQuantity = ChangeQuantity;
-        var count = new CashCountViewModel(isClosing: false, expectedAmount: 0m);
-        count.Rows.Single(row => row.Denomination == 100m).QuantityText = "2";
-        PracticeCount.DataContext = count;
+        PracticeCount.AmountBox.Text = "310.00";
     }
 
     internal FrameworkElement ShowStep(EmployeeCashPracticeStep step)

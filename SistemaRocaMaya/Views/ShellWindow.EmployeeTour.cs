@@ -12,7 +12,7 @@ public partial class ShellWindow
         new("Caja", "Selecciona Caja en el menú lateral para empezar."),
         new("Caja", "Pulsa Abrir caja al comenzar tu turno. Si el sistema pide autorización, solicítala a gerencia. Usa Cerrar caja al final del turno.",
             Practice: EmployeeCashPracticeStep.Open),
-        new("Caja", "En la ventana de apertura escribe cuántos billetes y monedas tienes de cada denominación. Por ejemplo, 2 billetes de L 100.00 suman L 200.00. Revisa el total antes de confirmar.",
+        new("Caja", "Escribe en Monto inicial el total de efectivo con el que empiezas el día. Usa un punto para los decimales, por ejemplo 310.00. Revisa el monto y pulsa Abrir caja.",
             Practice: EmployeeCashPracticeStep.Count),
         new("Caja", "Busca por nombre o código y pulsa Agregar en el producto para llevarlo al carrito. Para practicar usaremos una copia del producto Gasa estéril 10 × 10 cm (paquete).",
             Practice: EmployeeCashPracticeStep.Add),

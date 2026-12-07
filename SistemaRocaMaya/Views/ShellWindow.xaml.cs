@@ -141,9 +141,9 @@ public partial class ShellWindow : Window
                 _viewModel.StatusMessage = _viewModel.Pos.StatusMessage;
                 return false;
             }
-            if (_viewModel.Pos.ActiveCashSession is { } session)
+            if (_viewModel.Pos.ActiveCashSession is not null)
             {
-                var dialog = new CashSessionWindow(true, session.MontoEsperado ?? 0m) { Owner = this };
+                var dialog = new CashSessionWindow(isClosing: true, useManualAmount: true) { Owner = this };
                 if (dialog.ShowDialog() != true) return false;
                 _viewModel.Pos.ClosingAmount = dialog.TotalAmount;
                 await _viewModel.Pos.CloseCashAsync();

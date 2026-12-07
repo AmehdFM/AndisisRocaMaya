@@ -182,7 +182,8 @@ public partial class PosView : UserControl
             if (authorization.ShowDialog() != true) return;
             viewModel.AuthorizationCode = authorization.AuthorizationCode;
         }
-        var dialog = new CashSessionWindow(closing, viewModel.ActiveCashSession?.MontoEsperado ?? 0m)
+        var dialog = new CashSessionWindow(closing, viewModel.ActiveCashSession?.MontoEsperado ?? 0m,
+            useManualAmount: !viewModel.IsManager)
         {
             Owner = Window.GetWindow(this)
         };

@@ -3,27 +3,38 @@ using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
 
-/*
-Permite contar efectivo para confirmar aperturas y cierres de caja.
-Atributos:
-- _viewModel: Conserva estado del conteo monetario.
-- TotalAmount: Expone efectivo total del conteo.
-Métodos:
-- CashSessionWindow: Inicializa conteo monetario de caja.
-*/
 public partial class CashSessionWindow : Window
 {
-    private readonly CashCountViewModel _viewModel;
-    public decimal TotalAmount => _viewModel.TotalAmount;
+    public decimal TotalAmount { get; private set; }
 
-    /* Inicializa conteo monetario de caja. */
-    public CashSessionWindow(bool isClosing, decimal expectedAmount = 0m)
+    public CashSessionWindow(bool isClosing, decimal expectedAmount = 0m, bool useManualAmount = false)
     {
         InitializeComponent();
-        _viewModel = new CashCountViewModel(isClosing, expectedAmount);
-        DataContext = _viewModel;
+        if (useManualAmount)
+        {
+            var amountForm = new CashAmountForm();
+            if (isClosing) amountForm.ConfigureClosing();
+            amountForm.CancelButton.IsCancel = true;
+            amountForm.ConfirmButton.IsDefault = true;
+            amountForm.Confirmed += Confirm;
+            amountForm.Cancelled += (_, _) => DialogResult = false;
+            Content = amountForm;
+            ClearValue(HeightProperty);
+            SizeToContent = SizeToContent.Height;
+            Loaded += (_, _) => amountForm.AmountBox.Focus();
+            return;
+        }
+
+        var count = new CashCountViewModel(isClosing, expectedAmount);
+        DataContext = count;
         CountForm.CancelButton.IsCancel = true;
-        CountForm.Confirmed += (_, _) => DialogResult = true;
+        CountForm.Confirmed += (_, _) => Confirm(count.TotalAmount);
         CountForm.Cancelled += (_, _) => DialogResult = false;
+    }
+
+    private void Confirm(decimal amount)
+    {
+        TotalAmount = amount;
+        DialogResult = true;
     }
 }
