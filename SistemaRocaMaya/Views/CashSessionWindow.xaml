@@ -1,78 +1,9 @@
 <Window x:Class="SistemaRocaMaya.Views.CashSessionWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:SistemaRocaMaya.Views"
         Title="Caja · Roca Maya" Width="430" Height="610"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
         Style="{StaticResource ModalWindow}">
-    <Window.Resources>
-        <Style TargetType="Button" BasedOn="{StaticResource AppButton}" />
-    </Window.Resources>
-    <Grid>
-        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <Border Style="{StaticResource ModalHeader}">
-            <DockPanel>
-                <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource ModalWordmark}" />
-                <TextBlock Text="{Binding TitleText}" Style="{StaticResource ModalTitle}" />
-            </DockPanel>
-        </Border>
-        <Grid Grid.Row="1" Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
-            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-            <Border Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1" Padding="12,9"
-                    Visibility="{Binding IsClosing, Converter={StaticResource BoolVisibility}}">
-                <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock Text="EFECTIVO ESPERADO" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                        <TextBlock Text="Fondo inicial + ingresos − egresos" Margin="0,3,0,0" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                    </StackPanel>
-                    <TextBlock Grid.Column="1" Text="{Binding ExpectedAmountText}" VerticalAlignment="Center" FontSize="18"
-                               FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                </Grid>
-            </Border>
-            <Grid Grid.Row="1" Margin="0,10,0,8">
-                <Grid.RowDefinitions><RowDefinition Height="32" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                <Grid Background="{StaticResource RocaMayaBlueSurfaceBrush}">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="75" /><ColumnDefinition Width="105" /></Grid.ColumnDefinitions>
-                    <TextBlock Text="DENOMINACIÓN" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                    <TextBlock Grid.Column="1" Text="CANTIDAD" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                    <TextBlock Grid.Column="2" Text="SUBTOTAL" Margin="0,0,10,0" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="9" FontWeight="Bold" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                </Grid>
-                <Border Grid.Row="1" Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBorderBrush}" BorderThickness="1">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Rows}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid MinHeight="39" Margin="10,0" >
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="75" /><ColumnDefinition Width="105" /></Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding DenominationText}" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource RocaMayaBlackPrimaryBrush}" />
-                                    <TextBox Grid.Column="1" Text="{Binding QuantityText, UpdateSourceTrigger=PropertyChanged}"
-                                             AllowDrop="False" PreviewTextInput="Quantity_PreviewTextInput"
-                                             PreviewKeyDown="Quantity_PreviewKeyDown" DataObject.Pasting="Quantity_Pasting"
-                                             AutomationProperties.Name="{Binding DenominationText, StringFormat='Cantidad de {0}'}"
-                                             Height="29" Padding="4,0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
-                                             Background="{StaticResource RocaMayaWhiteBrush}" BorderBrush="{StaticResource RocaMayaBluePrimaryBrush}" />
-                                    <TextBlock Grid.Column="2" Text="{Binding SubtotalText}" Margin="0,0,2,0" VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" FontSize="11" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    </ScrollViewer>
-                </Border>
-            </Grid>
-            <Border Grid.Row="2" Background="{StaticResource RocaMayaBlackPrimaryBrush}" Padding="12,9">
-                <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <TextBlock Text="TOTAL CONTADO" VerticalAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{StaticResource RocaMayaWhiteBrush}" />
-                    <TextBlock Grid.Column="1" Text="{Binding TotalText}" VerticalAlignment="Center" FontSize="18" FontWeight="Bold" Foreground="{StaticResource RocaMayaWhiteBrush}" />
-                </Grid>
-            </Border>
-        </Grid>
-        <Border Grid.Row="2" Style="{StaticResource ModalFooter}">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Style="{StaticResource ModalSecondaryButton}" Content="Cancelar" IsCancel="True" Click="Cancel_Click" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
-                <Button Style="{StaticResource ModalPrimaryButton}" Content="{Binding ActionLabel}" Click="Confirm_Click" IsEnabled="{Binding IsValid}" />
-            </StackPanel>
-        </Border>
-    </Grid>
+    <views:CashSessionForm x:Name="CountForm" />
 </Window>

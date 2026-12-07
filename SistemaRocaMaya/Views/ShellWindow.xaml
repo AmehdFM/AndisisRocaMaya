@@ -114,7 +114,7 @@
                     <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <ContentControl x:Name="SectionContent" Content="{Binding CurrentViewModel}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                                     IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}" />
-                    <views:EmployeeCashTourPreview x:Name="EmployeeCashDemo" Visibility="Collapsed" IsHitTestVisible="False" />
+                    <views:EmployeeCashTourPreview x:Name="EmployeeCashDemo" Visibility="Collapsed" />
                     <TextBlock Grid.Row="1" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                                Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}"
                                Foreground="{StaticResource RocaMaya.Color.Status.Error.Foreground.Brush}">
@@ -132,8 +132,9 @@
                 </Grid>
             </Grid>
         </AdornerDecorator>
-        <Grid x:Name="TourInput" Background="Transparent" Visibility="Collapsed"
+        <Grid x:Name="TourInput" Visibility="Collapsed"
               KeyboardNavigation.TabNavigation="Cycle">
+            <Path x:Name="TourShield" Fill="Transparent" />
             <Canvas ClipToBounds="True">
                 <Button x:Name="TourDestinationButton" Click="TourDestination_Click"
                         Visibility="Collapsed">

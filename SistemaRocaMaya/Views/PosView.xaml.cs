@@ -22,6 +22,8 @@ Métodos:
 */
 public partial class PosView : UserControl
 {
+    internal Action<CartItemViewModel, int>? ChangePracticeQuantity { get; set; }
+
     /* Inicializa componentes visuales para ventas. */
     public PosView()
     {
@@ -37,10 +39,23 @@ public partial class PosView : UserControl
         viewModel.AddProduct(product);
     }
 
+    private int AvailableQuantity(CartItemViewModel item) => DataContext is PosViewModel model
+        ? model.GetAvailableQuantity(item)
+        : ChangePracticeQuantity is null ? 0 : item.Product.Cantidad ?? 0;
+
     private bool IsValidQuantity(TextBox box, string text) =>
-        box.DataContext is CartItemViewModel item && DataContext is PosViewModel model
+        box.DataContext is CartItemViewModel item
         && int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var quantity)
-        && quantity > 0 && quantity <= model.GetAvailableQuantity(item);
+        && quantity > 0 && quantity <= AvailableQuantity(item);
+
+    private bool TryChangeQuantity(CartItemViewModel item, int quantity)
+    {
+        if (DataContext is PosViewModel model) return model.TryChangeQuantity(item, quantity);
+        if (ChangePracticeQuantity is not { } change) return false;
+
+        change(item, quantity);
+        return true;
+    }
 
     private void Quantity_PreviewTextInput(object sender, TextCompositionEventArgs e)
     {
@@ -73,9 +88,9 @@ public partial class PosView : UserControl
     private void Quantity_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (sender is not TextBox { DataContext: CartItemViewModel item } box || box.Text.Length == 0
-            || DataContext is not PosViewModel model) return;
+            || (DataContext is not PosViewModel && ChangePracticeQuantity is null)) return;
         if (IsValidQuantity(box, box.Text) && int.TryParse(box.Text, out var quantity)
-            && model.TryChangeQuantity(item, quantity))
+            && TryChangeQuantity(item, quantity))
         {
             if (box.Parent is FieldFeedback field) field.ErrorMessage = null;
             return;
@@ -95,8 +110,8 @@ public partial class PosView : UserControl
 
     private void ShowQuantityError(TextBox box)
     {
-        if (box.Parent is FieldFeedback field && box.DataContext is CartItemViewModel item && DataContext is PosViewModel model)
-            field.ErrorMessage = $"Ingrese una cantidad de 1 a {model.GetAvailableQuantity(item)}.";
+        if (box.Parent is FieldFeedback field && box.DataContext is CartItemViewModel item)
+            field.ErrorMessage = $"Ingrese una cantidad de 1 a {AvailableQuantity(item)}.";
     }
 
     /* Confirma únicamente el borrado completo de la venta actual. */

@@ -1,6 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
 using SistemaRocaMaya.ViewModels;
 
 namespace SistemaRocaMaya.Views;
@@ -12,8 +10,6 @@ Atributos:
 - TotalAmount: Expone efectivo total del conteo.
 Métodos:
 - CashSessionWindow: Inicializa conteo monetario de caja.
-- Confirm_Click: Confirma conteo monetario cuando válido.
-- Cancel_Click: Cancela diálogo sin confirmar datos.
 */
 public partial class CashSessionWindow : Window
 {
@@ -26,36 +22,8 @@ public partial class CashSessionWindow : Window
         InitializeComponent();
         _viewModel = new CashCountViewModel(isClosing, expectedAmount);
         DataContext = _viewModel;
+        CountForm.CancelButton.IsCancel = true;
+        CountForm.Confirmed += (_, _) => DialogResult = true;
+        CountForm.Cancelled += (_, _) => DialogResult = false;
     }
-
-    private void Quantity_PreviewTextInput(object sender, TextCompositionEventArgs e) =>
-        e.Handled = !AcceptsQuantity((TextBox)sender, e.Text);
-
-    private void Quantity_PreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Space) e.Handled = true;
-    }
-
-    private void Quantity_Pasting(object sender, DataObjectPastingEventArgs e)
-    {
-        if (e.DataObject.GetData(DataFormats.UnicodeText) is not string text ||
-            !AcceptsQuantity((TextBox)sender, text))
-            e.CancelCommand();
-    }
-
-    private static bool AcceptsQuantity(TextBox field, string replacement)
-    {
-        var text = field.Text.Remove(field.SelectionStart, field.SelectionLength)
-            .Insert(field.SelectionStart, replacement);
-        return CashDenominationEntryViewModel.TryParseQuantity(text, out _);
-    }
-
-    /* Confirma conteo monetario cuando válido. */
-    private void Confirm_Click(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel.IsValid) DialogResult = true;
-    }
-
-    /* Cancela diálogo sin confirmar datos. */
-    private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
 }

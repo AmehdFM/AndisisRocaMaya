@@ -3,6 +3,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using SistemaRocaMaya.ViewModels;
 
@@ -33,6 +34,10 @@ public partial class ShellWindow
     private FrameworkElement? _tourSpotlight;
     private string[] _tourSections = [];
     private int _tourIndex;
+    private Rect _tourShieldBounds = Rect.Empty;
+    private Rect _tourShieldOpening = Rect.Empty;
+
+    private TextBox? TourPracticeEditor => _viewModel.IsEmployee ? _tourSpotlight as TextBox : null;
 
     internal void StartTour(Button startButton)
     {
@@ -43,6 +48,7 @@ public partial class ShellWindow
         _viewModel.ExitFocus();
         _tourSections = _viewModel.Sections.ToArray();
         _tourIndex = 0;
+        EmployeeCashDemo.Reset();
         _tourStartButton = startButton;
         _tourLayer = layer;
         _tour = new TourAdorner(ShellLayout);
@@ -154,12 +160,15 @@ public partial class ShellWindow
         TourContinueButton.Visibility = nextLabel is null ? Visibility.Collapsed : Visibility.Visible;
         RefreshTourSpotlight(null, EventArgs.Empty);
 
-        var focus = IsTourAction(spotlight) ? TourDestinationButton
-            : nextLabel is null ? TourExitButton : TourContinueButton;
+        FrameworkElement focus = TourPracticeEditor ?? (FrameworkElement)(IsTourAction(spotlight) ? TourDestinationButton
+            : nextLabel is null ? TourExitButton : TourContinueButton);
         var tour = _tour;
         Dispatcher.InvokeAsync(() =>
         {
-            if (ReferenceEquals(tour, _tour) && focus.IsVisible) focus.Focus();
+            if (!ReferenceEquals(tour, _tour) || !focus.IsVisible) return;
+
+            focus.Focus();
+            if (focus is TextBox editor) editor.SelectAll();
         }, DispatcherPriority.Loaded);
     }
 
@@ -197,6 +206,7 @@ public partial class ShellWindow
             opening.Intersect(new Rect(ShellLayout.RenderSize));
         }
 
+        UpdateTourShield(new Rect(TourInput.RenderSize), TourPracticeEditor is null ? Rect.Empty : opening);
         var isDestination = IsTourAction(_tourSpotlight);
         _tour?.ShowSpotlight(opening, isDestination || (_viewModel.IsEmployee && !opening.IsEmpty));
         if (_viewModel.IsEmployee)
@@ -216,6 +226,17 @@ public partial class ShellWindow
         }
     }
 
+    private void UpdateTourShield(Rect bounds, Rect opening)
+    {
+        if (bounds == _tourShieldBounds && opening == _tourShieldOpening) return;
+
+        _tourShieldBounds = bounds;
+        _tourShieldOpening = opening;
+        var surface = new RectangleGeometry(bounds);
+        TourShield.Data = opening.IsEmpty ? surface
+            : new CombinedGeometry(GeometryCombineMode.Exclude, surface, new RectangleGeometry(opening));
+    }
+
     private bool IsTourAction(FrameworkElement? spotlight) =>
         spotlight is ListBoxItem || (_viewModel.IsEmployee && spotlight is Button);
 
@@ -224,6 +245,7 @@ public partial class ShellWindow
     private void KeepTourFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         if (e.NewFocus is DependencyObject focus &&
+            !ReferenceEquals(focus, TourPracticeEditor) &&
             !ReferenceEquals(focus, TourDestinationButton) &&
             !ReferenceEquals(focus, TourExitButton) &&
             !ReferenceEquals(focus, TourPreviousButton) &&

@@ -174,7 +174,22 @@ public partial class ShellWindow : Window
                 EndTour();
                 e.Handled = true;
             }
-            else if (!TourInput.IsKeyboardFocusWithin)
+            else if (TourPracticeEditor is { } editor && e.Key == Key.Tab)
+            {
+                var reverse = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
+                if (editor.IsKeyboardFocused)
+                {
+                    (reverse ? TourPreviousButton : TourContinueButton).Focus();
+                    e.Handled = true;
+                }
+                else if (reverse ? TourContinueButton.IsKeyboardFocused : TourPreviousButton.IsKeyboardFocused)
+                {
+                    editor.Focus();
+                    editor.SelectAll();
+                    e.Handled = true;
+                }
+            }
+            else if (!TourInput.IsKeyboardFocusWithin && TourPracticeEditor?.IsKeyboardFocusWithin != true)
             {
                 e.Handled = true;
             }
