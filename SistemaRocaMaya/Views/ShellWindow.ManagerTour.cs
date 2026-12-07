@@ -49,8 +49,8 @@ public partial class ShellWindow
         new("Crédito", "Pulsa Antigüedad de saldos para revisar la cartera de crédito.",
             shell => shell.TourView<CreditsView>()?.AgingTab,
             shell => shell.SelectCreditTourTab(aging: false)),
-        new("Crédito", "En Antigüedad de saldos, Mayor atraso ayuda a identificar clientes morosos. Mayor saldo muestra quiénes tienen más crédito pendiente. Cambia la fecha de corte para revisar la cartera en otra fecha.",
-            shell => shell.TourView<CreditsView>()?.AgingOrderPicker,
+        new("Crédito", "En Antigüedad de saldos, a la izquierda están los clientes con mayor saldo y a la derecha los de mayor atraso. Cada lista muestra hasta cinco clientes. Usa Ver movimientos para abrir su detalle.",
+            shell => shell.TourView<CreditsView>()?.AgingPanels,
             shell => shell.SelectCreditTourTab(aging: true)),
 
         new("Productos", "Selecciona Productos en el menú lateral."),

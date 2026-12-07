@@ -8,11 +8,7 @@ namespace SistemaRocaMaya.Views;
 public partial class CreditsView : UserControl
 {
     /* Inicializa componentes visuales de créditos. */
-    public CreditsView()
-    {
-        InitializeComponent();
-        Unloaded += (_, _) => (DataContext as CreditsViewModel)?.CancelPendingFilterRefresh();
-    }
+    public CreditsView() => InitializeComponent();
 
     /* Carga créditos del cliente seleccionado. */
     private async void Customer_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -24,18 +20,16 @@ public partial class CreditsView : UserControl
     private async void CreditTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!ReferenceEquals(e.Source, CreditTabs) || DataContext is not CreditsViewModel viewModel) return;
-        if (CreditTabs.SelectedItem != AgingTab)
-            viewModel.CancelPendingFilterRefresh();
-        else if (viewModel.IsManager && !viewModel.IsBusy)
+        if (CreditTabs.SelectedItem == AgingTab && viewModel.IsManager && !viewModel.IsBusy)
             await viewModel.LoadAgingAsync();
     }
 
     private async void AgingDetails_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not CreditsViewModel { IsManager: true, IsBusy: false } viewModel ||
-            sender is not Button { DataContext: AntiguedadSaldo row }) return;
+            sender is not Button { DataContext: AgingBar row }) return;
         CreditTabs.SelectedItem = MovementsTab;
-        await viewModel.OpenAgingCustomerAsync(row.ClienteID);
+        await viewModel.OpenAgingCustomerAsync(row.CustomerId);
     }
 
     /* Solicita autorización y registra abono. */

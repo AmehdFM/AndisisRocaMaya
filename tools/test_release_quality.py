@@ -71,7 +71,7 @@ class ReleaseQualityTests(unittest.TestCase):
                     self.assertNotIn("Delay", binding, path.name)
                     self.assertIsNone(field.find(WPF + "TextBox.InputBindings"), path.name)
                     search_fields.append(path.name)
-        self.assertCountEqual(search_fields, ["CatalogSearch.xaml", "CreditsView.xaml", "PosView.xaml"])
+        self.assertCountEqual(search_fields, ["CatalogSearch.xaml", "PosView.xaml"])
 
     def test_purchases_uses_one_history_table_and_an_inline_supplier_form(self):
         purchases = Xml.parse(VIEWS / "PurchasesView.xaml").getroot()
@@ -245,25 +245,33 @@ class ReleaseQualityTests(unittest.TestCase):
                                           relative_luminance(tokens[background])), reverse=True)
                     self.assertGreaterEqual((light + 0.05) / (dark + 0.05), float(tokens[f"Quality.{threshold}"]))
 
-    def test_aging_filters_stay_outside_the_table_scroll_region(self):
-        view = Xml.parse(ROOT / "SistemaRocaMaya/Views/CreditsView.xaml").getroot()
-        parents = {child: parent for parent in view.iter() for child in parent}
-        table = next(node for node in view.iter(WPF + "DataGrid")
-                     if node.get("ItemsSource") == "{Binding AgingPageRows}")
+    def test_aging_shows_matching_charts_and_customer_lists_without_filters(self):
+        view = Xml.parse(VIEWS / "CreditsView.xaml").getroot()
         aging_tab = next(node for node in view.iter(WPF + "TabItem")
                          if node.get("Header") == "Antigüedad de saldos")
         section = next(iter(aging_tab))
-        self.assertIn(table, list(section.iter()))
-        filters = next(node for node in section if node.tag == WPF + "WrapPanel")
-        self.assertIsNone(aging_tab.find(".//" + WPF + "TabControl"))
-        self.assertEqual([node.get("SelectedItem") for node in filters.iter(WPF + "ComboBox")],
-                         ["{Binding AgingOrder}"])
-        self.assertCountEqual([node.get("ItemsSource") for node in section.iter(WPF + "ItemsControl")],
-                              ["{Binding BalanceBars}", "{Binding OverdueBars}"])
+        toolbar = next(node for node in section if node.tag == WPF + "Grid")
         self.assertCountEqual(
-            [node.get("Command") for node in filters.iter(WPF + "Button")],
+            [node.get("Command") for node in toolbar.iter(WPF + "Button")],
             ["{Binding ExportAgingReportCommand}", "{Binding PrintAgingReportCommand}"],
         )
-        while table in parents:
-            self.assertNotEqual(table.tag, WPF + "ScrollViewer")
-            table = parents[table]
+        self.assertIn("{Binding AgingCutoffText}", [node.get("Text") for node in toolbar.iter(WPF + "TextBlock")])
+        for control in ("ComboBox", "DatePicker", "TextBox", "DataGrid"):
+            self.assertFalse(list(aging_tab.iter(WPF + control)), control)
+
+        scroll = section.find(WPF + "ScrollViewer")
+        self.assertEqual(scroll.get("VerticalScrollBarVisibility"), "Auto")
+        panels = list(scroll.find(WPF + "Grid").findall(WPF + "Border"))
+        self.assertEqual(len(panels), 2)
+        for panel, source in zip(panels, ("BalanceBars", "OverdueBars")):
+            chart, customers = panel.iter(WPF + "ItemsControl")
+            self.assertEqual([chart.get("ItemsSource"), customers.get("ItemsSource")], [f"{{Binding {source}}}"] * 2)
+            self.assertEqual(chart.get("ItemTemplate"), "{StaticResource AgingBarTemplate}")
+            self.assertEqual(customers.get("ItemTemplate"), "{StaticResource AgingCustomerRow}")
+
+        key = "{http://schemas.microsoft.com/winfx/2006/xaml}Key"
+        row = next(node for node in view.iter(WPF + "DataTemplate") if node.get(key) == "AgingCustomerRow")
+        button, = row.iter(WPF + "Button")
+        self.assertEqual(button.get("Click"), "AgingDetails_Click")
+        self.assertEqual(button.get("Content"), "Ver movimientos")
+        self.assertFalse(any(" · " in value for node in aging_tab.iter() for value in node.attrib.values()))

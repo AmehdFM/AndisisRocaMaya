@@ -6,7 +6,6 @@ using SistemaRocaMaya.Services;
 using SistemaRocaMaya.Services.Interfaces;
 using SistemaRocaMaya.Services.Reports;
 using SistemaRocaMaya.Services.Resultados;
-using SistemaRocaMaya.Views;
 
 namespace SistemaRocaMaya.ViewModels;
 
@@ -25,10 +24,7 @@ Atributos:
 - _paymentAmount: Recibe importe solicitado para abono.
 - _authorizationCode: Recibe código para autorizar operaciones.
 - _canReceivePaymentWithoutAuthorization: Indica permiso para abonar directamente.
-- _agingSearchText: Recibe criterio para filtrar clientes.
-- _agingAsOfDate: Determina fecha del informe crediticio.
 - CustomersWithCredit: Agrupa clientes con créditos registrados.
-- AgingPageRows: Contiene el detalle de los clientes de la página actual.
 - SelectedCustomerBalanceText: Presenta saldo seleccionado con formato.
 
 Métodos:
@@ -44,7 +40,6 @@ Métodos:
 - RefreshCustomersAsync(): Actualiza clientes con créditos pendientes.
 - RefreshCreditsAsync(): Actualiza créditos y saldo seleccionado.
 - RefreshPaymentsAsync(): Actualiza abonos del crédito seleccionado.
-- QueryAgingAsync(): Consulta antigüedad filtrada por cliente.
 - CreateAgingReportAsync(): Construye documento de antigüedad crediticia.
 */
 public partial class CreditsViewModel : ViewModelBase
@@ -78,34 +73,15 @@ public partial class CreditsViewModel : ViewModelBase
     [ObservableProperty]
     private bool _canReceivePaymentWithoutAuthorization;
 
-    [ObservableProperty]
-    private string _agingSearchText = "";
-
-    [ObservableProperty]
-    private DateTime _agingAsOfDate = DateTime.Today;
-
-    [ObservableProperty]
-    private string _agingOrder = "Mayor atraso";
-
-    public IReadOnlyList<string> AgingOrders { get; } = ["Mayor atraso", "Mayor saldo"];
     public ObservableCollection<FacturaCreditoCliente> CustomerInvoices { get; } = [];
-    public CatalogPager AgingPager { get; } = new(fixedPageSize: 5);
     public ObservableCollection<AgingBar> BalanceBars { get; } = [];
     public ObservableCollection<AgingBar> OverdueBars { get; } = [];
 
     public ObservableCollection<VentaCreditoSesion> CustomerSessionSales { get; } = [];
 
     public ObservableCollection<Cliente> CustomersWithCredit { get; } = [];
-    private ReportSnapshot<AntiguedadSaldo>? _appliedAging;
-    private IReadOnlyList<AntiguedadSaldo>? _agingSource;
-    private IReadOnlyList<Cliente> _agingCustomers = [];
-
-    private IReadOnlyList<AntiguedadSaldo> _agingRows = [];
-    private AgingCustomerGroup[] _orderedAgingCustomers = [];
-    private decimal _agingMaxBalance = 1m;
-    private int _agingMaxDays = 1;
-
-    public ObservableCollection<AntiguedadSaldo> AgingPageRows { get; } = [];
+    private (DateOnly Cutoff, IReadOnlyList<AntiguedadSaldo> Rows)? _appliedAging;
+    public string AgingCutoffText => $"Saldos al {(_appliedAging?.Cutoff ?? DateOnly.FromDateTime(DateTime.Today)):dd/MM/yyyy}";
     public string SelectedCustomerBalanceText => Money(SelectedCustomerBalance);
 
     /* Recibe servicios para gestionar créditos. */
@@ -117,10 +93,6 @@ public partial class CreditsViewModel : ViewModelBase
         _creditoService = creditoService;
         _reporteService = reporteService;
         _configuracionService = configuracionService;
-        AgingPager.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(CatalogPager.Items)) RefreshAgingPage();
-        };
     }
 
     /* Carga clientes con créditos pendientes. */
@@ -164,7 +136,6 @@ public partial class CreditsViewModel : ViewModelBase
                 throw new InvalidOperationException("El abono requiere autorización de gerencia.");
         }
         await _creditoService.RegistrarAbonoAsync(credit.CreditoID, PaymentAmount, requiereCajaAbierta: !IsManager, soloSesionActual: !IsManager);
-        _agingSource = null;
         _appliedAging = null;
         PaymentAmount = 0m;
         await RefreshCreditsAsync(credit.ClienteID!.Value);
@@ -178,71 +149,13 @@ public partial class CreditsViewModel : ViewModelBase
     private async Task RefreshAgingAsync()
     {
         RequireManager();
-        CancelPendingFilterRefresh();
-        var cutoff = DateOnly.FromDateTime(AgingAsOfDate);
-        _agingSource = await _reporteService.ObtenerAntiguedadSaldosAsync(cutoff);
-        _agingCustomers = await _clienteService.ObtenerTodosAsync();
-        ApplyAgingFilter();
-    }
-
-    private void ApplyAgingFilter()
-    {
-        if (_agingSource is null) return;
-        var cutoff = DateOnly.FromDateTime(AgingAsOfDate);
-        var search = AgingSearchText.Trim();
-        var criteria = $"Saldos al {cutoff:dd/MM/yyyy}";
-        if (search.Length > 0)
-        {
-            criteria += $" · Cliente: {search}";
-            var ids = _agingCustomers.Where(customer => ClienteService.CoincideConBusqueda(customer, search))
-                .Select(customer => customer.ClienteID).ToHashSet();
-            _agingRows = _agingSource.Where(row => ids.Contains(row.ClienteID)).ToArray();
-        }
-        else
-        {
-            _agingRows = _agingSource;
-        }
-        _appliedAging = new(criteria, _agingRows);
-        ApplyAgingOrder();
-    }
-
-    partial void OnAgingSearchTextChanged(string value) => ApplyAgingFilter();
-
-    partial void OnAgingAsOfDateChanged(DateTime value)
-    {
-        _agingSource = null;
-        _appliedAging = null;
-        ScheduleFilterRefresh(LoadAgingAsync);
-    }
-
-    partial void OnAgingOrderChanged(string value) => ApplyAgingOrder();
-
-    private void ApplyAgingOrder()
-    {
-        var customers = _agingRows.GroupBy(row => new { row.ClienteID, row.ClienteNombre })
-            .Select(group => new AgingCustomerGroup(group.Key.ClienteID, group.Key.ClienteNombre,
-                group.Sum(row => row.Saldo), group.Max(row => row.DiasMora), group.ToArray())).ToArray();
-
-        var ordered = AgingOrder == "Mayor saldo"
-            ? customers.OrderByDescending(customer => customer.Balance).ThenByDescending(customer => customer.Days)
-            : customers.OrderByDescending(customer => customer.Days).ThenByDescending(customer => customer.Balance);
-
-        _agingMaxBalance = Math.Max(1m, customers.Select(customer => customer.Balance).DefaultIfEmpty().Max());
-        _agingMaxDays = Math.Max(1, customers.Select(customer => customer.Days).DefaultIfEmpty().Max());
-        _orderedAgingCustomers = ordered.ThenBy(customer => customer.Name).ThenBy(customer => customer.Id).ToArray();
-        AgingPager.SetItems(_orderedAgingCustomers, "No hay saldos para los filtros consultados.");
-    }
-
-    private void RefreshAgingPage()
-    {
-        var visible = AgingPager.Items.Cast<AgingCustomerGroup>().ToArray();
-        ReplaceItems(AgingPageRows, visible.SelectMany(customer => customer.Rows));
-        ReplaceItems(BalanceBars, visible.Select(customer => new AgingBar(customer.Name,
-            $"L {customer.Balance:N2}", (double)(customer.Balance / _agingMaxBalance),
-            customer.Balance <= 500m ? "Bajo" : customer.Balance <= 1000m ? "Medio" : "Alto")));
-        ReplaceItems(OverdueBars, visible.Select(customer => new AgingBar(customer.Name,
-            $"{customer.Days} días", (double)customer.Days / _agingMaxDays,
-            customer.Days <= 15 ? "Bajo" : customer.Days <= 30 ? "Medio" : "Alto")));
+        var cutoff = DateOnly.FromDateTime(DateTime.Today);
+        var rows = await _reporteService.ObtenerAntiguedadSaldosAsync(cutoff);
+        var presentation = AgingPresentation.Build(rows);
+        ReplaceItems(BalanceBars, presentation.Balance);
+        ReplaceItems(OverdueBars, presentation.Overdue);
+        _appliedAging = (cutoff, presentation.Details);
+        OnPropertyChanged(nameof(AgingCutoffText));
     }
 
     public Task OpenAgingCustomerAsync(int customerId) => RunAsync(async () =>
@@ -321,11 +234,11 @@ public partial class CreditsViewModel : ViewModelBase
     private async Task<TableReportDocument> CreateAgingReportAsync()
     {
         RequireManager();
-        if (_appliedAging is null) await RefreshAgingAsync();
-        var snapshot = _appliedAging!;
-        var rows = _orderedAgingCustomers.SelectMany(customer => customer.Rows).ToArray();
+        if (_appliedAging?.Cutoff != DateOnly.FromDateTime(DateTime.Today))
+            await RefreshAgingAsync();
+        var rows = _appliedAging!.Value.Rows;
         return new TableReportDocument(await GetReportIssuerAsync(_configuracionService),
-            "Antigüedad de cuentas por cobrar", snapshot.Criteria,
+            "Antigüedad de cuentas por cobrar", AgingCutoffText,
             [new("Cliente", 2), new("Vencimiento"), new("Saldo", Numeric: true), new("Días mora", Numeric: true),
                 new("Vigente", Numeric: true), new("1–30 días", Numeric: true), new("31–60 días", Numeric: true),
                 new("61–90 días", Numeric: true), new("Más de 90", Numeric: true)],
@@ -334,12 +247,4 @@ public partial class CreditsViewModel : ViewModelBase
                 Money(row.Mora31A60), Money(row.Mora61A90), Money(row.MoraMayor90)])).ToArray(),
             landscape: true, notes: [$"Saldo total: {Money(rows.Sum(row => row.Saldo))}"]);
     }
-}
-
-internal sealed record AgingCustomerGroup(int Id, string Name, decimal Balance, int Days,
-    IReadOnlyList<AntiguedadSaldo> Rows);
-
-public sealed record AgingBar(string Name, string Value, double Fraction, string Level)
-{
-    public double Height => Math.Max(0, Fraction) * 110;
 }
