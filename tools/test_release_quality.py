@@ -93,12 +93,9 @@ class ReleaseQualityTests(unittest.TestCase):
         self.assertTrue(all(column.get("Width").endswith("*") for column in columns))
         self.assertTrue(all(column.get("MinWidth") for column in columns))
 
-        shortcut = next(node for node in purchases.iter(WPF + "Button") if node.get("Content") == "Ver productos")
-        hide = next(node for node in shortcut.iter(WPF + "DataTrigger"))
-        self.assertEqual(hide.get("Binding"), "{Binding IsSelected, ElementName=HistoryTab}")
-        self.assertEqual(hide.find(WPF + "Setter").get("Value"), "Collapsed")
-
         suppliers = Xml.parse(VIEWS / "SuppliersView.xaml").getroot()
+        for view in (purchases, suppliers):
+            self.assertNotIn("Ver productos", [node.get("Content") for node in view.iter(WPF + "Button")])
         self.assertFalse(list(suppliers.iter(WPF + "DataGrid")))
         editor = next(node for node in suppliers.iter(WPF + "DockPanel") if node.get("Grid.Column") == "1")
         self.assertEqual([node.get("Content") for node in editor.iter(WPF + "Button")], ["Guardar"])

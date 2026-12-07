@@ -13,19 +13,6 @@
             <DockPanel>
                 <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}"
                        Style="{StaticResource CatalogWordmark}" Margin="16,0,0,0" />
-                <Button DockPanel.Dock="Right" Content="Ver productos"
-                        VerticalAlignment="Center" Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                        CommandParameter="Productos" IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource ModuleFilterButton}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsSelected, ElementName=HistoryTab}" Value="True">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
                 <TextBlock Text="{Binding SelectedItem.Header, ElementName=PurchaseTabs}"
                            Style="{StaticResource CatalogTitle}" VerticalAlignment="Center" />
             </DockPanel>
