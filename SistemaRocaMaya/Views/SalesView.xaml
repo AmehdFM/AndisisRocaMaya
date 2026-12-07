@@ -142,7 +142,7 @@
                                                 ElementStyle="{StaticResource DetailTextCell}" />
                             <DataGridTextColumn Header="Producto" Binding="{Binding Producto}" Width="1.7*" MinWidth="120"
                                                 ElementStyle="{StaticResource DetailTextCell}" />
-                            <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad, TargetNullValue=—}" Width="66"
+                            <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad, TargetNullValue=—}" Width="62"
                                                 ElementStyle="{StaticResource DetailNumberCell}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
                             <DataGridTextColumn MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}" Header="Precio" Binding="{Binding Precio, StringFormat='L {0:N2}', TargetNullValue=—}" Width="Auto"
                                                 ElementStyle="{StaticResource DetailNumberCell}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
@@ -151,7 +151,7 @@
                             <DataGridTextColumn Header="Total factura" Binding="{Binding TotalFactura, StringFormat='L {0:N2}', TargetNullValue=—}"
                                                 Width="Auto" MinWidth="{StaticResource RocaMaya.DataGrid.Columns.Amount.Min}"
                                                 ElementStyle="{StaticResource DetailNumberCell}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
-                            <DataGridTextColumn Header="Tipo de pago" Binding="{Binding TipoPago}" Width="87"
+                            <DataGridTextColumn Header="Pago" Binding="{Binding TipoPago}" Width="70"
                                                 ElementStyle="{StaticResource DetailCell}" />
                         </DataGrid.Columns>
                     </DataGrid>
