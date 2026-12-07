@@ -94,10 +94,9 @@
                                              Foreground="{StaticResource RocaMaya.Color.Text.Primary.Brush}"
                                              BorderBrush="{StaticResource RocaMaya.Color.Border.Standard.Brush}"
                                              FontFamily="{StaticResource RocaMaya.Typography.Family}">
-                                    <MenuItem Header="Ayuda" Click="EmployeeHelp_Click"
-                                              Visibility="{Binding IsEmployee, Converter={StaticResource BoolVisibility}}" />
                                     <MenuItem Header="Configuración" Click="Settings_Click"
                                               Visibility="{Binding IsManager, Converter={StaticResource BoolVisibility}}" />
+                                    <MenuItem Header="Ayuda" Click="SessionHelp_Click" />
                                     <MenuItem Header="Cerrar sesión" Click="SignOut_Click" />
                                 </ContextMenu>
                             </Button.ContextMenu>

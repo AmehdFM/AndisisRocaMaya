@@ -111,7 +111,7 @@ class ReleaseQualityTests(unittest.TestCase):
         self.assertCountEqual(
             [node.get("AutomationProperties.Name") for node in view.iter(WPF + "ComboBox")], ["Mes", "Año"])
         expected_columns = {
-            "{Binding JournalEntries}": ["Hora", "Asiento", "Código", "Cuenta", "Concepto", "Abonado", "Acreditado"],
+            "{Binding JournalEntries}": ["Hora", "Asiento", "Factura", "Cuenta", "Concepto", "Abonado", "Acreditado"],
             "{Binding LedgerEntries}": ["Fecha", "Asiento", "Concepto", "Abonado", "Acreditado"],
         }
         self.assertEqual({

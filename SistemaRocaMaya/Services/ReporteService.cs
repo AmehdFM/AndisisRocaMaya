@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using SistemaRocaMaya.Data;
 using SistemaRocaMaya.Models;
@@ -75,7 +76,9 @@ public class ReporteService : IReporteService
         ValidarPeriodo(desde, hasta);
         var diario = await ObtenerDiarioHastaAsync(hasta);
         var inicio = desde.ToDateTime(TimeOnly.MinValue);
-        return diario.Where(f => f.Fecha >= inicio).ToArray();
+        return diario.Where(f => f.Fecha >= inicio)
+            .OrderBy(f => f.Fecha).ThenBy(f => f.AsientoContableID)
+            .ThenBy(OrdenLineaDiario).ToArray();
     }
 
     /* Construye mayor con saldos acumulados. */
@@ -322,19 +325,70 @@ public class ReporteService : IReporteService
         var registros = await (from d in _context.AsientoContableDetalle.AsNoTracking()
                                join a in _context.AsientoContable on d.AsientoContableID equals a.AsientoContableID
                                join c in _context.CuentaContable on d.CuentaContableID equals c.CuentaContableID
+                               join v in _context.FacturaVenta on a.FacturaVentaID equals (int?)v.FacturaVentaID into ventas
+                               from venta in ventas.DefaultIfEmpty()
+                               join f in _context.FacturaCompra on a.FacturaCompraID equals (int?)f.FacturaCompraID into compras
+                               from compra in compras.DefaultIfEmpty()
                                where a.Fecha <= fin
                                orderby a.Fecha, a.AsientoContableID, d.AsientoContableDetalleID
-                               select new { Asiento = a, Detalle = d, Cuenta = c }).ToListAsync();
+                               select new
+                               {
+                                   Asiento = a, Detalle = d, Cuenta = c,
+                                   Folio = venta.FolioExterno ?? compra.FolioExterno,
+                                   Pago = venta.TipoPago ?? compra.TipoPago
+                               }).ToListAsync();
+        var conceptos = registros.GroupBy(r => r.Asiento.AsientoContableID).ToDictionary(grupo => grupo.Key, grupo =>
+        {
+            var primero = grupo.First();
+            var cuentaCompra = grupo.FirstOrDefault(r => r.Detalle.Debe > 0m &&
+                r.Cuenta.CuentaContableCodigo?.StartsWith("12", StringComparison.Ordinal) == true)?.Cuenta;
+            return ConceptoDiario(primero.Asiento, primero.Pago, cuentaCompra?.Nombre);
+        });
         return registros.Select(r => new FilaDiario(r.Asiento.AsientoContableID, r.Asiento.Fecha!.Value,
-            r.Asiento.AsientoContableCodigo ?? "", r.Asiento.FacturaVentaID is int ventaId
-                ? $"Ingreso por venta fact:{ventaId}"
-                : r.Asiento.FacturaCompraID is int compraId ? $"Compra fact:{compraId}" : r.Asiento.Descripcion ?? "",
-            r.Cuenta.CuentaContableID,
+            r.Asiento.AsientoContableCodigo ?? "", conceptos[r.Asiento.AsientoContableID], r.Cuenta.CuentaContableID,
             r.Cuenta.CuentaContableCodigo ?? "", r.Cuenta.Nombre ?? "",
             r.Cuenta.TipoCuenta ?? throw new InvalidOperationException("Una cuenta no tiene clasificación."),
             r.Cuenta.Naturaleza ?? throw new InvalidOperationException("Una cuenta no tiene naturaleza."),
-            r.Detalle.Debe ?? 0m, r.Detalle.Haber ?? 0m)).ToArray();
+            r.Detalle.Debe ?? 0m, r.Detalle.Haber ?? 0m)
+        {
+            FolioFactura = string.IsNullOrWhiteSpace(r.Folio) ? null : r.Folio.Trim(),
+            EsVenta = r.Asiento.FacturaVentaID.HasValue
+        }).ToArray();
     }
+
+    private static string ConceptoDiario(AsientoContable asiento, TipoPago? pago, string? activoComprado)
+    {
+        var nota = Regex.Replace(asiento.Descripcion ?? "", @"\s*\bfact\s*:\s*[0-9]+", "", RegexOptions.IgnoreCase).Trim();
+        if (!asiento.FacturaCompraID.HasValue && !asiento.FacturaVentaID.HasValue)
+            return nota;
+
+        var automatico = Regex.IsMatch(nota,
+            @"^(?:(?:Ingreso por )?Venta|Compra)(?:\s+(?:VT[0-9]+|COM[0-9]+|(?:VEN|COM)-[0-9a-f]{32}))?$",
+            RegexOptions.IgnoreCase);
+        if (nota.Length > 0 && !automatico) return nota;
+
+        var concepto = asiento.FacturaVentaID.HasValue ? "Venta de mercadería"
+            : string.IsNullOrWhiteSpace(activoComprado) ? "Compra de mercadería"
+            : $"Compra de {activoComprado.ToLowerInvariant()}";
+        return pago switch
+        {
+            TipoPago.Contado => $"{concepto} al contado",
+            TipoPago.Credito => $"{concepto} a crédito",
+            _ => concepto
+        };
+    }
+
+    private static int OrdenLineaDiario(FilaDiario fila) => fila.EsVenta
+        ? fila.CuentaCodigo switch
+        {
+            CatalogoContable.Caja or CatalogoContable.Clientes => 0,
+            CatalogoContable.Ventas => 1,
+            CatalogoContable.IsvDebitoFiscal => 2,
+            CatalogoContable.CostoVentas => 3,
+            CatalogoContable.Inventario => 4,
+            _ => 5
+        }
+        : fila.Haber == 0m ? 0 : 1;
 
     /* Agrupa importes calculando saldos naturales. */
     private static IReadOnlyList<SaldoCuentaReporte> AgruparSaldos(IEnumerable<FilaDiario> diario) =>

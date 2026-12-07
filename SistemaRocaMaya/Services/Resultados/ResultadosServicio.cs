@@ -40,6 +40,8 @@ public sealed record FilaDiario(int AsientoContableID, DateTime Fecha, string Co
     string Descripcion, int CuentaContableID, string CuentaCodigo, string CuentaNombre,
     TipoCuenta TipoCuenta, NaturalezaCuenta Naturaleza, decimal Debe, decimal Haber)
 {
+    public string? FolioFactura { get; init; }
+    public bool EsVenta { get; init; }
     public ReferenciaDocumento Referencia => ReferenciaDocumento.Crear("Asiento", AsientoContableID, Codigo, "ASI-");
 }
 

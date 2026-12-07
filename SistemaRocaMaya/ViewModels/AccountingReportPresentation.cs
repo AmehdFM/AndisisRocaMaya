@@ -6,7 +6,7 @@ namespace SistemaRocaMaya.ViewModels;
 public sealed record AccountingReportLine(string Concept, decimal? Amount, int Level = 0);
 
 public sealed record AccountingJournalEntry(DateTime Date, ReferenciaDocumento Reference,
-    string Concept, IReadOnlyList<FilaDiario> Lines);
+    string Concept, string? Invoice, IReadOnlyList<FilaDiario> Lines);
 
 internal static class AccountingReportPresentation
 {

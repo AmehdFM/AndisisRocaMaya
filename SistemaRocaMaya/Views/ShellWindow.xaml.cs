@@ -83,6 +83,8 @@ public partial class ShellWindow : Window
         SessionMenu.IsOpen = true;
     }
 
+    private void SessionHelp_Click(object sender, RoutedEventArgs e) => StartTour(SessionButton);
+
     private async void Settings_Click(object sender, RoutedEventArgs e)
     {
         if (_viewModel.CurrentSectionTitle != ShellViewModel.SettingsSection)

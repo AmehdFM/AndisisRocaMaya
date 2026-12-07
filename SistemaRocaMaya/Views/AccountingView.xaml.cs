@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using ScottPlot.WPF;
 using SistemaRocaMaya.Assets;
@@ -40,6 +41,17 @@ public partial class AccountingView : UserControl
         if (sender is ListBox { IsVisible: true, SelectedItem: CuentaContable account } &&
             DataContext is AccountingViewModel { SelectedSection: "Libro mayor", IsBusy: false } viewModel)
             viewModel.SelectedAccount = account;
+    }
+
+    private void Statement_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (sender is not ScrollViewer { ScrollableHeight: > 0 } viewer ||
+            Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) return;
+
+        var lines = SystemParameters.WheelScrollLines;
+        var distance = lines < 0 ? viewer.ViewportHeight : lines * 16;
+        viewer.ScrollToVerticalOffset(viewer.VerticalOffset - distance * e.Delta / 120d);
+        e.Handled = true;
     }
 
     private void Plot_Loaded(object sender, RoutedEventArgs e) => DrawPlot((WpfPlot)sender);

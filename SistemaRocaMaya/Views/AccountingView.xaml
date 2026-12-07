@@ -49,11 +49,16 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <DockPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}"
+    <Grid Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}"
                Background="{StaticResource RocaMaya.Color.Surface.Page.Brush}"
                IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
-        <ContentControl DockPanel.Dock="Top" Style="{StaticResource ModulePageHeader}" Content="{Binding SelectedSection}" />
-        <StackPanel DockPanel.Dock="Top" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ContentControl Style="{StaticResource ModulePageHeader}" Content="{Binding SelectedSection}" />
+        <StackPanel Grid.Row="1" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
             <WrapPanel>
                 <StackPanel Orientation="Horizontal" Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Resumen contable'}">
                     <TextBlock Text="Desde" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
@@ -85,7 +90,7 @@
                        AutomationProperties.LiveSetting="Polite" />
         </StackPanel>
 
-        <Grid>
+        <Grid Grid.Row="2">
             <TabControl ItemsSource="{Binding ManagementIndicators}" SelectedItem="{Binding SelectedIndicator}"
                         Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Resumen contable'}">
                 <TabControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Nombre}" /></DataTemplate></TabControl.ItemTemplate>
@@ -135,26 +140,18 @@
                           AutomationProperties.Name="Asientos del día" CanUserSortColumns="False" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Hora" Binding="{Binding Date, StringFormat=HH:mm}" Width="60" ElementStyle="{StaticResource ModuleCellText}" />
-                        <DataGridTemplateColumn Header="Asiento" Width="94">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <ContentControl Content="{Binding Reference}" ContentTemplate="{StaticResource ModuleDocumentReference}" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Código" Width="85">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <ItemsControl ItemsSource="{Binding Lines}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding CuentaCodigo}" Style="{StaticResource JournalLine}" />
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Asiento" Binding="{Binding Reference.Texto}" Width="102"
+                                            HeaderStyle="{StaticResource ModuleCenteredGridHeader}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource ModuleCellText}">
+                                    <Setter Property="TextAlignment" Value="Center" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="FontWeight" Value="Normal" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Factura" Binding="{Binding Invoice}" Width="150"
+                                            ElementStyle="{StaticResource ModuleCellText}" />
                         <DataGridTemplateColumn Header="Cuenta" Width="160">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -251,9 +248,10 @@
                 </DockPanel>
             </Grid>
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto"
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False"
+                          PreviewMouseWheel="Statement_PreviewMouseWheel"
                           Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Estado de resultados'}">
-                <StackPanel>
+                <StackPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                     <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                         <TextBlock DockPanel.Dock="Right" Text="Saldo" FontWeight="SemiBold" />
                         <TextBlock Text="Concepto" FontWeight="SemiBold" />
@@ -273,9 +271,10 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto"
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False"
+                          PreviewMouseWheel="Statement_PreviewMouseWheel"
                           Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Estado de situación financiera'}">
-                <StackPanel>
+                <StackPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
@@ -306,5 +305,5 @@
                 </StackPanel>
             </ScrollViewer>
         </Grid>
-    </DockPanel>
+    </Grid>
 </UserControl>

@@ -18,12 +18,6 @@ public partial class SettingsView : UserControl
         DataObject.AddPastingHandler(AuthorizationCodeBox, Code_Pasting);
     }
 
-    private void StartTour_Click(object sender, RoutedEventArgs e)
-    {
-        if (Window.GetWindow(this) is ShellWindow shell && sender is Button button)
-            shell.StartTour(button);
-    }
-
     private string NewPassword => VisiblePasswordBox.Visibility == Visibility.Visible
         ? VisiblePasswordBox.Text : UserPasswordBox.Password;
 

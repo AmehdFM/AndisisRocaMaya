@@ -32,12 +32,6 @@ public partial class ShellWindow
             nameof(InventoryView.EmployeeInventoryList))
     ];
 
-    private void EmployeeHelp_Click(object sender, RoutedEventArgs e)
-    {
-        if (_viewModel.IsEmployee)
-            StartTour(SessionButton);
-    }
-
     private void ShowEmployeeNavigation(EmployeeTourStep step)
     {
         EmployeeCashDemo.Visibility = Visibility.Collapsed;

@@ -176,10 +176,10 @@ public partial class AccountingViewModel : ViewModelBase
     {
         _journal = await _reporteService.ObtenerLibroDiarioAsync(month, lastDay);
         var selected = SelectedJournalDay;
-        ReplaceItems(JournalDays, Enumerable.Range(0, lastDay.Day).Select(month.AddDays));
+        ReplaceItems(JournalDays, _journal.Select(row => DateOnly.FromDateTime(row.Fecha)).Distinct().Order());
         var today = DateOnly.FromDateTime(DateTime.Today);
         SelectedJournalDay = selected.HasValue && JournalDays.Contains(selected.Value) ? selected
-            : JournalDays.Contains(today) ? today : month;
+            : JournalDays.Contains(today) ? today : JournalDays.Count > 0 ? JournalDays[0] : null;
         DisplayJournalDay();
         _buildReport = CreateJournalReport;
     }
@@ -198,18 +198,17 @@ public partial class AccountingViewModel : ViewModelBase
             .Select(group =>
             {
                 var first = group.First();
-                var lines = group.OrderBy(row => row.Haber != 0m).ToArray();
-                return new AccountingJournalEntry(first.Fecha, first.Referencia, first.Descripcion, lines);
+                return new AccountingJournalEntry(first.Fecha, first.Referencia, first.Descripcion, first.FolioFactura, group.ToArray());
             }));
     }
 
     private TableReportDocument CreateJournalReport(ReportIssuer issuer) =>
         new(issuer, "Libro diario", AppliedCriteria,
-            [new("Hora"), new("Asiento"), new("Código"), new("Cuenta", 2), new("Concepto", 2),
+            [new("Hora"), new("Asiento"), new("Factura", 2), new("Cuenta", 2), new("Concepto", 2),
                 new("Abonado", Numeric: true), new("Acreditado", Numeric: true)],
             JournalEntries.SelectMany(entry => entry.Lines.Select((line, index) => new ReportRow(
                 [index == 0 ? entry.Date.ToString("HH:mm") : "", index == 0 ? entry.Reference.TextoParaReporte : "",
-                    line.CuentaCodigo, line.Haber != 0m ? $"    {line.CuentaNombre}" : line.CuentaNombre,
+                    index == 0 ? entry.Invoice ?? "" : "", line.Haber != 0m ? $"    {line.CuentaNombre}" : line.CuentaNombre,
                     index == 0 ? entry.Concept : "", line.Debe == 0m ? "" : Money(line.Debe),
                     line.Haber == 0m ? "" : Money(line.Haber)]))).ToArray(), landscape: true);
 
