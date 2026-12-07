@@ -98,7 +98,7 @@ public partial class EmployeeCashTourPreview : UserControl
             var product = new Producto
             {
                 ProductoID = 2,
-                ProductoCodigo = "PRD-RM26-01",
+                ProductoCodigo = "PROD12260001",
                 Nombre = "Gasa estéril 10 × 10 cm (paquete)",
                 PrecioVenta = 50m,
                 Cantidad = 188

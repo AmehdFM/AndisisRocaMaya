@@ -11,7 +11,7 @@ internal static class GeneradorCodigoRegistro
         var prefijo = CodigoRegistro.Prefijo(mnemonico, fecha);
         var longitud = prefijo.Length + CodigoRegistro.LongitudConsecutivo;
         var existentes = await codigos.Where(codigo =>
-                codigo != null && codigo.Length == longitud && codigo.ToLower().StartsWith(prefijo))
+                codigo != null && codigo.Length == longitud && codigo.StartsWith(prefijo))
             .Select(codigo => codigo!).ToListAsync();
 
         return CodigoRegistro.Siguiente(prefijo, existentes);

@@ -81,7 +81,6 @@ public class ProveedorService : IProveedorService
         await ValidarAsync(proveedor);
         var actual = await _context.Proveedor.FindAsync(proveedor.ProveedorID)
             ?? throw new InvalidOperationException("Proveedor no encontrado.");
-        actual.ProveedorCodigo = proveedor.ProveedorCodigo;
         actual.Nombre = proveedor.Nombre;
         actual.RTN = proveedor.RTN;
         actual.Telefono = proveedor.Telefono;

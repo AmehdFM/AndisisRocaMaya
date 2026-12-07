@@ -3,9 +3,9 @@ using SistemaRocaMaya.Models;
 namespace SistemaRocaMaya.Services.Resultados;
 
 public sealed record VentaSesion(int FacturaVentaID, string Factura, DateTime? Fecha, string Cliente, string Producto,
-    int? Cantidad, decimal? Precio, decimal Total, string TipoPago, decimal? TotalFactura = null)
+    int? Cantidad, decimal? Precio, decimal Total, string TipoPago, decimal? TotalFactura = null, string? FolioExterno = null)
 {
-    public ReferenciaDocumento Referencia => ReferenciaDocumento.CrearVenta(FacturaVentaID, Factura);
+    public ReferenciaDocumento Referencia => ReferenciaDocumento.CrearVenta(FacturaVentaID, Factura, FolioExterno);
 }
 
 /*
@@ -188,5 +188,6 @@ public sealed record HistorialCompraProveedor(int FacturaCompraID, string Factur
     public string ProveedorNombre { get; init; } = "";
     public TipoPago? TipoPago { get; init; }
 
-    public ReferenciaDocumento Referencia => ReferenciaDocumento.Crear("Compra", FacturaCompraID, FacturaCodigo, "COM-");
+    public string? FolioExterno { get; init; }
+    public ReferenciaDocumento Referencia => ReferenciaDocumento.Crear("Compra", FacturaCompraID, FacturaCodigo, "COM-", FolioExterno);
 }

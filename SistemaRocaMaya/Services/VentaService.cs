@@ -78,17 +78,13 @@ public class VentaService : IVentaService
                 ?? throw new InvalidOperationException("Abre la caja antes de registrar ventas.");
             var apertura = sesion.Fecha!.Value.ToDateTime(sesion.HoraApertura!.Value);
             if (factura.Fecha < apertura) throw new ArgumentException("La venta debe pertenecer a la sesión abierta.");
-            var codigo = factura.FacturaVentaCodigo?.Trim();
-            if (string.IsNullOrEmpty(codigo))
-                codigo = await GeneradorCodigoRegistro.GenerarAsync(
-                    _context.FacturaVenta.Select(e => e.FacturaVentaCodigo), CodigoRegistro.Venta, DateOnly.FromDateTime(factura.Fecha.Value));
-            var codigoInterno = CodigoVenta.EsInterno(codigo);
-            if (codigoInterno) codigo = codigo.ToLowerInvariant();
-            if (await _context.FacturaVenta.AnyAsync(f => codigoInterno
-                ? f.FacturaVentaCodigo != null && f.FacturaVentaCodigo.ToLower() == codigo
-                : f.FacturaVentaCodigo == codigo))
-                throw new InvalidOperationException("El código de venta ya existe.");
-            factura.FacturaVentaCodigo = codigo;
+            factura.FolioExterno = ReferenciaDocumento.FolioDeEntrada(
+                factura.FolioExterno, factura.FacturaVentaCodigo, CodigoRegistro.Venta);
+            if (factura.FolioExterno is not null &&
+                await _context.FacturaVenta.AnyAsync(f => f.FolioExterno == factura.FolioExterno))
+                throw new InvalidOperationException("El folio de venta ya existe.");
+            factura.FacturaVentaCodigo = await GeneradorCodigoRegistro.GenerarAsync(
+                _context.FacturaVenta.Select(e => e.FacturaVentaCodigo), CodigoRegistro.Venta, DateOnly.FromDateTime(factura.Fecha.Value));
             foreach (var detalle in detalles)
             {
                 if (detalle.FacturaVentaDetalleID != 0 || detalle.FacturaVentaID.HasValue || detalle.ProductoID is null

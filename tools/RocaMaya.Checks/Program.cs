@@ -29,12 +29,14 @@ static void CheckSaleReference()
         var nextMonth = CodigoRegistro.Prefijo(mnemonic, date.AddMonths(1));
         Require(prefix == mnemonic + "1226" && nextMonth == mnemonic + "0127", "Orden mes y año.");
         Require(CodigoRegistro.Siguiente(prefix, []) == prefix + "0000", "La secuencia empieza en cero.");
-        Require(CodigoRegistro.Siguiente(prefix, [prefix.ToUpperInvariant() + "0099", nextMonth + "9999", prefix + "000x"]) ==
-            prefix + "0100", "El consecutivo solo toma códigos válidos del mismo mes y tabla.");
-        Require(CodigoRegistro.Siguiente(prefix, [prefix + "9998"]) == prefix + "9999", "Último consecutivo permitido.");
+        Require(CodigoRegistro.Siguiente(prefix, [prefix + "0000", nextMonth + "0001", prefix + "000x"]) ==
+            prefix + "0001", "El consecutivo solo toma códigos válidos del mismo mes y tabla.");
+        var casiLleno = Enumerable.Range(0, 999).Select(numero => prefix + numero.ToString("D4")).ToArray();
+        Require(CodigoRegistro.Siguiente(prefix, casiLleno) == prefix + "0999", "Último consecutivo permitido.");
+        Require(CodigoRegistro.Siguiente(prefix, [prefix + "0999"]) == prefix + "0000", "Se aprovechan números libres.");
         try
         {
-            CodigoRegistro.Siguiente(prefix, [prefix + "9999"]);
+            CodigoRegistro.Siguiente(prefix, casiLleno.Append(prefix + "0999"));
         }
         catch (InvalidOperationException)
         {
@@ -44,17 +46,19 @@ static void CheckSaleReference()
         throw new InvalidOperationException("Se debe detener la serie agotada.");
     }
 
-    var monthly = ReferenciaDocumento.CrearVenta(1, "vt12260000");
+    var monthly = ReferenciaDocumento.CrearVenta(1, "VT12260000");
     var daily = ReferenciaDocumento.CrearVenta(2, "vt2612050001");
     var legacy = ReferenciaDocumento.CrearVenta(3, "VEN-00000000000000000000000000000001");
     var external = ReferenciaDocumento.CrearVenta(4, "001-001-01-00000001");
-    var purchase = ReferenciaDocumento.Crear("Compra", 5, "com12260000", "COM-");
-    Require(monthly.TextoParaReporte == "vt12260000" && monthly.Folio is null &&
+    var purchase = ReferenciaDocumento.Crear("Compra", 5, "COM12260000", "COM-", "001-00015");
+    Require(monthly.TextoParaReporte == "VT12260000" && monthly.Folio is null &&
         daily.TextoParaReporte == "vt2612050001" && daily.Folio is null, "Códigos internos de venta actuales e históricos.");
     Require(legacy.Texto == "Venta 3" && legacy.Folio is null &&
         external.Folio == "001-001-01-00000001", "Referencias anteriores y folios externos.");
-    Require(purchase.TextoParaReporte == "com12260000" && purchase.Folio is null, "Código interno de compra.");
-    Require(!CodigoVenta.EsInterno("vt13260000") && !CodigoVenta.EsInterno("vt1226000x") &&
+    Require(purchase.TextoParaReporte == "COM12260000\nFolio 001-00015" && purchase.Folio == "001-00015",
+        "Código interno y folio separado de compra.");
+    Require(!CodigoVenta.EsInterno("VT13260000") && !CodigoVenta.EsInterno("VT1226000x") &&
+        !CodigoVenta.EsInterno("VT12261000") && !CodigoVenta.EsInterno("vt12260000") &&
         !CodigoVenta.EsInterno("vt2612320001"), "Formatos y fechas inválidos.");
 }
 

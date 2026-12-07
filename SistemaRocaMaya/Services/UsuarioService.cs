@@ -58,7 +58,6 @@ public class UsuarioService : IUsuarioService
         await ValidarAsync(usuario);
         var actual = await _context.Usuario.FindAsync(usuario.UsuarioID)
             ?? throw new InvalidOperationException("Usuario no encontrado.");
-        actual.UsuarioCodigo = usuario.UsuarioCodigo;
         actual.Nombre = usuario.Nombre;
         actual.NombreUsuario = usuario.NombreUsuario;
         await _context.SaveChangesAsync();

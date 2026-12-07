@@ -80,7 +80,6 @@ public class ClienteService : IClienteService
         await ValidarAsync(cliente);
         var actual = await _context.Cliente.FindAsync(cliente.ClienteID)
             ?? throw new InvalidOperationException("Cliente no encontrado.");
-        actual.ClienteCodigo = cliente.ClienteCodigo;
         actual.TipoCliente = cliente.TipoCliente;
         actual.Nombre = cliente.Nombre;
         actual.Identificacion = cliente.Identificacion;

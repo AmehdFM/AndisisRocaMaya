@@ -49,6 +49,8 @@ public class AppDbContextModelSnapshot : ModelSnapshot
                 .HasColumnType("TEXT");
 
             entity.HasKey("ProveedorID");
+
+            entity.HasIndex("ProveedorCodigo").IsUnique();
             entity.ToTable("Proveedor");
         });
 
@@ -76,6 +78,8 @@ public class AppDbContextModelSnapshot : ModelSnapshot
             entity.Property<int?>("ProveedorID").HasColumnType("INTEGER");
 
             entity.HasKey("ProductoID");
+
+            entity.HasIndex("ProductoCodigo").IsUnique();
             entity.HasIndex("ProveedorID");
             entity.ToTable("Producto");
         });
@@ -91,6 +95,8 @@ public class AppDbContextModelSnapshot : ModelSnapshot
 
             entity.Property<string?>("FacturaCompraCodigo")
                 .HasColumnType("TEXT");
+
+            entity.Property<string?>("FolioExterno").HasColumnType("TEXT");
 
             entity.Property<DateTime?>("Fecha")
                 .HasColumnType("TEXT");
@@ -108,6 +114,8 @@ public class AppDbContextModelSnapshot : ModelSnapshot
                 .HasColumnType("REAL");
 
             entity.HasKey("FacturaCompraID");
+
+            entity.HasIndex("FacturaCompraCodigo").IsUnique();
             entity.HasIndex("ProveedorID");
             entity.ToTable("FacturaCompra");
         });
@@ -167,6 +175,8 @@ public class AppDbContextModelSnapshot : ModelSnapshot
                 .HasColumnType("TEXT");
 
             entity.HasKey("ClienteID");
+
+            entity.HasIndex("ClienteCodigo").IsUnique();
             entity.ToTable("Cliente");
         });
 
@@ -181,6 +191,8 @@ public class AppDbContextModelSnapshot : ModelSnapshot
 
             entity.Property<string?>("FacturaVentaCodigo")
                 .HasColumnType("TEXT");
+
+            entity.Property<string?>("FolioExterno").HasColumnType("TEXT");
 
             entity.Property<DateTime?>("Fecha")
                 .HasColumnType("TEXT");
@@ -198,6 +210,8 @@ public class AppDbContextModelSnapshot : ModelSnapshot
                 .HasColumnType("REAL");
 
             entity.HasKey("FacturaVentaID");
+
+            entity.HasIndex("FacturaVentaCodigo").IsUnique();
             entity.HasIndex("ClienteID");
             entity.ToTable("FacturaVenta");
         });
@@ -239,6 +253,8 @@ public class AppDbContextModelSnapshot : ModelSnapshot
                 .HasColumnType("TEXT");
 
             entity.HasKey("CreditoID");
+
+            entity.HasIndex("CreditoCodigo").IsUnique();
             entity.HasIndex("ClienteID");
             entity.HasIndex("FacturaVentaID").IsUnique();
             entity.ToTable("Credito");
@@ -346,6 +362,8 @@ public class AppDbContextModelSnapshot : ModelSnapshot
                 .HasColumnType("TEXT");
 
             entity.HasKey("SesionCajaID");
+
+            entity.HasIndex("SesionCajaCodigo").IsUnique();
             entity.ToTable("SesionCaja");
         });
 
@@ -412,6 +430,8 @@ public class AppDbContextModelSnapshot : ModelSnapshot
                 .HasColumnType("TEXT");
 
             entity.HasKey("PeriodoContableID");
+
+            entity.HasIndex("PeriodoContableCodigo").IsUnique();
             entity.ToTable("PeriodoContable");
         });
 
@@ -478,6 +498,8 @@ public class AppDbContextModelSnapshot : ModelSnapshot
                 .HasColumnType("TEXT");
 
             entity.HasKey("AsientoContableID");
+
+            entity.HasIndex("AsientoContableCodigo").IsUnique();
             entity.HasIndex("PeriodoContableID");
             entity.HasIndex("FacturaVentaID");
             entity.HasIndex("FacturaCompraID");
@@ -532,6 +554,8 @@ public class AppDbContextModelSnapshot : ModelSnapshot
                 .HasColumnType("INTEGER");
 
             entity.HasKey("UsuarioID");
+
+            entity.HasIndex("UsuarioCodigo").IsUnique();
             entity.ToTable("Usuario");
         });
 

@@ -85,16 +85,13 @@ public class CompraService : ICompraService
                 throw new InvalidOperationException("Selecciona un proveedor registrado.");
             factura.Fecha ??= DateTime.Now;
             if (factura.Fecha > DateTime.Now) throw new ArgumentException("La compra no puede tener una fecha futura.");
-            factura.FacturaCompraCodigo = string.IsNullOrWhiteSpace(factura.FacturaCompraCodigo)
-                ? await GeneradorCodigoRegistro.GenerarAsync(
-                    _context.FacturaCompra.Select(e => e.FacturaCompraCodigo), CodigoRegistro.Compra, DateOnly.FromDateTime(factura.Fecha.Value))
-                : factura.FacturaCompraCodigo.Trim();
-            var codigoInterno = CodigoRegistro.EsMensual(factura.FacturaCompraCodigo, CodigoRegistro.Compra);
-            if (codigoInterno) factura.FacturaCompraCodigo = factura.FacturaCompraCodigo.ToLowerInvariant();
-            if (await _context.FacturaCompra.AnyAsync(f => codigoInterno
-                ? f.FacturaCompraCodigo != null && f.FacturaCompraCodigo.ToLower() == factura.FacturaCompraCodigo
-                : f.FacturaCompraCodigo == factura.FacturaCompraCodigo))
-                throw new InvalidOperationException("El código de compra ya existe.");
+            factura.FolioExterno = ReferenciaDocumento.FolioDeEntrada(
+                factura.FolioExterno, factura.FacturaCompraCodigo, CodigoRegistro.Compra);
+            if (factura.FolioExterno is not null &&
+                await _context.FacturaCompra.AnyAsync(f => f.FolioExterno == factura.FolioExterno))
+                throw new InvalidOperationException("El folio de compra ya existe.");
+            factura.FacturaCompraCodigo = await GeneradorCodigoRegistro.GenerarAsync(
+                _context.FacturaCompra.Select(e => e.FacturaCompraCodigo), CodigoRegistro.Compra, DateOnly.FromDateTime(factura.Fecha.Value));
             foreach (var detalle in detalles)
             {
                 if (detalle.FacturaCompraDetalleID != 0 || detalle.FacturaCompraID.HasValue
