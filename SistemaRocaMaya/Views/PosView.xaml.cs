@@ -16,7 +16,6 @@ Métodos:
 - AddProduct_Click: Valida cantidad y agrega producto.
 - ClearCart_Click: Solicita confirmación antes de vaciar la venta.
 - PaymentSelection_Changed: Aplica la selección de pago o cliente inmediatamente.
-- CreateCustomer_Click: Abre formulario y selecciona el cliente creado.
 - Checkout_Click: Confirma condiciones y procesa venta.
 - ToggleCashSession_Click: Coordina apertura o cierre monetario.
 */
@@ -128,19 +127,6 @@ public partial class PosView : UserControl
     {
         FormRoot.BindingGroup.CommitEdit();
         if (sender is ComboBox { SelectedItem: Cliente, Parent: FieldFeedback field }) field.ErrorMessage = null;
-    }
-
-    /* Reutiliza el formulario de clientes y selecciona el registro guardado. */
-    private async void CreateCustomer_Click(object sender, RoutedEventArgs e)
-    {
-        if (DataContext is not PosViewModel viewModel || viewModel.IsBusy
-            || Window.GetWindow(this)?.DataContext is not ShellViewModel shell) return;
-        shell.Customers.New();
-        var customer = shell.Customers.EditedCustomer;
-        var dialog = new CustomerEditWindow(shell.Customers) { Owner = Window.GetWindow(this) };
-        if (dialog.ShowDialog() != true) return;
-        await viewModel.LoadCustomersAsync();
-        viewModel.SelectedCustomer = viewModel.Customers.FirstOrDefault(item => item.ClienteID == customer.ClienteID);
     }
 
     /* Confirma condiciones y procesa venta. */

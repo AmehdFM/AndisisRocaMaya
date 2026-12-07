@@ -18,7 +18,7 @@ public partial class ShellWindow
             Practice: EmployeeCashPracticeStep.Add),
         new("Caja", "En Venta actual, a la derecha, prueba cambiar Cantidad a 2. El total del ejemplo será L 100.00. Las existencias se actualizan al registrar la venta. Usa × para quitar un producto o Vaciar para limpiar el carrito.",
             Practice: EmployeeCashPracticeStep.Quantity),
-        new("Caja", "Elige Contado si el cliente paga ahora o Crédito si queda un saldo pendiente. Para crédito selecciona un cliente o usa Crear cliente. El crédito puede tener restricciones y requerir autorización. Consúltalo con gerencia.",
+        new("Caja", "Elige Contado si el cliente paga ahora o Crédito si queda un saldo pendiente. Para crédito selecciona un cliente del desplegable. El crédito puede tener restricciones y requerir autorización. Consúltalo con gerencia.",
             Practice: EmployeeCashPracticeStep.Payment),
         new("Caja", "Después de agregar los productos y revisar el total, pulsa Cobrar. Si es al contado, ingresa el efectivo recibido y revisa el cambio. Si es a crédito, el botón dice Registrar venta a crédito.",
             Practice: EmployeeCashPracticeStep.Checkout),

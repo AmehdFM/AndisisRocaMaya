@@ -79,12 +79,11 @@ public partial class EmployeeCashTourPreview : UserControl
         public string CashActionLabel => IsCashOpen ? "Cerrar caja" : "Abrir caja";
         public string StatusMessage => "Ejemplo de práctica";
         public string SearchText { get; set; } = "";
-        public string CustomerSearchText { get; set; } = "";
         public Cliente? SelectedCustomer { get; set; }
         public TipoPago SelectedPaymentMethod { get; set; } = TipoPago.Contado;
         public IReadOnlyList<TipoPago> PaymentMethods { get; } = Enum.GetValues<TipoPago>();
         public IReadOnlyList<Producto> FilteredProducts { get; }
-        public IReadOnlyList<Cliente> FilteredCustomers { get; } = [];
+        public IReadOnlyList<Cliente> Customers { get; } = [];
         public IReadOnlyList<CartItemViewModel> CartItems { get; }
         public string TotalText => $"L {CartItems.Sum(item => item.LineTotal):N2}";
 

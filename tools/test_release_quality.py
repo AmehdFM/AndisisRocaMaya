@@ -71,8 +71,7 @@ class ReleaseQualityTests(unittest.TestCase):
                     self.assertNotIn("Delay", binding, path.name)
                     self.assertIsNone(field.find(WPF + "TextBox.InputBindings"), path.name)
                     search_fields.append(path.name)
-        self.assertCountEqual(search_fields, ["CatalogSearch.xaml", "CreditsView.xaml", "PosView.xaml",
-                                             "PosView.xaml"])
+        self.assertCountEqual(search_fields, ["CatalogSearch.xaml", "CreditsView.xaml", "PosView.xaml"])
 
     def test_purchases_uses_one_history_table_and_an_inline_supplier_form(self):
         purchases = Xml.parse(VIEWS / "PurchasesView.xaml").getroot()
