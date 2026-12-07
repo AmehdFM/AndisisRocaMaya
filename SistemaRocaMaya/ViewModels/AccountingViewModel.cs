@@ -238,8 +238,8 @@ public partial class AccountingViewModel : ViewModelBase
         LedgerCredits = ledger.Sum(row => row.Haber);
         LedgerBalance = ledger.LastOrDefault()?.Saldo ?? 0m;
         ReplaceItems(LedgerEntries, ledger);
+        AppliedCriteria = period;
         var criteria = $"{account.Nombre} · {account.CuentaContableCodigo} · {period}";
-        AppliedCriteria = criteria;
         _buildReport = issuer => new TableReportDocument(issuer, "Libro mayor", criteria,
             [new("Fecha"), new("Asiento"), new("Concepto", 2), new("Abonado", Numeric: true), new("Acreditado", Numeric: true)],
             ledger.Select(row => new ReportRow([row.Fecha?.ToString("dd/MM/yyyy") ?? "", row.Referencia.TextoParaReporte,

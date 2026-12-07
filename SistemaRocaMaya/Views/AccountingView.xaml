@@ -215,7 +215,6 @@
                         <DataTemplate>
                             <StackPanel Margin="{StaticResource RocaMaya.Layout.ContainerPadding.Thickness}">
                                 <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding CuentaContableCodigo}" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
                             </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>

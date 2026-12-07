@@ -169,6 +169,8 @@ public class ReporteService : IReporteService
             .Select(p => new { p.Nombre }).SingleOrDefaultAsync()
             ?? throw new InvalidOperationException("Producto no encontrado.");
         var nombre = string.IsNullOrWhiteSpace(producto.Nombre) ? $"producto {productoId}" : producto.Nombre;
+        string Concepto(string operacion, string? codigo) => string.IsNullOrWhiteSpace(codigo)
+            ? $"{operacion} de {nombre}" : $"{operacion} de {nombre} · {codigo}";
         var inicio = desde.ToDateTime(TimeOnly.MinValue);
         var fin = hasta.ToDateTime(TimeOnly.MaxValue);
         var compras = await (from d in _context.FacturaCompraDetalle.AsNoTracking()
@@ -180,10 +182,10 @@ public class ReporteService : IReporteService
                             where d.ProductoID == productoId && f.Fecha <= fin
                             select new { f.Fecha, f.FacturaVentaID, Codigo = f.FacturaVentaCodigo, f.FolioExterno, Id = d.FacturaVentaDetalleID, d.Cantidad, Costo = d.CostoUnitario }).ToListAsync();
         var movimientos = compras.Select(c => new MovimientoInventario(c.Fecha!.Value,
-                ReferenciaDocumento.Crear("Compra", c.FacturaCompraID, c.Codigo, "COM-", c.FolioExterno) with { Texto = $"Compra de {nombre} fact:{c.FacturaCompraID}" },
+                ReferenciaDocumento.Crear("Compra", c.FacturaCompraID, c.Codigo, "COM-", c.FolioExterno) with { Texto = Concepto("Compra", c.Codigo) },
                 c.Id, c.Cantidad ?? 0, 0, c.Costo ?? 0m))
             .Concat(ventas.Select(v => new MovimientoInventario(v.Fecha!.Value,
-                ReferenciaDocumento.CrearVenta(v.FacturaVentaID, v.Codigo, v.FolioExterno) with { Texto = $"Venta de {nombre} fact:{v.FacturaVentaID}" },
+                ReferenciaDocumento.CrearVenta(v.FacturaVentaID, v.Codigo, v.FolioExterno) with { Texto = Concepto("Venta", v.Codigo) },
                 v.Id, 0, v.Cantidad ?? 0, v.Costo ?? 0m)))
             .OrderBy(m => m.Fecha).ThenBy(m => m.Entrada > 0 ? 0 : 1).ThenBy(m => m.Id);
         var filas = new List<FilaKardex>();
