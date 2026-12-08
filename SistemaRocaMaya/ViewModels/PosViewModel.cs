@@ -24,7 +24,6 @@ Atributos:
 - _activeCashSession: Conserva sesión de caja abierta.
 - _canOpenCashWithoutAuthorization: Indica permiso para abrir directamente.
 - _openingAmount: Recibe fondo inicial de caja.
-- _closingAmount: Recibe efectivo contado al cierre.
 - _cashReceived: Recibe efectivo entregado al cobrar.
 - _authorizationCode: Recibe código para autorizar operaciones.
 - Products: Agrupa productos disponibles para selección.
@@ -80,9 +79,6 @@ public partial class PosViewModel : ViewModelBase
 
     [ObservableProperty]
     private decimal _openingAmount;
-
-    [ObservableProperty]
-    private decimal _closingAmount;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Change))]
@@ -252,16 +248,37 @@ public partial class PosViewModel : ViewModelBase
     internal async Task<bool> ValidateOpeningCodeAsync(string code) =>
         AutenticacionService.IsValidNumericCode(code) && await Authentication.ValidarCodigoAutorizacionAsync(code);
 
-    /* Cierra caja registrando efectivo contado. */
-    [RelayCommand]
-    public Task CloseCashAsync() => RunAsync(async () =>
+    internal async Task<CashCloseViewModel?> PrepareCashCloseAsync()
+    {
+        if (IsBusy || ActiveCashSession is not { } session) return null;
+
+        ResumenCierreCaja? summary = null;
+        await RunAsync(async () => summary = await ReadCashCloseSummaryAsync(session.SesionCajaID));
+        return summary is null ? null : new CashCloseViewModel(this, summary);
+    }
+
+    internal Task<ResumenCierreCaja> ReadCashCloseSummaryAsync(int sessionId) =>
+        _cajaService.ObtenerResumenCierreAsync(sessionId);
+
+    internal async Task<IReadOnlyList<MovimientoCaja>?> AuditCashCloseAsync(int sessionId, string code)
+    {
+        if ((!IsManager && !Authentication.EsModoEmpleado) || !AutenticacionService.IsValidNumericCode(code) ||
+            !await Authentication.ValidarCodigoAutorizacionAsync(code))
+            return null;
+
+        var current = await _cajaService.ObtenerSesionAbiertaAsync();
+        if (current?.SesionCajaID != sessionId)
+            throw new InvalidOperationException("La sesión del turno ya no está abierta.");
+
+        return await _cajaService.ObtenerMovimientosAsync(sessionId, soloAbierta: true);
+    }
+
+    /* Cierra la sesión mostrada por el diálogo, con o sin diferencia. */
+    internal Task CloseCashAsync(ResumenCierreCaja summary, decimal countedAmount) => RunAsync(async () =>
     {
         await AuthorizeAsync(true);
-        var session = await _cajaService.ObtenerSesionAbiertaAsync()
-            ?? throw new InvalidOperationException("No hay una caja abierta.");
-        var closed = await _cajaService.CerrarAsync(session.SesionCajaID, ClosingAmount);
+        var closed = await _cajaService.CerrarAsync(summary.SesionCajaID, countedAmount, summary);
         ActiveCashSession = null;
-        ClosingAmount = 0m;
         StatusMessage = $"Caja cerrada. Diferencia: {Money(closed.Diferencia ?? 0m)}";
     });
 

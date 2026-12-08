@@ -44,4 +44,5 @@ public interface IContabilidadService
     Task<AsientoContable> RegistrarAbonoAsync(int abonoCreditoId);
     /* Obtiene asiento correspondiente al movimiento. */
     Task<AsientoContable> RegistrarMovimientoCajaAsync(int movimientoCajaId);
+    Task<AsientoContable> RegistrarAjusteCierreAsync(int sesionCajaId, DateTime fecha);
 }

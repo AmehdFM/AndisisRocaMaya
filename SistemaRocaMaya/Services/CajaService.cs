@@ -15,7 +15,7 @@ Métodos:
 - ObtenerSesionesAsync(DateOnly desde, DateOnly hasta): Lista sesiones dentro del período.
 - AbrirAsync(decimal montoInicial): Abre caja validando fondo inicial.
 - RegistrarMovimientoAsync: Registra movimientos y permite operaciones administrativas sin sesión abierta.
-- ObtenerMovimientosAsync(int sesionCajaId): Lista movimientos ordenados por sesión.
+- ObtenerMovimientosAsync(int sesionCajaId, bool soloAbierta = false): Lista movimientos ordenados por sesión.
 - CalcularMontoEsperadoAsync(int sesionCajaId): Calcula efectivo inicial más movimientos.
 - CerrarAsync(int sesionCajaId, decimal montoRealContado): Cierra caja conciliando efectivo contado.
 - ValidarOrigenAsync(MovimientoCaja movimiento): Verifica documentos asociados al movimiento.
@@ -23,11 +23,13 @@ Métodos:
 public class CajaService : ICajaService
 {
     private readonly AppDbContext _context;
+    private readonly IContabilidadService _contabilidad;
 
     /* Inicializa contexto para gestionar caja. */
-    public CajaService(AppDbContext context)
+    public CajaService(AppDbContext context, IContabilidadService? contabilidad = null)
     {
         _context = context;
+        _contabilidad = contabilidad ?? new ContabilidadService(context);
     }
 
     /* Consulta sesión actualmente abierta existente. */
@@ -115,8 +117,9 @@ public class CajaService : ICajaService
         });
 
     /* Lista movimientos ordenados por sesión. */
-    public async Task<IReadOnlyList<MovimientoCaja>> ObtenerMovimientosAsync(int sesionCajaId) =>
-        await _context.MovimientoCaja.AsNoTracking().Where(m => m.SesionCajaID == sesionCajaId)
+    public async Task<IReadOnlyList<MovimientoCaja>> ObtenerMovimientosAsync(int sesionCajaId, bool soloAbierta = false) =>
+        await _context.MovimientoCaja.AsNoTracking().Where(m => m.SesionCajaID == sesionCajaId &&
+                (!soloAbierta || _context.SesionCaja.Any(s => s.SesionCajaID == sesionCajaId && s.Estado == EstadoSesionCaja.Abierta)))
             .OrderBy(m => m.Fecha).ThenBy(m => m.MovimientoCajaID).ToListAsync();
 
     /* Calcula efectivo inicial más movimientos. */
@@ -124,31 +127,51 @@ public class CajaService : ICajaService
     {
         var sesion = await _context.SesionCaja.AsNoTracking().SingleOrDefaultAsync(s => s.SesionCajaID == sesionCajaId)
             ?? throw new InvalidOperationException("Sesión de caja no encontrada.");
-        var movimientos = await ObtenerMovimientosAsync(sesionCajaId);
-        return (sesion.MontoInicial ?? 0m) + movimientos.Sum(m =>
-            m.TipoMovimiento == TipoMovimientoCaja.Ingreso ? m.Monto ?? 0m : -(m.Monto ?? 0m));
+        return ResumenCierreCaja.Crear(sesion, await ObtenerMovimientosAsync(sesionCajaId)).MontoEsperado;
     }
 
-    /* Cierra caja conciliando efectivo contado. */
-    public Task<SesionCaja> CerrarAsync(int sesionCajaId, decimal montoRealContado) =>
+    public async Task<ResumenCierreCaja> ObtenerResumenCierreAsync(int sesionCajaId)
+    {
+        var sesion = await _context.SesionCaja.AsNoTracking().SingleOrDefaultAsync(s =>
+            s.SesionCajaID == sesionCajaId && s.Estado == EstadoSesionCaja.Abierta)
+            ?? throw new InvalidOperationException("La sesión de caja ya no está abierta.");
+        return ResumenCierreCaja.Crear(sesion, await ObtenerMovimientosAsync(sesionCajaId));
+    }
+
+    /* Persiste el cierre y su ajuste contable en la misma transacción. */
+    public Task<SesionCaja> CerrarAsync(int sesionCajaId, decimal montoRealContado, ResumenCierreCaja? resumenConfirmado = null) =>
         OperacionDatos.EjecutarAsync(_context, async () =>
         {
             if (montoRealContado < 0 || decimal.Round(montoRealContado, 2) != montoRealContado)
                 throw new ArgumentException("El monto contado debe ser positivo o cero y tener hasta dos decimales.");
             var sesion = await _context.SesionCaja.FindAsync(sesionCajaId)
                 ?? throw new InvalidOperationException("Sesión de caja no encontrada.");
+            await _context.Entry(sesion).ReloadAsync();
             if (sesion.Estado != EstadoSesionCaja.Abierta)
                 throw new InvalidOperationException("La caja ya está cerrada.");
-            var movimientos = await ObtenerMovimientosAsync(sesionCajaId);
-            sesion.TotalVentasContado = movimientos.Where(m => m.TipoMovimiento == TipoMovimientoCaja.Ingreso && m.FacturaVentaID.HasValue).Sum(m => m.Monto ?? 0m);
-            sesion.TotalOtrosIngresos = movimientos.Where(m => m.TipoMovimiento == TipoMovimientoCaja.Ingreso && !m.FacturaVentaID.HasValue).Sum(m => m.Monto ?? 0m);
-            sesion.TotalEgresos = movimientos.Where(m => m.TipoMovimiento == TipoMovimientoCaja.Egreso).Sum(m => m.Monto ?? 0m);
-            sesion.MontoEsperado = await CalcularMontoEsperadoAsync(sesionCajaId);
+
+            var resumen = ResumenCierreCaja.Crear(sesion, await ObtenerMovimientosAsync(sesionCajaId));
+            if (resumenConfirmado is not null && resumen != resumenConfirmado)
+                throw new InvalidOperationException("Los movimientos del turno cambiaron. Revisa el resumen actualizado antes de confirmar.");
+
+            var ahora = DateTime.Now;
+            var diferencia = montoRealContado - resumen.MontoEsperado;
+            sesion.TotalVentasContado = resumen.VentasEfectivo;
+            sesion.TotalOtrosIngresos = resumen.AbonosEfectivo + resumen.OtrosIngresosEfectivo;
+            sesion.TotalEgresos = resumen.Egresos;
+            sesion.MontoEsperado = resumen.MontoEsperado;
             sesion.MontoRealContado = montoRealContado;
-            sesion.Diferencia = montoRealContado - sesion.MontoEsperado;
-            sesion.HoraCierre = TimeOnly.FromDateTime(DateTime.Now);
-            sesion.Estado = EstadoSesionCaja.Cerrada;
+            sesion.Diferencia = diferencia;
+            sesion.HoraCierre = TimeOnly.FromDateTime(ahora);
+            sesion.Estado = diferencia switch
+            {
+                < 0m => EstadoSesionCaja.CerradaConFaltante,
+                > 0m => EstadoSesionCaja.CerradaConSobrante,
+                _ => EstadoSesionCaja.Cerrada
+            };
             await _context.SaveChangesAsync();
+            if (diferencia != 0m)
+                await _contabilidad.RegistrarAjusteCierreAsync(sesionCajaId, ahora);
             return sesion;
         });
 

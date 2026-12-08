@@ -163,10 +163,16 @@ public class ContabilidadService : IContabilidadService
 
     /* Registra asiento validando equilibrio contable. */
     public Task<AsientoContable> RegistrarAsientoAsync(AsientoContable asiento, IReadOnlyList<AsientoContableDetalle> detalles) =>
+        RegistrarAsientoAsync(asiento, detalles, ajusteCaja: false);
+
+    private Task<AsientoContable> RegistrarAsientoAsync(AsientoContable asiento,
+        IReadOnlyList<AsientoContableDetalle> detalles, bool ajusteCaja) =>
         OperacionDatos.EjecutarAsync(_context, async () =>
         {
             if (asiento.AsientoContableID != 0 || detalles.Count < 2 || string.IsNullOrWhiteSpace(asiento.Descripcion))
                 throw new ArgumentException("El asiento debe ser nuevo, tener descripción y al menos dos detalles.");
+            if (asiento.SesionCajaID.HasValue && !ajusteCaja)
+                throw new ArgumentException("El ajuste de caja se genera a partir del descuadre de la sesión.");
             asiento.Fecha ??= DateTime.Now;
             if (asiento.Fecha > DateTime.Now) throw new ArgumentException("El asiento no puede tener una fecha futura.");
             var fecha = DateOnly.FromDateTime(asiento.Fecha.Value);
@@ -177,7 +183,8 @@ public class ContabilidadService : IContabilidadService
             if (asiento.PeriodoContableID.HasValue && asiento.PeriodoContableID != periodo.PeriodoContableID)
                 throw new ArgumentException("El período no corresponde a la fecha del asiento.");
             var referencias = (asiento.FacturaVentaID.HasValue ? 1 : 0) + (asiento.FacturaCompraID.HasValue ? 1 : 0)
-                + (asiento.AbonoCreditoID.HasValue ? 1 : 0) + (asiento.MovimientoCajaID.HasValue ? 1 : 0);
+                + (asiento.AbonoCreditoID.HasValue ? 1 : 0) + (asiento.MovimientoCajaID.HasValue ? 1 : 0)
+                + (asiento.SesionCajaID.HasValue ? 1 : 0);
             if (referencias > 1) throw new ArgumentException("El asiento solo puede tener un documento de origen.");
             if (asiento.FacturaVentaID is int ventaId && !await _context.FacturaVenta.AnyAsync(f => f.FacturaVentaID == ventaId))
                 throw new InvalidOperationException("La venta de origen no existe.");
@@ -203,7 +210,8 @@ public class ContabilidadService : IContabilidadService
                 (asiento.FacturaVentaID.HasValue && a.FacturaVentaID == asiento.FacturaVentaID)
                 || (asiento.FacturaCompraID.HasValue && a.FacturaCompraID == asiento.FacturaCompraID)
                 || (asiento.AbonoCreditoID.HasValue && a.AbonoCreditoID == asiento.AbonoCreditoID)
-                || (asiento.MovimientoCajaID.HasValue && a.MovimientoCajaID == asiento.MovimientoCajaID)))
+                || (asiento.MovimientoCajaID.HasValue && a.MovimientoCajaID == asiento.MovimientoCajaID)
+                || (asiento.SesionCajaID.HasValue && a.SesionCajaID == asiento.SesionCajaID)))
                 throw new InvalidOperationException("El documento ya tiene un asiento contable.");
             foreach (var detalle in detalles)
             {
@@ -305,6 +313,28 @@ public class ContabilidadService : IContabilidadService
                 ?? await RegistrarAbonoAsync(abonoId);
         return await _context.AsientoContable.AsNoTracking().SingleOrDefaultAsync(a => a.MovimientoCajaID == movimientoCajaId)
             ?? throw new InvalidOperationException("Registra el asiento de este movimiento con sus cuentas mediante RegistrarAsientoAsync.");
+    }
+
+    public async Task<AsientoContable> RegistrarAjusteCierreAsync(int sesionCajaId, DateTime fecha)
+    {
+        var sesion = await _context.SesionCaja.AsNoTracking().SingleOrDefaultAsync(s => s.SesionCajaID == sesionCajaId)
+            ?? throw new InvalidOperationException("Sesión de caja no encontrada.");
+        if (sesion.Estado is not (EstadoSesionCaja.CerradaConFaltante or EstadoSesionCaja.CerradaConSobrante) ||
+            sesion.Diferencia is not decimal diferencia || diferencia == 0m)
+            throw new InvalidOperationException("La sesión no tiene un descuadre de cierre que contabilizar.");
+
+        var faltante = diferencia < 0m;
+        var monto = Math.Abs(diferencia);
+        var detalles = new List<AsientoContableDetalle>();
+        await AgregarDetalleAsync(detalles, faltante ? CatalogoContable.GastosOperativos : CuentaCaja, monto, 0m);
+        await AgregarDetalleAsync(detalles, faltante ? CuentaCaja : CatalogoContable.OtrosIngresos, 0m, monto);
+        return await RegistrarAsientoAsync(new AsientoContable
+        {
+            SesionCajaID = sesionCajaId,
+            Fecha = fecha,
+            Descripcion = faltante ? $"Faltante al cerrar caja {sesion.SesionCajaCodigo}"
+                : $"Sobrante al cerrar caja {sesion.SesionCajaCodigo}"
+        }, detalles, ajusteCaja: true);
     }
 
     /* Agrega detalle validando cuenta sistémica. */

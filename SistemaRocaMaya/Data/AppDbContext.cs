@@ -218,7 +218,12 @@ public class AppDbContext : DbContext
             entity.Property(e => e.MontoEsperado).HasColumnType("REAL");
             entity.Property(e => e.MontoRealContado).HasColumnType("REAL");
             entity.Property(e => e.Diferencia).HasColumnType("REAL");
-            entity.Property(e => e.Estado).HasConversion<string>();
+            entity.Property(e => e.Estado).HasConversion(
+                estado => estado == EstadoSesionCaja.CerradaConFaltante ? "Cerrada con Faltante"
+                    : estado == EstadoSesionCaja.CerradaConSobrante ? "Cerrada con Sobrante" : estado.HasValue ? estado.Value.ToString() : null,
+                texto => texto == "Cerrada con Faltante" ? EstadoSesionCaja.CerradaConFaltante
+                    : texto == "Cerrada con Sobrante" ? EstadoSesionCaja.CerradaConSobrante
+                    : texto == null ? null : Enum.Parse<EstadoSesionCaja>(texto));
         });
 
         modelBuilder.Entity<MovimientoCaja>(entity =>
@@ -276,6 +281,9 @@ public class AppDbContext : DbContext
             entity.ToTable("AsientoContable");
             entity.HasKey(e => e.AsientoContableID);
             entity.HasIndex(e => e.AsientoContableCodigo).IsUnique();
+            entity.HasIndex(e => e.SesionCajaID).IsUnique();
+            entity.HasOne<SesionCaja>().WithMany().HasForeignKey(e => e.SesionCajaID)
+                .OnDelete(DeleteBehavior.NoAction);
 
             entity.HasOne<PeriodoContable>()
                 .WithMany()

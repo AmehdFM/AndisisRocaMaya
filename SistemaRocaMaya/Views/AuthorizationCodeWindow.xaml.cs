@@ -18,16 +18,25 @@ public partial class AuthorizationCodeWindow : Window
 {
     private readonly Func<string, Task<bool>>? _validateCode;
     private bool _validating;
+    private readonly bool _hideCode;
 
     public string AuthorizationCode { get; private set; } = "";
 
     /* Inicializa solicitud del código supervisor. */
-    public AuthorizationCodeWindow(string operation, Func<string, Task<bool>>? validateCode = null)
+    public AuthorizationCodeWindow(string operation, Func<string, Task<bool>>? validateCode = null, bool hideCode = false)
     {
         InitializeComponent();
         _validateCode = validateCode;
-        if (_validateCode is null)
+        _hideCode = hideCode;
+        if (_validateCode is null || hideCode)
         {
+            if (hideCode)
+            {
+                CodeBox.MaxLength = AutenticacionService.MaxEmployeeCodeLength;
+                CodeLabel.Text = "Código de Autorización Gerencial";
+                System.Windows.Automation.AutomationProperties.SetName(CodeBox, CodeLabel.Text);
+                CodeBox.PasswordChanged += (_, _) => CodeFeedback.ErrorMessage = null;
+            }
             Loaded += (_, _) => CodeBox.Focus();
         }
         else
@@ -43,7 +52,7 @@ public partial class AuthorizationCodeWindow : Window
     private async void Authorize_Click(object sender, RoutedEventArgs e)
     {
         if (_validating) return;
-        var code = _validateCode is null ? CodeBox.Password : VisibleCodeBox.Text;
+        var code = _validateCode is null || _hideCode ? CodeBox.Password : VisibleCodeBox.Text;
         if (string.IsNullOrWhiteSpace(code))
         {
             CodeFeedback.ErrorMessage = "Ingresa el código de autorización.";
@@ -71,11 +80,12 @@ public partial class AuthorizationCodeWindow : Window
             {
                 _validating = false;
                 FormRoot.IsEnabled = true;
-                VisibleCodeBox.Focus();
+                if (_hideCode) CodeBox.Focus();
+                else VisibleCodeBox.Focus();
             }
         }
 
-        AuthorizationCode = code;
+        if (!_hideCode) AuthorizationCode = code;
         CodeBox.Clear();
         VisibleCodeBox.Clear();
         DialogResult = true;

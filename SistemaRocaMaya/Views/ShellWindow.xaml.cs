@@ -141,17 +141,10 @@ public partial class ShellWindow : Window
                 _viewModel.StatusMessage = _viewModel.Pos.StatusMessage;
                 return false;
             }
-            if (_viewModel.Pos.ActiveCashSession is not null)
+            if (_viewModel.Pos.ActiveCashSession is not null && !await CashCloseDialog.ShowAsync(this, _viewModel.Pos))
             {
-                var dialog = new CashSessionWindow(isClosing: true, useManualAmount: true) { Owner = this };
-                if (dialog.ShowDialog() != true) return false;
-                _viewModel.Pos.ClosingAmount = dialog.TotalAmount;
-                await _viewModel.Pos.CloseCashAsync();
-                if (!_viewModel.Pos.LastOperationSucceeded)
-                {
-                    _viewModel.StatusMessage = _viewModel.Pos.StatusMessage;
-                    return false;
-                }
+                _viewModel.StatusMessage = _viewModel.Pos.StatusMessage;
+                return false;
             }
             await _viewModel.SignOutAsync();
             return _viewModel.IsSignedOut;

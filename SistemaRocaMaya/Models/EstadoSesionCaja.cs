@@ -11,5 +11,7 @@ Ninguno.
 public enum EstadoSesionCaja
 {
     Abierta,
-    Cerrada
+    Cerrada,
+    CerradaConFaltante,
+    CerradaConSobrante
 }

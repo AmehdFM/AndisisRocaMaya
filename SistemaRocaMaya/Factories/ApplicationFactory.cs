@@ -59,8 +59,8 @@ public class ApplicationFactory : IDisposable
         _suppliers = new ProveedorService(_context);
         _products = new ProductoService(_context);
         _inventory = new InventarioService(_context);
-        _cash = new CajaService(_context);
         _accounting = new ContabilidadService(_context);
+        _cash = new CajaService(_context, _accounting);
         _credits = new CreditoService(_context, _cash, _accounting);
         _purchases = new CompraService(_context, _inventory, _cash, _accounting, _products);
         _sales = new VentaService(_context, _inventory, _credits, _cash, _accounting);

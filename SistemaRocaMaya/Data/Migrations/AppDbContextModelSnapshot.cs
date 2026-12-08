@@ -492,6 +492,9 @@ public class AppDbContextModelSnapshot : ModelSnapshot
             entity.Property<int?>("MovimientoCajaID")
                 .HasColumnType("INTEGER");
 
+            entity.Property<int?>("SesionCajaID")
+                .HasColumnType("INTEGER");
+
             entity.Property<string?>("AsientoContableCodigo")
                 .HasColumnType("TEXT");
 
@@ -509,6 +512,7 @@ public class AppDbContextModelSnapshot : ModelSnapshot
             entity.HasIndex("FacturaCompraID");
             entity.HasIndex("AbonoCreditoID");
             entity.HasIndex("MovimientoCajaID");
+            entity.HasIndex("SesionCajaID").IsUnique();
             entity.ToTable("AsientoContable");
         });
 
@@ -730,6 +734,11 @@ public class AppDbContextModelSnapshot : ModelSnapshot
             entity.HasOne("SistemaRocaMaya.Models.MovimientoCaja", null)
                 .WithMany()
                 .HasForeignKey("MovimientoCajaID")
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne("SistemaRocaMaya.Models.SesionCaja", null)
+                .WithMany()
+                .HasForeignKey("SesionCajaID")
                 .OnDelete(DeleteBehavior.NoAction);
         });
 

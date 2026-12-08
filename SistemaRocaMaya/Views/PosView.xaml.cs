@@ -162,14 +162,18 @@ public partial class PosView : UserControl
     {
         if (DataContext is not PosViewModel viewModel || viewModel.IsBusy) return;
         var closing = viewModel.IsCashOpen;
-        if (!closing && !viewModel.CanOpenCashWithoutAuthorization)
+        if (closing)
+        {
+            await CashCloseDialog.ShowAsync(Window.GetWindow(this), viewModel);
+            return;
+        }
+        if (!viewModel.CanOpenCashWithoutAuthorization)
         {
             var authorization = new AuthorizationCodeWindow("abrir la caja", viewModel.ValidateOpeningCodeAsync) { Owner = Window.GetWindow(this) };
             if (authorization.ShowDialog() != true) return;
             viewModel.AuthorizationCode = authorization.AuthorizationCode;
         }
-        var dialog = new CashSessionWindow(closing, viewModel.ActiveCashSession?.MontoEsperado ?? 0m,
-            useManualAmount: !viewModel.IsManager)
+        var dialog = new CashSessionWindow(isClosing: false, useManualAmount: !viewModel.IsManager)
         {
             Owner = Window.GetWindow(this)
         };
@@ -178,15 +182,7 @@ public partial class PosView : UserControl
             viewModel.AuthorizationCode = "";
             return;
         }
-        if (closing)
-        {
-            viewModel.ClosingAmount = dialog.TotalAmount;
-            await viewModel.CloseCashAsync();
-        }
-        else
-        {
-            viewModel.OpeningAmount = dialog.TotalAmount;
-            await viewModel.OpenCashAsync();
-        }
+        viewModel.OpeningAmount = dialog.TotalAmount;
+        await viewModel.OpenCashAsync();
     }
 }

@@ -23,6 +23,7 @@ public class AsientoContable
     public int? FacturaCompraID { get; set; }
     public int? AbonoCreditoID { get; set; }
     public int? MovimientoCajaID { get; set; }
+    public int? SesionCajaID { get; set; }
     public string? AsientoContableCodigo { get; set; }
     public DateTime? Fecha { get; set; }
     public string? Descripcion { get; set; }

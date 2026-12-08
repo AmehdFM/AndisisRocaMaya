@@ -15,7 +15,7 @@
         </Border>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
-                <TextBlock Text="Código de autorización" Margin="0,12,0,4" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
+                <TextBlock x:Name="CodeLabel" Text="Código de autorización" Margin="0,12,0,4" FontSize="10" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
                 <views:FieldFeedback x:Name="CodeFeedback">
                     <Grid>
                         <PasswordBox x:Name="CodeBox" MinHeight="{StaticResource RocaMaya.Input.Sizes.MD.MinHeight}" Padding="8,0"
