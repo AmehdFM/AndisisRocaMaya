@@ -30,7 +30,7 @@ public partial class SaveConfirmationCard : UserControl
         }, DispatcherPriority.Loaded);
     }
 
-    private void Clear()
+    internal void Clear()
     {
         Visibility = Visibility.Collapsed;
         Message.Text = "";

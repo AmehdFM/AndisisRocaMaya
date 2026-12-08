@@ -26,6 +26,7 @@ public partial class InventoryView : UserControl
     {
         if (DataContext is not InventoryViewModel { IsManager: true, IsBusy: false, ShowProductCatalog: true } viewModel) return;
 
+        ProductSavedCard.Clear();
         viewModel.New();
         ShowEditor(viewModel);
         ProductEditor.FocusName();

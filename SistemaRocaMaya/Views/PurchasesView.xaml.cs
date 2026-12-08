@@ -83,6 +83,7 @@ public partial class PurchasesView : UserControl
             return;
         }
 
+        PurchaseProductSavedCard.Clear();
         var inventory = shell.Inventory;
         await inventory.LoadAsync();
         if (!inventory.LastOperationSucceeded) return;

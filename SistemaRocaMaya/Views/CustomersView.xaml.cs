@@ -13,6 +13,7 @@ public partial class CustomersView : UserControl
     {
         if (DataContext is not CustomersViewModel { IsManager: true, IsBusy: false } viewModel) return;
 
+        CustomerSavedCard.Clear();
         viewModel.New();
         ShowEditor(viewModel);
         CustomerEditor.FocusName();

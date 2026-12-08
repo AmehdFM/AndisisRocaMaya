@@ -22,6 +22,7 @@ public partial class SuppliersView : UserControl
     private void CreateSupplier_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not SuppliersViewModel { IsManager: true, IsBusy: false } viewModel) return;
+        SupplierSavedCard.Clear();
         viewModel.New();
         if (new SupplierEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog() == true)
             ShowSavedSupplier(viewModel);
