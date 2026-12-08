@@ -104,21 +104,6 @@
                             <TextBlock DockPanel.Dock="Top" Text="{Binding SelectedCustomer.Nombre, FallbackValue=''}"
                                        Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}"
                                        FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <Border DockPanel.Dock="Bottom" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
-                                <Border.Style>
-                                    <Style TargetType="Border" BasedOn="{StaticResource AnalyticsSurface}">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding SelectedCustomer}" Value="{x:Null}">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                                <StackPanel>
-                                    <TextBlock Text="Saldo pendiente" Style="{StaticResource AnalyticsKpiLabel}" />
-                                    <TextBlock Text="{Binding SelectedCustomerBalanceText}" Style="{StaticResource AnalyticsKpiValue}" />
-                                </StackPanel>
-                            </Border>
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                                 <ItemsControl ItemsSource="{Binding CustomerInvoices}">
                                     <ItemsControl.ItemTemplate>
@@ -130,11 +115,14 @@
                                                                 Content="Abonar" IsEnabled="{Binding PuedeAbonar}" Click="RecordPayment_Click"
                                                                 AutomationProperties.Name="{Binding Referencia.Texto, StringFormat='Abonar a {0}'}" />
                                                         <StackPanel>
-                                                            <ContentControl Content="{Binding Referencia}" ContentTemplate="{StaticResource ModuleDocumentReference}" />
-                                                            <TextBlock Text="{Binding Fecha, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" />
-                                                            <TextBlock Text="{Binding Credito.FechaVencimiento, StringFormat='Vence el {0:dd/MM/yyyy}', TargetNullValue='Sin vencimiento'}" />
-                                                            <TextBlock Text="{Binding Credito.FechaInicio, StringFormat='Inicio el {0:dd/MM/yyyy}'}" />
-                                                            <TextBlock Text="{Binding Credito.Estado, Converter={StaticResource EnumLabel}}" />
+                                                            <TextBlock Text="{Binding Referencia.Texto}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                            <WrapPanel>
+                                                                <TextBlock Text="{Binding Fecha, StringFormat='{}{0:dd/MM/yyyy}', TargetNullValue=''}"
+                                                                           Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                                                                <TextBlock Text="{Binding Factura.Fecha, StringFormat='{}{0:HH:mm}', TargetNullValue='', FallbackValue=''}"
+                                                                           Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
+                                                                <TextBlock Text="{Binding EstadoPago}" />
+                                                            </WrapPanel>
                                                         </StackPanel>
                                                     </DockPanel>
                                                     <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding Productos}"
@@ -142,36 +130,21 @@
                                                               HeadersVisibility="Column" RowHeaderWidth="0" AutomationProperties.Name="Productos de la factura">
                                                         <DataGrid.Columns>
                                                             <DataGridTextColumn Header="Producto" Binding="{Binding Nombre}" Width="*" ElementStyle="{StaticResource ModuleCellText}" />
+                                                            <DataGridTextColumn Header="Código" Width="Auto"
+                                                                                Binding="{Binding DataContext.Credito.CreditoCodigo, RelativeSource={RelativeSource AncestorType=DataGrid}, TargetNullValue=—}"
+                                                                                ElementStyle="{StaticResource ModuleCellText}" />
                                                             <DataGridTextColumn Header="Cantidad" Binding="{Binding Cantidad}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
                                                             <DataGridTextColumn Header="Precio" Binding="{Binding Precio, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
                                                             <DataGridTextColumn Header="Total" Binding="{Binding Total, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
                                                         </DataGrid.Columns>
                                                     </DataGrid>
-                                                    <WrapPanel Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
-                                                        <TextBlock Text="{Binding Factura.Total, StringFormat='Total de la factura L {0:N2}'}"
-                                                                   Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
-                                                        <TextBlock Text="{Binding TotalAbonado, StringFormat='Abonado L {0:N2}'}"
-                                                                   Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
-                                                        <TextBlock Text="{Binding Credito.SaldoCapital, StringFormat='Capital pendiente L {0:N2}'}"
-                                                                   Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
-                                                        <TextBlock Text="{Binding Credito.SaldoInteres, StringFormat='Interés pendiente L {0:N2}'}"
-                                                                   Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
-                                                        <TextBlock Text="{Binding Saldo, StringFormat='Saldo L {0:N2}'}" FontWeight="SemiBold" />
-                                                    </WrapPanel>
-                                                    <Expander Header="Referencia del crédito" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
-                                                        <StackPanel>
-                                                            <TextBlock Text="{Binding Credito.CreditoID, StringFormat='Crédito {0}'}" />
-                                                            <TextBlock Text="{Binding Credito.CreditoCodigo}" TextWrapping="Wrap" />
-                                                        </StackPanel>
-                                                    </Expander>
                                                     <Expander Header="Abonos registrados" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
                                                         <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding Abonos}"
                                                                   AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
                                                                   HeadersVisibility="Column" RowHeaderWidth="0">
                                                             <DataGrid.Columns>
-                                                                <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="*" ElementStyle="{StaticResource ModuleCellText}" />
-                                                                <DataGridTextColumn Header="Monto" Binding="{Binding MontoTotal, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
-                                                                <DataGridTextColumn Header="Capital" Binding="{Binding AbonoCapital, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
+                                                                <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat='{}{0:dd/MM/yyyy}'}" Width="*" ElementStyle="{StaticResource ModuleCellText}" />
+                                                                <DataGridTextColumn Header="Monto capital" Binding="{Binding AbonoCapital, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
                                                                 <DataGridTextColumn Header="Interés" Binding="{Binding AbonoInteres, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
                                                             </DataGrid.Columns>
                                                         </DataGrid>

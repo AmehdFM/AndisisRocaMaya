@@ -81,6 +81,10 @@ public class CreditoService : ICreditoService
             productosPorFactura[credito.FacturaVentaID].ToArray(), abonosPorCredito[credito.CreditoID].ToArray())).ToArray();
     }
 
+    public async Task<IReadOnlyList<int>> ObtenerIdsClientesConCreditoAsync() =>
+        await _context.Credito.AsNoTracking().Where(credito => credito.ClienteID.HasValue)
+            .Select(credito => credito.ClienteID!.Value).Distinct().ToListAsync();
+
     /* Lista créditos con saldos pendientes. */
     public async Task<IReadOnlyList<Credito>> ObtenerPendientesAsync() =>
         await _context.Credito.AsNoTracking().Where(c => c.SaldoCapital > 0 || c.SaldoInteres > 0)

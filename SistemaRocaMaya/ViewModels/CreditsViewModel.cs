@@ -20,25 +20,23 @@ Atributos:
 - _searchText: Recibe criterio textual de búsqueda.
 - _selectedCustomer: Conserva el cliente actualmente seleccionado.
 - _selectedCredit: Conserva el crédito actualmente seleccionado.
-- _selectedCustomerBalance: Conserva saldo del cliente seleccionado.
 - _paymentAmount: Recibe importe solicitado para abono.
 - _authorizationCode: Recibe código para autorizar operaciones.
 - _canReceivePaymentWithoutAuthorization: Indica permiso para abonar directamente.
 - CustomersWithCredit: Agrupa clientes con créditos registrados.
-- SelectedCustomerBalanceText: Presenta saldo seleccionado con formato.
 
 Métodos:
 - CreditsViewModel(): Recibe servicios para gestionar créditos.
-- LoadAsync(): Carga clientes con créditos pendientes.
-- OnSelectedCustomerChanged(): Limpia créditos al cambiar cliente.
+- LoadAsync(): Carga clientes con créditos registrados.
+- OnSelectedCustomerChanged(): Limpia los créditos al cambiar de cliente.
 - OnSelectedCreditChanged(): Limpia abonos al cambiar crédito.
 - LoadCustomerCreditsAsync(): Carga créditos del cliente seleccionado.
 - RegisterPaymentAsync(): Registra abono verificando autorización necesaria.
 - LoadAgingAsync(): Carga saldos clasificados por antigüedad.
 - ExportAgingReportAsync(): Exporta antigüedad de saldos consultada.
 - PrintAgingReportAsync(): Imprime antigüedad de saldos consultada.
-- RefreshCustomersAsync(): Actualiza clientes con créditos pendientes.
-- RefreshCreditsAsync(): Actualiza créditos y saldo seleccionado.
+- RefreshCustomersAsync(): Actualiza los clientes disponibles según la sesión.
+- RefreshCreditsAsync(): Actualiza los créditos del cliente seleccionado.
 - RefreshPaymentsAsync(): Actualiza abonos del crédito seleccionado.
 - CreateAgingReportAsync(): Construye documento de antigüedad crediticia.
 */
@@ -61,10 +59,6 @@ public partial class CreditsViewModel : ViewModelBase
     private Credito? _selectedCredit;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedCustomerBalanceText))]
-    private decimal _selectedCustomerBalance;
-
-    [ObservableProperty]
     private decimal _paymentAmount;
 
     [ObservableProperty]
@@ -82,7 +76,6 @@ public partial class CreditsViewModel : ViewModelBase
     public ObservableCollection<Cliente> CustomersWithCredit { get; } = [];
     private (DateOnly Cutoff, IReadOnlyList<AntiguedadSaldo> Rows)? _appliedAging;
     public string AgingCutoffText => $"Saldos al {(_appliedAging?.Cutoff ?? DateOnly.FromDateTime(DateTime.Today)):dd/MM/yyyy}";
-    public string SelectedCustomerBalanceText => Money(SelectedCustomerBalance);
 
     /* Recibe servicios para gestionar créditos. */
     public CreditsViewModel(IClienteService clienteService, ICreditoService creditoService,
@@ -95,18 +88,17 @@ public partial class CreditsViewModel : ViewModelBase
         _configuracionService = configuracionService;
     }
 
-    /* Carga clientes con créditos pendientes. */
+    /* Carga clientes con créditos registrados. */
     [RelayCommand]
     public override Task LoadAsync() => RunAsync(RefreshCustomersAsync);
 
     partial void OnSearchTextChanged(string value) => ApplyCustomerFilter();
 
-    /* Limpia créditos al cambiar cliente. */
+    /* Limpia los créditos al cambiar de cliente. */
     partial void OnSelectedCustomerChanged(Cliente? value)
     {
         CustomerInvoices.Clear();
         CustomerSessionSales.Clear();
-        SelectedCustomerBalance = 0m;
         SelectedCredit = null;
     }
 
@@ -189,7 +181,7 @@ public partial class CreditsViewModel : ViewModelBase
     public Task PrintAgingReportAsync() => RunAsync(async () =>
         PrintReport(await CreateAgingReportAsync()));
 
-    /* Actualiza clientes con créditos pendientes. */
+    /* Actualiza los clientes disponibles según la sesión. */
     private async Task RefreshCustomersAsync()
     {
         var configuration = await _configuracionService.ObtenerAsync();
@@ -197,8 +189,8 @@ public partial class CreditsViewModel : ViewModelBase
             || Authentication.EsModoEmpleado && configuration?.PermitirEmpleadoCobrarCredito == true;
         var customers = await _clienteService.ObtenerTodosAsync();
         var customerIds = IsManager
-            ? (await _creditoService.ObtenerPendientesAsync()).Select(credit => credit.ClienteID).ToHashSet()
-            : (await _creditoService.ObtenerVentasSesionActualAsync()).Select(sale => sale.Credito.ClienteID).ToHashSet();
+            ? (await _creditoService.ObtenerIdsClientesConCreditoAsync()).ToHashSet()
+            : (await _creditoService.ObtenerVentasSesionActualAsync()).Select(sale => sale.Credito.ClienteID).OfType<int>().ToHashSet();
         _creditCustomers = customers.Where(customer => customerIds.Contains(customer.ClienteID)).ToArray();
         ApplyCustomerFilter();
     }
@@ -212,7 +204,7 @@ public partial class CreditsViewModel : ViewModelBase
         SelectedCustomer = null;
     }
 
-    /* Actualiza créditos y saldo seleccionado. */
+    /* Actualiza los créditos del cliente seleccionado. */
     private async Task RefreshCreditsAsync(int customerId)
     {
         if (!IsManager)
@@ -226,7 +218,6 @@ public partial class CreditsViewModel : ViewModelBase
         var invoices = await _creditoService.ObtenerFacturasClienteAsync(customerId);
         if (SelectedCustomer?.ClienteID != customerId) return;
         ReplaceItems(CustomerInvoices, invoices);
-        SelectedCustomerBalance = invoices.Sum(invoice => invoice.Saldo);
         SelectedCredit = null;
     }
 

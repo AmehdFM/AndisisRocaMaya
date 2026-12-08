@@ -245,6 +245,22 @@ class ReleaseQualityTests(unittest.TestCase):
                                           relative_luminance(tokens[background])), reverse=True)
                     self.assertGreaterEqual((light + 0.05) / (dark + 0.05), float(tokens[f"Quality.{threshold}"]))
 
+    def test_credit_cards_show_product_codes_and_one_payment_history(self):
+        view = Xml.parse(VIEWS / "CreditsView.xaml").getroot()
+        cards = next(node for node in view.iter(WPF + "ItemsControl")
+                     if node.get("ItemsSource") == "{Binding CustomerInvoices}")
+        tables = {grid.get("ItemsSource"): list(grid.iter(WPF + "DataGridTextColumn"))
+                  for grid in cards.iter(WPF + "DataGrid")}
+        self.assertEqual([col.get("Header") for col in tables["{Binding Productos}"]],
+                         ["Producto", "Código", "Cantidad", "Precio", "Total"])
+        self.assertIn("DataContext.Credito.CreditoCodigo", tables["{Binding Productos}"][1].get("Binding"))
+        self.assertEqual([col.get("Header") for col in tables["{Binding Abonos}"]],
+                         ["Fecha", "Monto capital", "Interés"])
+        self.assertEqual([node.get("Header") for node in cards.iter(WPF + "Expander")], ["Abonos registrados"])
+        fields = [node.get("Text", "") for node in cards.iter(WPF + "TextBlock")]
+        self.assertIn("{Binding EstadoPago}", fields)
+        self.assertFalse(any("TotalAbonado" in field or "Saldo" in field for field in fields))
+
     def test_aging_shows_matching_charts_and_customer_lists_without_filters(self):
         view = Xml.parse(VIEWS / "CreditsView.xaml").getroot()
         aging_tab = next(node for node in view.iter(WPF + "TabItem")

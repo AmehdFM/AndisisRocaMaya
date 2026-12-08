@@ -10,7 +10,7 @@ public sealed record FacturaCreditoCliente(Credito Credito, FacturaVenta? Factur
         : ReferenciaDocumento.Crear("Crédito", Credito.CreditoID, Credito.CreditoCodigo, "CRE-");
     public DateTime? Fecha => Factura?.Fecha ?? Credito.FechaInicio?.ToDateTime(TimeOnly.MinValue);
     public decimal Saldo => (Credito.SaldoCapital ?? 0m) + (Credito.SaldoInteres ?? 0m);
-    public decimal TotalAbonado => Abonos.Sum(abono => abono.MontoTotal ?? 0m);
+    public string EstadoPago => PuedeAbonar ? "Pendiente de pago" : "Pagado";
     public bool PuedeAbonar => Saldo > 0m;
 }
 

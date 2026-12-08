@@ -39,7 +39,7 @@ public partial class ShellWindow
         new("Crédito", "A la izquierda está la lista de clientes con crédito. Selecciona una persona para consultar sus movimientos.",
             shell => TourListCard(shell.TourView<CreditsView>()?.ManagerCreditCustomers),
             shell => shell.SelectCreditTourTab(aging: false)),
-        new("Crédito", "A la derecha aparecen las ventas a crédito, los abonos y el saldo pendiente de la persona seleccionada.",
+        new("Crédito", "A la derecha aparece una tarjeta por cada crédito de la persona seleccionada, con sus productos y el estado de pago. Abre Abonos registrados para consultar los pagos.",
             shell => shell.TourView<CreditsView>()?.ManagerCreditMovements,
             shell =>
             {
