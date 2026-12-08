@@ -62,4 +62,8 @@ public partial class CreditsView : UserControl
         viewModel.PaymentAmount = dialog.PaymentAmount;
         await viewModel.RegisterPaymentAsync();
     }
+
+    private void Plot_Loaded(object sender, RoutedEventArgs e) => PlotHost.Loaded(sender, e);
+
+    private void Plot_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e) => PlotHost.DataContextChanged(sender, e);
 }

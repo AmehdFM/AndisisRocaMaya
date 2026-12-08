@@ -71,6 +71,12 @@ public partial class CreditsViewModel : ViewModelBase
     public ObservableCollection<AgingBar> BalanceBars { get; } = [];
     public ObservableCollection<AgingBar> OverdueBars { get; } = [];
 
+    [ObservableProperty]
+    private ReportChart? _balanceChart;
+
+    [ObservableProperty]
+    private ReportChart? _overdueChart;
+
     public ObservableCollection<VentaCreditoSesion> CustomerSessionSales { get; } = [];
 
     public ObservableCollection<Cliente> CustomersWithCredit { get; } = [];
@@ -146,6 +152,8 @@ public partial class CreditsViewModel : ViewModelBase
         var presentation = AgingPresentation.Build(rows);
         ReplaceItems(BalanceBars, presentation.Balance);
         ReplaceItems(OverdueBars, presentation.Overdue);
+        BalanceChart = presentation.BalanceChart;
+        OverdueChart = presentation.OverdueChart;
         _appliedAging = (cutoff, presentation.Details);
         OnPropertyChanged(nameof(AgingCutoffText));
     }
@@ -222,20 +230,12 @@ public partial class CreditsViewModel : ViewModelBase
     }
 
     /* Construye documento de antigüedad crediticia. */
-    private async Task<TableReportDocument> CreateAgingReportAsync()
+    private async Task<ReportDocument> CreateAgingReportAsync()
     {
         RequireManager();
         if (_appliedAging?.Cutoff != DateOnly.FromDateTime(DateTime.Today))
             await RefreshAgingAsync();
-        var rows = _appliedAging!.Value.Rows;
-        return new TableReportDocument(await GetReportIssuerAsync(_configuracionService),
-            "Antigüedad de cuentas por cobrar", AgingCutoffText,
-            [new("Cliente", 2), new("Vencimiento"), new("Saldo", Numeric: true), new("Días mora", Numeric: true),
-                new("Vigente", Numeric: true), new("1–30 días", Numeric: true), new("31–60 días", Numeric: true),
-                new("61–90 días", Numeric: true), new("Más de 90", Numeric: true)],
-            rows.Select(row => new ReportRow([row.ClienteNombre, row.FechaVencimiento?.ToString("dd/MM/yyyy") ?? "Sin vencimiento",
-                Money(row.Saldo), row.DiasMora.ToString(), Money(row.Vigente), Money(row.Mora1A30),
-                Money(row.Mora31A60), Money(row.Mora61A90), Money(row.MoraMayor90)])).ToArray(),
-            landscape: true, notes: [$"Saldo total: {Money(rows.Sum(row => row.Saldo))}"]);
+        var (cutoff, rows) = _appliedAging!.Value;
+        return new AgingSummaryDocument(await GetReportIssuerAsync(_configuracionService), cutoff, rows);
     }
 }

@@ -21,16 +21,15 @@ public abstract class ReportDocument : IDocument
     private static readonly Lazy<string> Font = new(ResolveFont);
 
     private readonly ReportIssuer _issuer;
-    private readonly string _period;
     private readonly DateTimeOffset _createdAt = DateTimeOffset.Now;
-    private bool HasExtendedCriteria => _period.Length > 180 || _period.Contains('\n');
-    private string HeaderCriteria => HasExtendedCriteria ? "Criterios aplicados al inicio del informe" : _period;
+    private bool HasExtendedCriteria => Period.Length > 180 || Period.Contains('\n');
+    private string HeaderCriteria => HasExtendedCriteria ? "Criterios aplicados al inicio del informe" : Period;
 
     public string Title { get; }
     public bool IsLandscape { get; }
     public string FileName => $"RocaMaya_{FileTitle(Title)}_{_createdAt:yyyy-MM-dd}.pdf";
+    protected string Period { get; }
     protected virtual int? RecordCount => null;
-    protected virtual string? CurrencyLabel => "Moneda: HNL (L)";
     internal static string DocumentFont => Font.Value;
 
     static ReportDocument()
@@ -45,7 +44,7 @@ public abstract class ReportDocument : IDocument
     protected ReportDocument(ReportIssuer issuer, string title, string period, bool landscape = false)
     {
         _issuer = issuer;
-        _period = period;
+        Period = period;
         Title = title;
         IsLandscape = landscape;
     }
@@ -75,7 +74,7 @@ public abstract class ReportDocument : IDocument
             {
                 if (HasExtendedCriteria)
                     content.Item().PaddingBottom(Report.SectionGapMm, Unit.Millimetre)
-                        .Text(_period).FontSize(Report.Typography.Metadata.SizePt);
+                        .Text(Period).FontSize(Report.Typography.Metadata.SizePt);
                 content.Item().Element(box => ComposeContent(box, appearance));
             });
             page.Footer().PaddingTop(Report.ContentFooterGapMm, Unit.Millimetre)
@@ -116,12 +115,10 @@ public abstract class ReportDocument : IDocument
                     }
 
                     column.Item().Text(Title).FontSize(Report.Typography.Title.SizePt).Bold();
-                    column.Item().Text(_issuer.Name).FontSize(Report.Typography.Subtitle.SizePt).Medium();
                     column.Item().Text(HeaderCriteria);
                     var contact = string.Join(" · ", new[]
                     {
                         string.IsNullOrWhiteSpace(_issuer.TaxId) ? null : $"RTN: {_issuer.TaxId}",
-                        _issuer.Address,
                         string.IsNullOrWhiteSpace(_issuer.Phone) ? null : $"Tel.: {_issuer.Phone}",
                     }.Where(value => !string.IsNullOrWhiteSpace(value)));
                     if (contact.Length > 0)
@@ -129,10 +126,8 @@ public abstract class ReportDocument : IDocument
 
                     column.Item().Text(string.Join(" · ", new[]
                     {
-                        CurrencyLabel,
                         RecordCount is { } count ? $"Registros: {count:N0}" : null,
-                        $"Emitido: {_createdAt:dd/MM/yyyy HH:mm}",
-                        string.IsNullOrWhiteSpace(_issuer.PreparedBy) ? null : $"Usuario: {_issuer.PreparedBy}"
+                        $"Emitido: {_createdAt:dd/MM/yyyy HH:mm}"
                     }.Where(value => value is not null)));
                 });
 

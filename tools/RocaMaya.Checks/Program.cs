@@ -171,6 +171,39 @@ static void CheckReports()
             new("Cantidad", Numeric: true, Group: "Existencias"), new("Costo unit.", Numeric: true, Group: "Existencias")],
         [new(["06/12/2026", "Compra 42", "6", "L 10.00", "", "", "6", "L 10.00"])], landscape: true);
     Require(PdfExportService.Generate(kardex).AsSpan().StartsWith("%PDF-"u8), "Kardex con encabezados agrupados.");
+    var aging = new[]
+    {
+        new SistemaRocaMaya.Services.Resultados.AntiguedadSaldo(1, "Cliente uno", 1, new DateOnly(2026, 10, 1), 500m, 68, 0m, 0m, 0m, 500m, 0m),
+        new SistemaRocaMaya.Services.Resultados.AntiguedadSaldo(2, "Cliente dos", 2, new DateOnly(2026, 12, 20), 200m, 0, 200m, 0m, 0m, 0m, 0m)
+    };
+    SistemaRocaMaya.Services.Resultados.SaldoCuentaReporte Account(string name, SistemaRocaMaya.Models.TipoCuenta type, decimal debit, decimal credit) =>
+        new(1, "C1", "11", name, type, SistemaRocaMaya.Models.NaturalezaCuenta.Deudora, debit, credit, 0m);
+    SistemaRocaMaya.Services.Resultados.SaldoCuentaReporte[] accounts =
+    [
+        Account("Caja", SistemaRocaMaya.Models.TipoCuenta.Activo, 5000m, 0m), Account("Inventario", SistemaRocaMaya.Models.TipoCuenta.Activo, 3000m, 0m),
+        Account("Proveedores", SistemaRocaMaya.Models.TipoCuenta.Pasivo, 0m, 2000m), Account("Capital", SistemaRocaMaya.Models.TipoCuenta.Patrimonio, 0m, 6000m),
+        Account("Ventas", SistemaRocaMaya.Models.TipoCuenta.Ingreso, 0m, 9000m), Account("Costo de ventas", SistemaRocaMaya.Models.TipoCuenta.Costo, 6000m, 0m),
+        Account("Alquiler", SistemaRocaMaya.Models.TipoCuenta.Gasto, 1500m, 0m), Account("Fletes", SistemaRocaMaya.Models.TipoCuenta.Gasto, 500m, 0m)
+    ];
+    var fullIncome = new SistemaRocaMaya.Services.Resultados.EstadoResultadosReporte(accounts, 9000m, 6000m, 2000m, 1000m);
+    var fullPosition = new SistemaRocaMaya.Services.Resultados.SituacionFinancieraReporte(accounts, 8000m, 2000m, 6000m, 0m, 0m);
+    var summaries = new IDocument[]
+    {
+        new AgingSummaryDocument(issuer, new DateOnly(2026, 12, 8), aging),
+        new AgingSummaryDocument(issuer, new DateOnly(2026, 12, 8), []),
+        new FinancialIndicatorsDocument(issuer, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 8),
+            [new("Liquidez corriente", 1.25m, "veces", "Capacidad de pago.", "Ideal > 1.5", 1.5m, false,
+                [new("nov 26", 1.1m), new("Consulta", 1.25m)]),
+             new("Margen neto", null, "%", "Utilidad sobre ventas.", "", null, false, [new("nov 26", null), new("Consulta", null)])]),
+        new FinancialPositionDocument(issuer, new DateOnly(2026, 12, 8),
+            new(Array.Empty<SistemaRocaMaya.Services.Resultados.SaldoCuentaReporte>(), 0m, 0m, 0m, 0m, 0m)),
+        new IncomeStatementDocument(issuer, "Diciembre 2026",
+            new(Array.Empty<SistemaRocaMaya.Services.Resultados.SaldoCuentaReporte>(), 0m, 0m, 0m, 0m), ["dic 26"],
+            [new(Array.Empty<SistemaRocaMaya.Services.Resultados.SaldoCuentaReporte>(), 0m, 0m, 0m, 0m)]),
+        new IncomeStatementDocument(issuer, "Noviembre – Diciembre 2026", fullIncome, ["nov 26", "dic 26"], [fullIncome, fullIncome]),
+        new FinancialPositionDocument(issuer, new DateOnly(2026, 12, 8), fullPosition)
+    };
+    Require(summaries.All(document => document.GenerateImages(settings).Count() == 1), "Los informes sintetizados caben en una página.");
     Console.WriteLine($"Documentos: PDF generado, {standard.Length} páginas en ambos modos y Carta vertical ({sw.Elapsed.TotalMilliseconds:F0} ms).");
 }
 

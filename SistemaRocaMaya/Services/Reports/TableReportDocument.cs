@@ -93,10 +93,9 @@ public class TableReportDocument(ReportIssuer issuer, string title, string perio
             }
 
             if (chart is not null)
-                foreach (var svg in chart.RenderPages(appearance))
-                    column.Item().PaddingTop(Report.SectionGapMm, Unit.Millimetre).ShowEntire()
-                        .AlignCenter().MaxWidth(Report.ChartSizesMm.Main[0], Unit.Millimetre)
-                        .Svg(svg).FitWidth();
+                column.Item().PaddingTop(Report.SectionGapMm, Unit.Millimetre).AlignCenter()
+                    .MaxWidth(Report.ChartSizesMm.Main[0], Unit.Millimetre)
+                    .Element(box => ReportCharts.Compose(box, appearance, chart, Report.ChartSizesMm.Main[0], Report.ChartSizesMm.Main[1]));
         });
 
         void ComposeHeader(IContainer cell, string label, bool numeric, bool centered = false)

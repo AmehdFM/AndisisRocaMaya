@@ -138,7 +138,7 @@ public class ReporteService : IReporteService
                             orderby movimiento.MovimientoCajaID
                             select new { factura.FacturaVentaID, factura.FacturaVentaCodigo, factura.FolioExterno, abono.Fecha, credito.ClienteID, abono.MontoTotal })
             .ToListAsync();
-        var clientesIds = facturas.Where(f => f.TipoPago == TipoPago.Credito).Select(f => f.ClienteID)
+        var clientesIds = facturas.Select(f => f.ClienteID)
             .Concat(abonos.Select(a => a.ClienteID)).OfType<int>().Distinct().ToArray();
         var clientes = await _context.Cliente.AsNoTracking().Where(c => clientesIds.Contains(c.ClienteID))
             .ToDictionaryAsync(c => c.ClienteID, c => c.Nombre);
@@ -151,7 +151,7 @@ public class ReporteService : IReporteService
             return porFactura[factura.FacturaVentaID]
                 .GroupBy(linea => new { linea.ProductoID, linea.Nombre, linea.PrecioUnitario })
                 .Select(grupo => new VentaSesion(factura.FacturaVentaID, factura.FacturaVentaCodigo ?? "", factura.Fecha,
-                    esCredito ? NombreCliente(factura.ClienteID) : "Consumidor final", grupo.Key.Nombre ?? "",
+                    factura.ClienteID is null ? "Consumidor final" : NombreCliente(factura.ClienteID), grupo.Key.Nombre ?? "",
                     grupo.Sum(linea => linea.Cantidad ?? 0), grupo.Key.PrecioUnitario,
                     grupo.Sum(linea => (linea.Subtotal ?? 0m) + (linea.Impuesto ?? 0m)),
                     esCredito ? "Crédito" : "Contado", factura.Total, factura.FolioExterno));

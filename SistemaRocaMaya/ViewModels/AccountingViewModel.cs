@@ -169,7 +169,11 @@ public partial class AccountingViewModel : ViewModelBase
         SelectedIndicator = ManagementIndicators.FirstOrDefault(indicator => indicator.Nombre == selectedName)
             ?? ManagementIndicators.FirstOrDefault();
         AppliedCriteria = $"{from:dd/MM/yyyy} – {to:dd/MM/yyyy}";
-        _buildReport = issuer => new FinancialIndicatorsDocument(issuer, from, to, current);
+        var summaries = ManagementIndicators.Select(indicator => new IndicatorSummary(
+            indicator.Nombre, indicator.Valor, indicator.Unidad, indicator.Explanation, indicator.Ideal,
+            indicator.Threshold, indicator.Nombre == "Endeudamiento total",
+            indicator.Months.Select(month => new IndicatorPoint(month.Label, month.Valor)).ToArray())).ToArray();
+        _buildReport = issuer => new FinancialIndicatorsDocument(issuer, from, to, summaries);
     }
 
     private async Task LoadJournalAsync(DateOnly month, DateOnly lastDay)
@@ -259,29 +263,22 @@ public partial class AccountingViewModel : ViewModelBase
             history.Add((previous, await _reporteService.ObtenerEstadoResultadosAsync(previous, previous.AddMonths(1).AddDays(-1))));
         }
         history.Add((month, income));
-        var chart = new ReportChart("Ingresos, gastos y utilidad neta",
-            history.Select(item => item.Month.ToString("MMM yy", Spanish)).ToArray(),
-            [new("Ingresos", history.Select(item => item.Report.Ingresos).ToArray()),
-                new("Gastos", history.Select(item => item.Report.Gastos).ToArray()),
-                new("Utilidad neta", history.Select(item => item.Report.UtilidadNeta).ToArray())]);
+        var months = history.Select(item => item.Month.ToString("MMM yy", Spanish)).ToArray();
+        var reports = history.Select(item => item.Report).ToArray();
+        var chart = FinancialCharts.Income(months, reports);
         var lines = AccountingReportPresentation.Income(income);
         IncomeStatement = income;
         IncomeChart = chart;
         ReplaceItems(IncomeLines, lines);
         AppliedCriteria = period;
-        _buildReport = issuer => new TableReportDocument(issuer, "Estado de resultados", period,
-            [new("Concepto", 3), new("Saldo", Numeric: true)], ToReportRows(lines),
-            notes: [$"Ingresos: {Money(income.Ingresos)}", $"Gastos: {Money(income.Gastos)}",
-                $"Utilidad neta: {Money(income.UtilidadNeta)}"], chart: chart);
+        _buildReport = issuer => new IncomeStatementDocument(issuer, period, income, months, reports);
     }
 
     private async Task LoadPositionAsync(DateOnly cutoff)
     {
         var position = await _reporteService.ObtenerSituacionFinancieraAsync(cutoff);
         var (assets, liabilities) = AccountingReportPresentation.Position(position);
-        var chart = new ReportChart("Activos, pasivos y patrimonio",
-            ["Total activos", "Total pasivos", "Total patrimonio"],
-            [new("Saldo", [position.Activos, position.Pasivos, position.Patrimonio])]);
+        var chart = FinancialCharts.Position(position);
         var relation = position.Diferencia == 0m ? "=" : "≠";
         var equation = $"{Money(position.Activos)} {relation} {Money(position.Pasivos)} + {Money(position.Patrimonio)}";
         ReplaceItems(AssetLines, assets);
@@ -290,15 +287,8 @@ public partial class AccountingViewModel : ViewModelBase
         PositionEquation = equation;
         var criteria = $"Corte al {cutoff:dd/MM/yyyy}";
         AppliedCriteria = criteria;
-        _buildReport = issuer => new TableReportDocument(issuer, "Estado de situación financiera", criteria,
-            [new("Cuenta", 3), new("Saldo", Numeric: true)], ToReportRows(assets.Concat(liabilities)),
-            notes: [$"Activos = Pasivos + Patrimonio · {equation}"], chart: chart);
+        _buildReport = issuer => new FinancialPositionDocument(issuer, cutoff, position);
     }
-
-    private static ReportRow[] ToReportRows(IEnumerable<AccountingReportLine> lines) =>
-        lines.Select(line => new ReportRow(
-            [$"{new string(' ', line.Level * 2)}{line.Concept}", line.Amount is decimal amount ? Money(amount) : ""],
-            IsTotal: line.Level < 2)).ToArray();
 }
 
 public sealed record CalendarMonth(int Number, string Name);

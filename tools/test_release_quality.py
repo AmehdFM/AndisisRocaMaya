@@ -279,10 +279,12 @@ class ReleaseQualityTests(unittest.TestCase):
         self.assertEqual(scroll.get("VerticalScrollBarVisibility"), "Auto")
         panels = list(scroll.find(WPF + "Grid").findall(WPF + "Border"))
         self.assertEqual(len(panels), 2)
-        for panel, source in zip(panels, ("BalanceBars", "OverdueBars")):
-            chart, customers = panel.iter(WPF + "ItemsControl")
-            self.assertEqual([chart.get("ItemsSource"), customers.get("ItemsSource")], [f"{{Binding {source}}}"] * 2)
-            self.assertEqual(chart.get("ItemTemplate"), "{StaticResource AgingBarTemplate}")
+        plot_tag = "{clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF}WpfPlot"
+        for panel, ranking in zip(panels, ("Balance", "Overdue")):
+            chart, = panel.iter(plot_tag)
+            customers, = panel.iter(WPF + "ItemsControl")
+            self.assertEqual(chart.get("DataContext"), f"{{Binding {ranking}Chart}}")
+            self.assertEqual(customers.get("ItemsSource"), f"{{Binding {ranking}Bars}}")
             self.assertEqual(customers.get("ItemTemplate"), "{StaticResource AgingCustomerRow}")
 
         key = "{http://schemas.microsoft.com/winfx/2006/xaml}Key"

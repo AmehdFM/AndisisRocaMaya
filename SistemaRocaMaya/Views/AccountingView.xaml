@@ -263,7 +263,7 @@
                             <TextBlock Text="{Binding IncomeStatement.UtilidadNeta, StringFormat='Utilidad neta · L {0:N2}'}" FontWeight="Bold" TextWrapping="Wrap" />
                         </UniformGrid>
                     </Border>
-                    <TextBlock Text="Ingresos, gastos y utilidad neta por mes" Style="{StaticResource AnalyticsChartTitle}"
+                    <TextBlock Text="{Binding IncomeChart.Title}" Style="{StaticResource AnalyticsChartTitle}"
                                Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
                     <scottPlot:WpfPlot DataContext="{Binding IncomeChart}" Height="{StaticResource RocaMaya.Chart.Sizes.MD.Height}"
                                        Loaded="Plot_Loaded" DataContextChanged="Plot_DataContextChanged" />
@@ -297,7 +297,7 @@
                             <TextBlock Text="{Binding PositionEquation}" Style="{StaticResource AnalyticsKpiValue}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="Activos, pasivos y patrimonio" Style="{StaticResource AnalyticsChartTitle}"
+                    <TextBlock Text="{Binding PositionChart.Title}" Style="{StaticResource AnalyticsChartTitle}"
                                Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
                     <scottPlot:WpfPlot DataContext="{Binding PositionChart}" Height="{StaticResource RocaMaya.Chart.Sizes.MD.Height}"
                                        Loaded="Plot_Loaded" DataContextChanged="Plot_DataContextChanged" />

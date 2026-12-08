@@ -9,6 +9,7 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="QuestPDF" Version="2026.9.2" />
+    <PackageReference Include="ScottPlot" Version="5.1.59" />
     <Compile Include="$(AppDirectory)/Assets/Generated/RocaMayaTokens.g.cs" />
     <Compile Include="$(AppDirectory)/Models/CodigoRegistro.cs" />
     <Compile Include="$(AppDirectory)/Models/CodigoVenta.cs" />
@@ -18,8 +19,21 @@
     <Compile Include="$(AppDirectory)/ViewModels/CashDenominationEntryViewModel.cs" />
     <Compile Include="$(AppDirectory)/Services/Reports/ReportAppearance.cs" />
     <Compile Include="$(AppDirectory)/Services/Reports/ReportChart.cs" />
+    <Compile Include="$(AppDirectory)/Services/Reports/ChartPlotter.cs" />
+    <Compile Include="$(AppDirectory)/Services/Reports/ReportCharts.cs" />
+    <Compile Include="$(AppDirectory)/Services/Reports/AgingRanking.cs" />
+    <Compile Include="$(AppDirectory)/Services/Reports/FinancialCharts.cs" />
     <Compile Include="$(AppDirectory)/Services/Reports/ReportDocument.cs" />
     <Compile Include="$(AppDirectory)/Services/Reports/TableReportDocument.cs" />
+    <Compile Include="$(AppDirectory)/Services/Reports/SummaryReportDocument.cs" />
+    <Compile Include="$(AppDirectory)/Services/Reports/FinancialIndicatorsDocument.cs" />
+    <Compile Include="$(AppDirectory)/Services/Reports/FinancialPositionDocument.cs" />
+    <Compile Include="$(AppDirectory)/Services/Reports/IncomeStatementDocument.cs" />
+    <Compile Include="$(AppDirectory)/Services/Reports/AgingSummaryDocument.cs" />
+    <Compile Include="$(AppDirectory)/Services/Resultados/ResultadosServicio.cs" />
+    <Compile Include="$(AppDirectory)/Models/TipoCuenta.cs" />
+    <Compile Include="$(AppDirectory)/Models/TipoPago.cs" />
+    <Compile Include="$(AppDirectory)/Models/NaturalezaCuenta.cs" />
     <Compile Include="$(AppDirectory)/Services/Reports/PdfExportService.cs" />
     <EmbeddedResource Include="$(AppDirectory)/Assets/ReportWordmark.svg"
                       LogicalName="SistemaRocaMaya.Assets.ReportWordmark.svg" />

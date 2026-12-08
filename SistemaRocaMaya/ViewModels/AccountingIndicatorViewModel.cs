@@ -1,3 +1,5 @@
+using SistemaRocaMaya.Services.Reports;
+
 namespace SistemaRocaMaya.ViewModels;
 
 public sealed record AccountingIndicatorViewModel(string Nombre, decimal? Valor, string Unidad,
@@ -41,3 +43,10 @@ public sealed record AccountingIndicatorViewModel(string Nombre, decimal? Valor,
 }
 
 public sealed record IndicatorMonth(string Label, decimal? Valor);
+
+public static class AccountingIndicatorChart
+{
+    public static ReportLine ToLine(this AccountingIndicatorViewModel indicator) => new(
+        indicator.Months.Select(month => month.Label).ToArray(), indicator.Months.Select(month => month.Valor).ToArray(),
+        indicator.Unidad, indicator.Threshold, indicator.Ideal);
+}
