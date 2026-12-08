@@ -232,6 +232,7 @@ public partial class PosViewModel : ViewModelBase
     [RelayCommand]
     public Task OpenCashAsync() => RunAsync(async () =>
     {
+        OpeningLimitAfterRejection = null;
         var configuration = await _configuracionService.ObtenerAsync();
         var employeeAllowed = configuration?.PermitirEmpleadoAbrirCaja == true;
         if (!IsManager && !employeeAllowed && !AutenticacionService.IsValidNumericCode(AuthorizationCode))
@@ -239,11 +240,30 @@ public partial class PosViewModel : ViewModelBase
             AuthorizationCode = "";
             throw new InvalidOperationException("La operación requiere un código de autorización válido.");
         }
+        var code = AuthorizationCode;
         await AuthorizeAsync(employeeAllowed);
-        ActiveCashSession = await _cajaService.AbrirAsync(OpeningAmount);
+        try
+        {
+            ActiveCashSession = await _cajaService.AbrirAsync(OpeningAmount, limitarAlSaldoContable: !IsManager);
+        }
+        catch (MontoAperturaExcedidoException error)
+        {
+            OpeningLimitAfterRejection = error.SaldoDisponible;
+            AuthorizationCode = code;
+            throw;
+        }
         OpeningAmount = 0m;
         StatusMessage = "Caja abierta.";
     });
+
+    internal decimal? OpeningLimitAfterRejection { get; private set; }
+
+    internal async Task<decimal?> PrepareEmployeeCashOpeningAsync()
+    {
+        decimal? available = null;
+        await RunAsync(async () => available = await _cajaService.ObtenerSaldoDisponibleAperturaAsync());
+        return available;
+    }
 
     internal async Task<bool> ValidateOpeningCodeAsync(string code) =>
         AutenticacionService.IsValidNumericCode(code) && await Authentication.ValidarCodigoAutorizacionAsync(code);

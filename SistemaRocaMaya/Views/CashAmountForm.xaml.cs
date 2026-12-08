@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using SistemaRocaMaya.Models;
 
 namespace SistemaRocaMaya.Views;
 
@@ -10,16 +11,19 @@ public partial class CashAmountForm : UserControl
 
     public CashAmountForm() => InitializeComponent();
 
-    internal void ConfigureClosing()
+    internal void SetOpeningLimit(decimal available) =>
+        AmountFeedback.AmountConstraint = amount => amount > available ? MontoAperturaExcedidoException.Mensaje(available) : null;
+
+    internal void ShowOpeningError(string message)
     {
-        FormTitle.Text = "Cerrar caja";
-        AmountLabel.Text = "Monto final (L)";
-        ConfirmButton.Content = "Cerrar caja";
+        AmountFeedback.ErrorMessage = message;
+        AmountBox.Focus();
     }
 
     private void Confirm_Click(object sender, RoutedEventArgs e)
     {
-        if (AmountFeedback.Validate() && AmountFeedback.ReadAmount() is decimal amount)
+        // The opening transaction checks the latest balance, even when the preview limit has changed.
+        if (AmountFeedback.Validate(checkAmountConstraint: false) && AmountFeedback.ReadAmount() is decimal amount)
             Confirmed?.Invoke(amount);
         else
             AmountBox.Focus();

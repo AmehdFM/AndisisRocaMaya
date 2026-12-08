@@ -173,7 +173,14 @@ public partial class PosView : UserControl
             if (authorization.ShowDialog() != true) return;
             viewModel.AuthorizationCode = authorization.AuthorizationCode;
         }
-        var dialog = new CashSessionWindow(isClosing: false, useManualAmount: !viewModel.IsManager)
+        if (!viewModel.IsManager)
+        {
+            if (await viewModel.PrepareEmployeeCashOpeningAsync() is decimal available)
+                new CashSessionWindow(viewModel, available) { Owner = Window.GetWindow(this) }.ShowDialog();
+            viewModel.AuthorizationCode = "";
+            return;
+        }
+        var dialog = new CashSessionWindow(isClosing: false)
         {
             Owner = Window.GetWindow(this)
         };

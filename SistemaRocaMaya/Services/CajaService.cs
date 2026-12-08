@@ -13,7 +13,7 @@ Métodos:
 - CajaService(AppDbContext context): Inicializa contexto para gestionar caja.
 - ObtenerSesionAbiertaAsync(): Consulta sesión actualmente abierta existente.
 - ObtenerSesionesAsync(DateOnly desde, DateOnly hasta): Lista sesiones dentro del período.
-- AbrirAsync(decimal montoInicial): Abre caja validando fondo inicial.
+- AbrirAsync: Abre caja validando fondo inicial y el saldo cuando corresponde.
 - RegistrarMovimientoAsync: Registra movimientos y permite operaciones administrativas sin sesión abierta.
 - ObtenerMovimientosAsync(int sesionCajaId, bool soloAbierta = false): Lista movimientos ordenados por sesión.
 - CalcularMontoEsperadoAsync(int sesionCajaId): Calcula efectivo inicial más movimientos.
@@ -44,8 +44,13 @@ public class CajaService : ICajaService
             .OrderByDescending(s => s.SesionCajaID).ToListAsync();
     }
 
+    public Task<decimal> ObtenerSaldoDisponibleAperturaAsync() => ObtenerSaldoDisponibleAperturaAsync(DateTime.Now);
+
+    private async Task<decimal> ObtenerSaldoDisponibleAperturaAsync(DateTime hasta) =>
+        Math.Max(0m, await _contabilidad.ObtenerSaldoCajaAsync(hasta));
+
     /* Abre caja validando fondo inicial. */
-    public Task<SesionCaja> AbrirAsync(decimal montoInicial) =>
+    public Task<SesionCaja> AbrirAsync(decimal montoInicial, bool limitarAlSaldoContable = false) =>
         OperacionDatos.EjecutarAsync(_context, async () =>
         {
             if (montoInicial < 0 || decimal.Round(montoInicial, 2) != montoInicial)
@@ -53,6 +58,11 @@ public class CajaService : ICajaService
             if (await _context.SesionCaja.AnyAsync(s => s.Estado == EstadoSesionCaja.Abierta))
                 throw new InvalidOperationException("Ya hay una caja abierta.");
             var ahora = DateTime.Now;
+            if (limitarAlSaldoContable)
+            {
+                var disponible = await ObtenerSaldoDisponibleAperturaAsync(ahora);
+                if (montoInicial > disponible) throw new MontoAperturaExcedidoException(disponible);
+            }
             var fecha = DateOnly.FromDateTime(ahora);
             var sesion = new SesionCaja
             {

@@ -11,7 +11,7 @@
         <Border Style="{StaticResource ModalHeader}">
             <DockPanel>
                 <Image DockPanel.Dock="Right" Source="{StaticResource ReportWordmark}" Style="{StaticResource ModalWordmark}" />
-                <TextBlock x:Name="FormTitle" Text="Abrir caja" Style="{StaticResource ModalTitle}" />
+                <TextBlock Text="Abrir caja" Style="{StaticResource ModalTitle}" />
             </DockPanel>
         </Border>
         <StackPanel Grid.Row="1" Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">

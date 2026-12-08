@@ -23,6 +23,7 @@ public sealed class FieldFeedback : ContentControl
         nameof(Placeholder), typeof(string), typeof(FieldFeedback), new PropertyMetadata(""));
 
     private FieldRule _rule;
+    internal Func<decimal, string?>? AmountConstraint { get; set; }
 
     public FieldRule Rule
     {
@@ -99,7 +100,8 @@ public sealed class FieldFeedback : ContentControl
 
     private void ClearError(object sender, TextChangedEventArgs e)
     {
-        if (Rule != FieldRule.None) ErrorMessage = null;
+        if (Rule != FieldRule.None)
+            ErrorMessage = AmountConstraint is { } constraint && ReadAmount() is decimal amount ? constraint(amount) : null;
     }
 
     private void ValidateOnBlur(object sender, KeyboardFocusChangedEventArgs e)
@@ -146,7 +148,7 @@ public sealed class FieldFeedback : ContentControl
         return false;
     }
 
-    public bool Validate()
+    public bool Validate(bool checkAmountConstraint = true)
     {
         if (!IsVisible || !IsEnabled || Rule == FieldRule.None) return true;
         if (Content is DatePicker date && Rule == FieldRule.Required)
@@ -166,12 +168,12 @@ public sealed class FieldFeedback : ContentControl
             FieldRule.Email => ProveedorService.EmailError(text),
             FieldRule.Quantity => CustomerFields.DigitsOnly(text) && int.TryParse(text, out var quantity) && quantity > 0
                 ? null : "Ingrese una cantidad mayor que cero.",
-            _ => ValidateAmount(box)
+            _ => ValidateAmount(box, checkAmountConstraint)
         };
         return ErrorMessage is null;
     }
 
-    private string? ValidateAmount(TextBox box)
+    private string? ValidateAmount(TextBox box, bool checkAmountConstraint)
     {
         if (box.Text.Length == 0)
             return Rule is FieldRule.OptionalCost or FieldRule.OptionalSalePrice ? null : "Este campo es obligatorio.";
@@ -180,7 +182,7 @@ public sealed class FieldFeedback : ContentControl
                 ? null : "Ingrese un porcentaje entre 0 y 100.";
         if (!ProductoService.TryParseAmount(box.Text, out var amount)) return "Ingrese un número con hasta dos decimales.";
         if ((Rule is FieldRule.SalePrice or FieldRule.OptionalSalePrice) && amount <= 0) return "Ingrese un precio mayor que cero.";
-        return null;
+        return checkAmountConstraint ? AmountConstraint?.Invoke(amount) : null;
     }
 
     internal decimal? ReadAmount() => Content is TextBox box && ProductoService.TryParseAmount(box.Text, out var amount)

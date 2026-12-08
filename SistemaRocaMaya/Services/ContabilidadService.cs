@@ -75,6 +75,18 @@ public class ContabilidadService : IContabilidadService
             .OrderBy(cuenta => cuenta.ClavePlan).ToListAsync();
     }
 
+    public async Task<decimal> ObtenerSaldoCajaAsync(DateTime hasta)
+    {
+        var cuentaId = await _context.CuentaContable.Where(cuenta => cuenta.ClavePlan == CuentaCaja)
+            .Select(cuenta => (int?)cuenta.CuentaContableID).SingleOrDefaultAsync()
+            ?? throw new InvalidOperationException("No se encontró la cuenta contable Caja.");
+        var movimientos = await (from detalle in _context.AsientoContableDetalle
+                                 join asiento in _context.AsientoContable on detalle.AsientoContableID equals asiento.AsientoContableID
+                                 where detalle.CuentaContableID == cuentaId && asiento.Fecha <= hasta
+                                 select new { detalle.Debe, detalle.Haber }).ToListAsync();
+        return movimientos.Sum(detalle => (detalle.Debe ?? 0m) - (detalle.Haber ?? 0m));
+    }
+
     /* Registra cuenta contable previamente validada. */
     public Task<CuentaContable> CrearCuentaAsync(CuentaContable cuenta) =>
         OperacionDatos.EjecutarAsync(_context, async () =>
