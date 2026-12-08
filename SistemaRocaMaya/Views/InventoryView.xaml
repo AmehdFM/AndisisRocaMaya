@@ -159,7 +159,7 @@
                     <Button Style="{StaticResource ModuleFilterButton}" Content="Imprimir" Command="{Binding PrintKardexCommand}" />
                 </StackPanel>
             </WrapPanel>
-            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProductKardex}"
+            <ContentControl x:Name="KardexTable" Content="{Binding}" ContentTemplate="{StaticResource ProductKardex}"
                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
         </DockPanel>
         <DockPanel Visibility="{Binding ShowProductCatalog, Converter={StaticResource BoolVisibility}}"
@@ -195,8 +195,12 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </DockPanel>
-                <views:ProductEditForm Grid.Column="1" x:Name="ProductEditor" Visibility="Collapsed"
-                                       Saved="ProductEditor_Closed" Cancelled="ProductEditor_Closed" />
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <views:ProductEditForm x:Name="ProductEditor" Visibility="Collapsed"
+                                           Saved="ProductEditor_Saved" Cancelled="ProductEditor_Closed" />
+                    <views:SaveConfirmationCard x:Name="ProductSavedCard" Grid.Row="1" />
+                </Grid>
             </Grid>
         </DockPanel>
     </Grid>

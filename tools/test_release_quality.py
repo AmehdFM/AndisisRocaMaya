@@ -21,16 +21,16 @@ class ReleaseQualityTests(unittest.TestCase):
     def test_management_contact_fields_use_inline_validation_and_placeholders(self):
         feedback = "{clr-namespace:SistemaRocaMaya.Views}FieldFeedback"
         forms = {
-            "CustomerEditForm.xaml": (1, 1),
-            "SupplierFields.xaml": (1, 1),
-            "ProductEditForm.xaml": (1, 0),
-            "SettingsView.xaml": (1, 1),
+            "CustomerEditForm.xaml": ("Juan Pérez", 1),
+            "SupplierFields.xaml": ("Juan Pérez", 1),
+            "ProductEditForm.xaml": ("coca cola 100 ml", 0),
+            "SettingsView.xaml": ("Juan Pérez", 1),
         }
-        for filename, (names, phones) in forms.items():
+        for filename, (name, phones) in forms.items():
             view = Xml.parse(VIEWS / filename).getroot()
             fields = [node for node in view.iter(feedback)]
             self.assertEqual([node.get("Placeholder") for node in fields if node.get("Rule") == "Name"],
-                             ["Juan Pérez"] * names, filename)
+                             [name], filename)
             self.assertEqual([node.get("Placeholder") for node in fields if node.get("Rule") == "Phone"],
                              ["00000000"] * phones, filename)
 
@@ -96,7 +96,10 @@ class ReleaseQualityTests(unittest.TestCase):
         for view in (purchases, suppliers):
             self.assertNotIn("Ver productos", [node.get("Content") for node in view.iter(WPF + "Button")])
         self.assertFalse(list(suppliers.iter(WPF + "DataGrid")))
-        editor = next(node for node in suppliers.iter(WPF + "DockPanel") if node.get("Grid.Column") == "1")
+        supplier_panel = next(node for node in suppliers.iter(WPF + "Grid") if node.get("Grid.Column") == "1")
+        editor = supplier_panel.find(WPF + "DockPanel")
+        card = supplier_panel.find("{clr-namespace:SistemaRocaMaya.Views}SaveConfirmationCard")
+        self.assertEqual(card.get("Grid.Row"), "1")
         self.assertEqual([node.get("Content") for node in editor.iter(WPF + "Button")], ["Guardar"])
 
     def test_accounting_keeps_report_filters_actions_and_tables(self):
@@ -169,7 +172,6 @@ class ReleaseQualityTests(unittest.TestCase):
         view_namespace = "{clr-namespace:SistemaRocaMaya.Views}"
         customers = Xml.parse(VIEWS / "CustomersView.xaml")
         customer_editor, = customers.iter(view_namespace + "CustomerEditForm")
-        self.assertEqual(customer_editor.get("Grid.Column"), "1")
         self.assertEqual(customer_editor.get("Visibility"), "Collapsed")
         customer_dialog = Xml.parse(VIEWS / "CustomerEditWindow.xaml").getroot()
         self.assertEqual(customer_dialog.tag, WPF + "Window")
@@ -179,10 +181,14 @@ class ReleaseQualityTests(unittest.TestCase):
         catalog = next(node for node in inventory.iter(WPF + "DockPanel")
                        if any(child.get("Content") == "Productos" for child in node))
         editor = next(catalog.iter(view_namespace + "ProductEditForm"))
-        self.assertEqual(editor.get("Grid.Column"), "1")
         self.assertEqual(editor.get("Visibility"), "Collapsed")
-        customer_grid = next(node for node in customers.iter(WPF + "Grid") if customer_editor in list(node))
-        product_grid = next(node for node in catalog.iter(WPF + "Grid") if editor in list(node))
+        customer_panel = next(node for node in customers.iter(WPF + "Grid") if customer_editor in list(node))
+        product_panel = next(node for node in catalog.iter(WPF + "Grid") if editor in list(node))
+        for panel in (customer_panel, product_panel):
+            self.assertEqual(panel.get("Grid.Column"), "1")
+            self.assertEqual(panel.find(view_namespace + "SaveConfirmationCard").get("Grid.Row"), "1")
+        customer_grid = next(node for node in customers.iter(WPF + "Grid") if customer_panel in list(node))
+        product_grid = next(node for node in catalog.iter(WPF + "Grid") if product_panel in list(node))
         columns = WPF + "Grid.ColumnDefinitions"
         self.assertEqual([column.get("Width") for column in customer_grid.find(columns)], ["2*", "3*"])
         self.assertEqual([column.get("Width") for column in product_grid.find(columns)], ["2*", "3*"])

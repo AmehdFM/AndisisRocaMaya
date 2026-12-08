@@ -53,6 +53,12 @@ public partial class InventoryView : UserControl
         ProductEditor.Visibility = Visibility.Visible;
     }
 
+    private void ProductEditor_Saved(object? sender, EventArgs e)
+    {
+        ProductEditor_Closed(sender, e);
+        if (DataContext is InventoryViewModel viewModel) ProductSavedCard.Show(viewModel.SaveConfirmation);
+    }
+
     private void ProductEditor_Closed(object? sender, EventArgs e)
     {
         ProductCatalogList.SetCurrentValue(ListBox.SelectedItemProperty, null);

@@ -49,7 +49,7 @@
                             <TextBlock Text="Producto" FontWeight="SemiBold" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
                             <StackPanel IsEnabled="{Binding HasSupplier}">
                                 <views:FieldFeedback x:Name="ProductFeedback">
-                                    <ComboBox ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}"
+                                    <ComboBox x:Name="PurchaseProductPicker" ItemsSource="{Binding Products}" SelectedItem="{Binding SelectedProduct}"
                                               DisplayMemberPath="Nombre" AutomationProperties.Name="Producto" SelectionChanged="PurchaseSelection_Changed" />
                                 </views:FieldFeedback>
                                 <Button Content="+ Crear producto" Style="{StaticResource ModuleFilterButton}" HorizontalAlignment="Right"
@@ -77,15 +77,16 @@
                                     </views:FieldFeedback>
                                 </StackPanel>
                             </Border>
-                            <Button HorizontalAlignment="Right" Content="Agregar al carrito" Click="AddToCart_Click"
+                            <Button x:Name="AddToCartButton" HorizontalAlignment="Right" Content="Agregar al carrito" Click="AddToCart_Click"
                                     Style="{StaticResource ModuleFilterPrimaryButton}"
                                     Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
                         </StackPanel>
                     </ScrollViewer>
-                    <Grid Grid.Column="1">
+                    <Grid x:Name="PurchaseCartPanel" Grid.Column="1">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <WrapPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
@@ -104,7 +105,7 @@
                             </StackPanel>
                         </WrapPanel>
                         <views:FieldFeedback Grid.Row="1" x:Name="CartFeedback">
-                            <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding ProductRows}"
+                            <DataGrid x:Name="PurchaseCartGrid" Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding ProductRows}"
                                       AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
                                       CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False"
                                       CanUserResizeColumns="False" CanUserResizeRows="False" CanUserSortColumns="False"
@@ -142,13 +143,14 @@
                         <Border Grid.Row="2" Margin="0,10,0,0" Padding="0,8,0,0" BorderThickness="0,1,0,0"
                                 BorderBrush="{StaticResource RocaMaya.Color.Border.Control.Brush}">
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Content="Comprar" Click="Buy_Click"
+                                <Button x:Name="BuyButton" DockPanel.Dock="Right" Content="Comprar" Click="Buy_Click"
                                         Style="{StaticResource CatalogPrimaryButton}" Margin="12,0,0,0" />
-                                <TextBlock DockPanel.Dock="Right" Text="{Binding PurchaseTotalText}" FontSize="15" FontWeight="Bold"
+                                <TextBlock x:Name="PurchaseTotalLabel" DockPanel.Dock="Right" Text="{Binding PurchaseTotalText}" FontSize="15" FontWeight="Bold"
                                            VerticalAlignment="Center" Foreground="{StaticResource RocaMaya.Color.Text.Heading.Brush}" />
                                 <TextBlock Text="Total de compra" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
                             </DockPanel>
                         </Border>
+                        <views:SaveConfirmationCard x:Name="PurchaseProductSavedCard" Grid.Row="3" />
                     </Grid>
                 </Grid>
             </TabItem>
@@ -171,19 +173,19 @@
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                             <TextBlock Text="Producto" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.XS.EndThickness}" />
-                            <ComboBox ItemsSource="{Binding ReportProducts}" SelectedItem="{Binding SelectedReportProduct}"
+                            <ComboBox x:Name="HistoryProductPicker" ItemsSource="{Binding ReportProducts}" SelectedItem="{Binding SelectedReportProduct}"
                                       DisplayMemberPath="Name" Width="190" AutomationProperties.Name="Producto" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                             <TextBlock Text="Desde" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.XS.EndThickness}" />
                             <views:FieldFeedback Rule="Required">
-                                <DatePicker AutomationProperties.Name="Desde" SelectedDate="{Binding ReportStartDate}" Width="125" />
+                                <DatePicker x:Name="HistoryStartPicker" AutomationProperties.Name="Desde" SelectedDate="{Binding ReportStartDate}" Width="125" />
                             </views:FieldFeedback>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                             <TextBlock Text="Hasta" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.XS.EndThickness}" />
                             <views:FieldFeedback Rule="Required">
-                                <DatePicker AutomationProperties.Name="Hasta" SelectedDate="{Binding ReportEndDate}" Width="125" />
+                                <DatePicker x:Name="HistoryEndPicker" AutomationProperties.Name="Hasta" SelectedDate="{Binding ReportEndDate}" Width="125" />
                             </views:FieldFeedback>
                         </StackPanel>
                         <Button Style="{StaticResource ModuleFilterButton}" Content="Exportar PDF" Command="{Binding ExportPurchaseReportCommand}"

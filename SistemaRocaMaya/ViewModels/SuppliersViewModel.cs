@@ -22,6 +22,7 @@ public partial class SuppliersViewModel : ViewModelBase
     private Proveedor _editedSupplier = ModelFactory.CrearProveedor();
 
     public ObservableCollection<Proveedor> Suppliers { get; } = [];
+    internal string? SaveConfirmation { get; private set; }
 
     private IReadOnlyList<Proveedor> _supplierCatalog = [];
 
@@ -62,13 +63,13 @@ public partial class SuppliersViewModel : ViewModelBase
     public Task SaveAsync() => RunAsync(async () =>
     {
         RequireManager();
-        if (EditedSupplier.ProveedorID == 0)
-            await _proveedorService.CrearAsync(EditedSupplier);
-        else
-            await _proveedorService.ActualizarAsync(EditedSupplier);
+        SaveConfirmation = null;
+        var isNew = EditedSupplier.ProveedorID == 0;
+        var saved = isNew ? await _proveedorService.CrearAsync(EditedSupplier)
+            : await _proveedorService.ActualizarAsync(EditedSupplier);
         await RefreshAsync();
         if (SelectedSupplier is null) EditedSupplier = ModelFactory.CrearProveedor();
-        StatusMessage = "Proveedor guardado.";
+        SaveConfirmation = $"El proveedor {saved.Nombre} de código {saved.ProveedorCodigo} ha sido {(isNew ? "creado" : "actualizado")} con éxito.";
     });
 
     /* Actualiza proveedores usando filtro actual. */

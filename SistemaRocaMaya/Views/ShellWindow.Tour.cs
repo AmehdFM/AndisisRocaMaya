@@ -72,12 +72,25 @@ public partial class ShellWindow
             await MoveTourAsync(-1);
     }
 
-    private Task MoveTourAsync(int direction)
+    private async Task MoveTourAsync(int direction)
     {
-        if (_viewModel.IsEmployee) return MoveEmployeeTourAsync(direction);
+        if (_viewModel.IsEmployee)
+        {
+            await MoveEmployeeTourAsync(direction);
+            return;
+        }
 
+        if (_movingManagerTour) return;
+        _movingManagerTour = true;
         _tourIndex += direction;
-        return ShowManagerTourStepAsync();
+        try
+        {
+            await ShowManagerTourStepAsync();
+        }
+        finally
+        {
+            _movingManagerTour = false;
+        }
     }
 
     private async Task<bool> OpenTourSectionIfNeededAsync(string section)
@@ -110,7 +123,7 @@ public partial class ShellWindow
             AutomationProperties.SetName(TourDestinationButton, $"Abrir {tab}");
         else if (spotlight is ListBoxItem item && ItemsControl.ItemsControlFromItemContainer(item) != NavigationList)
             AutomationProperties.SetName(TourDestinationButton, "Seleccionar tarjeta");
-        else if (spotlight is Button { Content: string label } && _viewModel.IsEmployee)
+        else if (spotlight is Button { Content: string label } && IsTourAction(spotlight))
             AutomationProperties.SetName(TourDestinationButton, $"{label} en el recorrido");
 
         TourPreviousButton.Visibility = _tourIndex > 0 && spotlight is not null
@@ -133,7 +146,7 @@ public partial class ShellWindow
 
     private async void TourContinue_Click(object sender, RoutedEventArgs e)
     {
-        if (_tourSpotlight is null) return;
+        if (_tourSpotlight is null || _movingManagerTour) return;
 
         var count = _viewModel.IsEmployee ? EmployeeTourSteps.Length : ManagerTourSteps.Length;
         if (_tourIndex + 1 == count)
@@ -191,7 +204,8 @@ public partial class ShellWindow
     }
 
     private bool IsTourAction(FrameworkElement? spotlight) =>
-        spotlight is ListBoxItem or TabItem || (_viewModel.IsEmployee && spotlight is Button);
+        spotlight is ListBoxItem or TabItem || (spotlight is Button &&
+            (_viewModel.IsEmployee || ManagerTourSteps[_tourIndex].AdvanceOnClick));
 
     private void BlockTourContextMenu(object sender, ContextMenuEventArgs e) => e.Handled = true;
 
@@ -262,6 +276,7 @@ public partial class ShellWindow
         if (_tour is not { } tour) return;
         _tour = null;
         _tourSpotlight = null;
+        ClearManagerTourPreview();
         ShellLayout.LayoutUpdated -= RefreshTourSpotlight;
         PreviewGotKeyboardFocus -= KeepTourFocus;
         ContextMenuOpening -= BlockTourContextMenu;

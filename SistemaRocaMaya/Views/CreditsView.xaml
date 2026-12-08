@@ -12,7 +12,7 @@
                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding Value}" Foreground="{StaticResource RocaMaya.Color.Text.Secondary.Brush}" />
                     </StackPanel>
-                    <Button Grid.Column="1" Content="Ver movimientos" Style="{StaticResource ModuleFilterButton}"
+                    <Button x:Name="AgingMovementsButton" Grid.Column="1" Content="Ver movimientos" Style="{StaticResource ModuleFilterButton}"
                             Click="AgingDetails_Click" VerticalAlignment="Center"
                             AutomationProperties.Name="{Binding Name, StringFormat='Ver movimientos de {0}'}" />
                 </Grid>
@@ -75,7 +75,7 @@
                                        Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}"
                                        FontWeight="SemiBold" TextWrapping="Wrap" />
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                <ItemsControl ItemsSource="{Binding CustomerInvoices}">
+                                <ItemsControl x:Name="ManagerCreditInvoices" ItemsSource="{Binding CustomerInvoices}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Border Style="{StaticResource ModuleRecordCard}">
@@ -108,7 +108,7 @@
                                                             <DataGridTextColumn Header="Total" Binding="{Binding Total, StringFormat='L {0:N2}'}" Width="Auto" ElementStyle="{StaticResource ModuleCellNumber}" HeaderStyle="{StaticResource ModuleRightGridHeader}" />
                                                         </DataGrid.Columns>
                                                     </DataGrid>
-                                                    <Expander Header="Abonos registrados" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
+                                                    <Expander x:Name="RegisteredPayments" Header="Abonos registrados" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
                                                         <DataGrid Style="{StaticResource ModuleDataGrid}" ItemsSource="{Binding Abonos}"
                                                                   AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
                                                                   HeadersVisibility="Column" RowHeaderWidth="0">
@@ -229,23 +229,23 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border Style="{StaticResource ModuleRecordCard}" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                            <Border x:Name="AgingBalancePanel" Style="{StaticResource ModuleRecordCard}" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                                 <StackPanel>
                                     <TextBlock Text="{Binding BalanceChart.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                     <TextBlock Text="{Binding BalanceChart.Subtitle}" TextWrapping="Wrap" />
                                     <scottPlot:WpfPlot DataContext="{Binding BalanceChart}" Height="{StaticResource RocaMaya.Chart.Sizes.MD.Height}"
                                                        Loaded="Plot_Loaded" DataContextChanged="Plot_DataContextChanged" />
-                                    <ItemsControl ItemsSource="{Binding BalanceBars}" ItemTemplate="{StaticResource AgingCustomerRow}"
+                                    <ItemsControl x:Name="AgingBalanceCustomers" ItemsSource="{Binding BalanceBars}" ItemTemplate="{StaticResource AgingCustomerRow}"
                                                   AutomationProperties.Name="Clientes con mayor saldo pendiente" />
                                 </StackPanel>
                             </Border>
-                            <Border Grid.Column="1" Style="{StaticResource ModuleRecordCard}" Margin="0">
+                            <Border x:Name="AgingOverduePanel" Grid.Column="1" Style="{StaticResource ModuleRecordCard}" Margin="0">
                                 <StackPanel>
                                     <TextBlock Text="{Binding OverdueChart.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                     <TextBlock Text="{Binding OverdueChart.Subtitle}" TextWrapping="Wrap" />
                                     <scottPlot:WpfPlot DataContext="{Binding OverdueChart}" Height="{StaticResource RocaMaya.Chart.Sizes.MD.Height}"
                                                        Loaded="Plot_Loaded" DataContextChanged="Plot_DataContextChanged" />
-                                    <ItemsControl ItemsSource="{Binding OverdueBars}" ItemTemplate="{StaticResource AgingCustomerRow}"
+                                    <ItemsControl x:Name="AgingOverdueCustomers" ItemsSource="{Binding OverdueBars}" ItemTemplate="{StaticResource AgingCustomerRow}"
                                                   AutomationProperties.Name="Clientes con mayor atraso" />
                                 </StackPanel>
                             </Border>

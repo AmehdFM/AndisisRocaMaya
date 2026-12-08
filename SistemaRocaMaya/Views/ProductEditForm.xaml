@@ -19,7 +19,7 @@
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
                 <TextBlock Text="Nombre:" Margin="0,0,0,4" Foreground="{StaticResource RocaMayaTextSecondaryBrush}" />
-                <views:FieldFeedback x:Name="NameFeedback" Rule="Name" Placeholder="Juan Pérez">
+                <views:FieldFeedback x:Name="NameFeedback" Rule="Name" Placeholder="coca cola 100 ml">
                     <TextBox x:Name="NameInput" Text="{Binding EditedProduct.Nombre, UpdateSourceTrigger=PropertyChanged}"
                              AutomationProperties.Name="Nombre" />
                 </views:FieldFeedback>

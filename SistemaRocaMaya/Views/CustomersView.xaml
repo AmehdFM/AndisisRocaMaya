@@ -4,7 +4,7 @@
              xmlns:views="clr-namespace:SistemaRocaMaya.Views">
     <DockPanel Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
         <ContentControl DockPanel.Dock="Top" Style="{StaticResource ModulePageHeader}" Content="Clientes" />
-        <TextBlock DockPanel.Dock="Bottom" x:Name="Status" Text="{Binding StatusMessage, NotifyOnTargetUpdated=True}" TextWrapping="Wrap"
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}" TextWrapping="Wrap"
                    AutomationProperties.LiveSetting="Polite" />
         <Grid>
             <Grid IsEnabled="{Binding IsBusy, Converter={StaticResource NotBusy}}">
@@ -35,11 +35,13 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </DockPanel>
-                <views:CustomerEditForm x:Name="CustomerEditor" Grid.Column="1" Visibility="Collapsed"
-                                        Saved="CustomerEditor_Saved" Cancelled="CustomerEditor_Cancelled" />
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <views:CustomerEditForm x:Name="CustomerEditor" Visibility="Collapsed"
+                                            Saved="CustomerEditor_Saved" Cancelled="CustomerEditor_Cancelled" />
+                    <views:SaveConfirmationCard x:Name="CustomerSavedCard" Grid.Row="1" />
+                </Grid>
             </Grid>
-            <views:SuccessToast x:Name="CustomerSavedToast" Panel.ZIndex="1"
-                                HorizontalAlignment="Right" VerticalAlignment="Top" />
         </Grid>
     </DockPanel>
 </UserControl>

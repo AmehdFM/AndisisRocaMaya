@@ -51,6 +51,7 @@ public partial class InventoryViewModel : ViewModelBase
 
     public ObservableCollection<Proveedor> SupplierOptions { get; } = [];
     public Producto? LastSavedProduct { get; private set; }
+    internal string? SaveConfirmation { get; private set; }
     private readonly IInventarioService _inventarioService;
     private readonly IReporteService _reporteService;
     private readonly IConfiguracionService _configuracionService;
@@ -82,6 +83,21 @@ public partial class InventoryViewModel : ViewModelBase
         _inventarioService = inventarioService;
         _reporteService = reporteService;
         _configuracionService = configuracionService;
+    }
+
+    internal InventoryViewModel CreateTourPreview(bool isNew)
+    {
+        var preview = new InventoryViewModel(_productoService, _inventarioService, _reporteService,
+            _configuracionService, _proveedorService, Authentication);
+        ReplaceItems(preview.SupplierOptions, SupplierOptions);
+        if (isNew)
+            preview.New();
+        else
+            preview.Edit(SelectedProduct ?? Products.FirstOrDefault() ?? new Producto
+            {
+                ProductoID = -1, Nombre = "Producto de ejemplo", Cantidad = 0
+            });
+        return preview;
     }
 
     /* Carga productos usando filtro actual. */
@@ -142,13 +158,13 @@ public partial class InventoryViewModel : ViewModelBase
     {
         RequireManager();
         ProductError = null;
+        SaveConfirmation = null;
         LastSavedProduct = null;
+        var isNew = EditedProduct.ProductoID == 0;
         try
         {
-            if (EditedProduct.ProductoID == 0)
-                LastSavedProduct = await _productoService.CrearAsync(EditedProduct, costText, priceText);
-            else
-                LastSavedProduct = await _productoService.ActualizarAsync(EditedProduct);
+            LastSavedProduct = isNew ? await _productoService.CrearAsync(EditedProduct, costText, priceText)
+                : await _productoService.ActualizarAsync(EditedProduct);
         }
         catch (ProductFieldException exception)
         {
@@ -157,7 +173,7 @@ public partial class InventoryViewModel : ViewModelBase
         }
         EditedProduct = ModelFactory.CrearProducto();
         await RefreshAsync();
-        StatusMessage = "Producto guardado.";
+        SaveConfirmation = $"El producto {LastSavedProduct.Nombre} de código {LastSavedProduct.CodigoVisible} ha sido {(isNew ? "creado" : "actualizado")} con éxito.";
     });
 
     /* Carga capas y movimientos seleccionados. */

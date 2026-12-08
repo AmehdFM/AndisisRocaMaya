@@ -7,11 +7,7 @@ namespace SistemaRocaMaya.Views;
 
 public partial class CustomersView : UserControl
 {
-    public CustomersView()
-    {
-        InitializeComponent();
-        Status.TargetUpdated += (_, _) => Status.Visibility = Visibility.Visible;
-    }
+    public CustomersView() => InitializeComponent();
 
     private void Add_Click(object sender, RoutedEventArgs e)
     {
@@ -43,7 +39,7 @@ public partial class CustomersView : UserControl
     private void CustomerEditor_Saved(object? sender, EventArgs e)
     {
         CloseEditor();
-        if (DataContext is CustomersViewModel viewModel) ShowSavedToast(viewModel);
+        if (DataContext is CustomersViewModel viewModel) CustomerSavedCard.Show(viewModel.SaveConfirmation);
     }
 
     private void CustomerEditor_Cancelled(object? sender, EventArgs e) => CloseEditor();
@@ -52,11 +48,5 @@ public partial class CustomersView : UserControl
     {
         CustomerList.SetCurrentValue(ListBox.SelectedItemProperty, null);
         CustomerEditor.Visibility = Visibility.Collapsed;
-    }
-
-    private void ShowSavedToast(CustomersViewModel viewModel)
-    {
-        Status.Visibility = Visibility.Collapsed;
-        CustomerSavedToast.Show(viewModel.StatusMessage);
     }
 }

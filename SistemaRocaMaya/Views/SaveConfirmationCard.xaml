@@ -1,19 +1,14 @@
-<UserControl x:Class="SistemaRocaMaya.Views.SuccessToast"
+<UserControl x:Class="SistemaRocaMaya.Views.SaveConfirmationCard"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Visibility="Collapsed" Focusable="False"
-             MinWidth="{StaticResource RocaMaya.Toast.MinWidth}" MaxWidth="{StaticResource RocaMaya.Toast.PreferredMaxWidth}"
-             MinHeight="{StaticResource RocaMaya.Toast.MinHeight}">
-    <Border Background="{StaticResource RocaMaya.Color.Surface.Default.Brush}"
+             Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
+    <Border Background="{StaticResource RocaMaya.Color.Status.Success.Soft.Brush}"
             CornerRadius="{StaticResource RocaMaya.Toast.Radius.CornerRadius}"
             BorderThickness="{StaticResource RocaMaya.Geometry.Border.Semantic.StartThickness}"
             BorderBrush="{StaticResource RocaMaya.Color.Status.Success.Base.Brush}"
             Padding="{StaticResource RocaMaya.Toast.Padding.Thickness}">
         <DockPanel>
-            <Button DockPanel.Dock="Right" Click="Dismiss_Click" VerticalAlignment="Top"
-                    Style="{StaticResource CatalogIconButton}" ToolTip="Cerrar aviso" AutomationProperties.Name="Cerrar aviso">
-                <Geometry>M 6,6 L 18,18 M 18,6 L 6,18</Geometry>
-            </Button>
             <Viewbox DockPanel.Dock="Left" Width="{StaticResource RocaMaya.Icon.Size.MD}"
                      VerticalAlignment="Top" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                 <Canvas Width="{StaticResource RocaMaya.Icon.ViewBox}" Height="{StaticResource RocaMaya.Icon.ViewBox}">

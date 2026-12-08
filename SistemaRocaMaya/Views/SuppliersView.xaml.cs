@@ -24,13 +24,19 @@ public partial class SuppliersView : UserControl
         if (DataContext is not SuppliersViewModel { IsManager: true, IsBusy: false } viewModel) return;
         viewModel.New();
         if (new SupplierEditWindow(viewModel) { Owner = Window.GetWindow(this) }.ShowDialog() == true)
-            SupplierSaved?.Invoke(this, EventArgs.Empty);
+            ShowSavedSupplier(viewModel);
     }
 
     private async void SaveSupplier_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is not SuppliersViewModel { IsManager: true, IsBusy: false, SelectedSupplier: not null } viewModel || !FieldFeedback.ValidateAll(this)) return;
         await viewModel.SaveAsync();
-        if (viewModel.LastOperationSucceeded) SupplierSaved?.Invoke(this, EventArgs.Empty);
+        if (viewModel.LastOperationSucceeded) ShowSavedSupplier(viewModel);
+    }
+
+    private void ShowSavedSupplier(SuppliersViewModel viewModel)
+    {
+        SupplierSavedCard.Show(viewModel.SaveConfirmation);
+        SupplierSaved?.Invoke(this, EventArgs.Empty);
     }
 }

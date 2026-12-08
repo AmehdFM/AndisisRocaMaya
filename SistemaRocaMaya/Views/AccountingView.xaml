@@ -63,21 +63,21 @@
                 <StackPanel Orientation="Horizontal" Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Resumen contable'}">
                     <TextBlock Text="Desde" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                     <views:FieldFeedback Rule="Required" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
-                        <DatePicker AutomationProperties.Name="Desde" SelectedDate="{Binding StartDate}" Width="130" />
+                        <DatePicker x:Name="IndicatorStartPicker" AutomationProperties.Name="Desde" SelectedDate="{Binding StartDate}" Width="130" />
                     </views:FieldFeedback>
                     <TextBlock Text="Hasta" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                     <views:FieldFeedback Rule="Required" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
-                        <DatePicker AutomationProperties.Name="Hasta" SelectedDate="{Binding EndDate}" Width="130" />
+                        <DatePicker x:Name="IndicatorEndPicker" AutomationProperties.Name="Hasta" SelectedDate="{Binding EndDate}" Width="130" />
                     </views:FieldFeedback>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal"
                             Visibility="{Binding SelectedSection, Converter={StaticResource SectionVisibility}, ConverterParameter='Libro diario|Libro mayor|Estado de resultados|Estado de situación financiera'}">
                     <TextBlock Text="Mes" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
-                    <ComboBox ItemsSource="{Binding Months}" SelectedValuePath="Number" DisplayMemberPath="Name"
+                    <ComboBox x:Name="AccountingMonthPicker" ItemsSource="{Binding Months}" SelectedValuePath="Number" DisplayMemberPath="Name"
                               SelectedValue="{Binding SelectedMonth}" AutomationProperties.Name="Mes" MinWidth="124"
                               Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                     <TextBlock Text="Año" VerticalAlignment="Center" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
-                    <ComboBox ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" AutomationProperties.Name="Año"
+                    <ComboBox x:Name="AccountingYearPicker" ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" AutomationProperties.Name="Año"
                               Loaded="EnsureYearSelected" SelectionChanged="EnsureYearSelected"
                               MinWidth="84" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}" />
                 </StackPanel>
@@ -136,7 +136,7 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
-                <DataGrid Grid.Column="1" Style="{StaticResource AccountingGrid}" ItemsSource="{Binding JournalEntries}"
+                <DataGrid x:Name="JournalTable" Grid.Column="1" Style="{StaticResource AccountingGrid}" ItemsSource="{Binding JournalEntries}"
                           AutomationProperties.Name="Asientos del día" CanUserSortColumns="False" ScrollViewer.HorizontalScrollBarVisibility="Auto">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Hora" Binding="{Binding Date, StringFormat=HH:mm}" Width="60" ElementStyle="{StaticResource ModuleCellText}" />
@@ -219,7 +219,7 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
-                <DockPanel Grid.Column="1">
+                <DockPanel x:Name="LedgerMovementsPanel" Grid.Column="1">
                     <Border DockPanel.Dock="Bottom" Style="{StaticResource AnalyticsSurface}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
                         <UniformGrid Columns="3">
                             <TextBlock Text="{Binding LedgerDebits, StringFormat='Total abonado · L {0:N2}'}" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -255,7 +255,7 @@
                         <TextBlock DockPanel.Dock="Right" Text="Saldo" FontWeight="SemiBold" />
                         <TextBlock Text="Concepto" FontWeight="SemiBold" />
                     </DockPanel>
-                    <ItemsControl ItemsSource="{Binding IncomeLines}" ItemTemplate="{StaticResource StatementLine}" />
+                    <ItemsControl x:Name="IncomeLinesTable" ItemsSource="{Binding IncomeLines}" ItemTemplate="{StaticResource StatementLine}" />
                     <Border Style="{StaticResource AnalyticsSurface}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
                         <UniformGrid Columns="3">
                             <TextBlock Text="{Binding IncomeStatement.Ingresos, StringFormat='Ingresos · L {0:N2}'}" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -265,7 +265,7 @@
                     </Border>
                     <TextBlock Text="{Binding IncomeChart.Title}" Style="{StaticResource AnalyticsChartTitle}"
                                Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
-                    <scottPlot:WpfPlot DataContext="{Binding IncomeChart}" Height="{StaticResource RocaMaya.Chart.Sizes.MD.Height}"
+                    <scottPlot:WpfPlot x:Name="IncomePlot" DataContext="{Binding IncomeChart}" Height="{StaticResource RocaMaya.Chart.Sizes.MD.Height}"
                                        Loaded="Plot_Loaded" DataContextChanged="Plot_DataContextChanged" />
                 </StackPanel>
             </ScrollViewer>
@@ -276,14 +276,14 @@
                 <StackPanel x:Name="PositionReportBody" Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
+                        <StackPanel x:Name="PositionAssetsPanel" Grid.Column="0" Margin="{StaticResource RocaMaya.Spacing.SM.EndThickness}">
                             <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                                 <TextBlock DockPanel.Dock="Right" Text="Saldo" FontWeight="SemiBold" />
                                 <TextBlock Text="Cuenta" FontWeight="SemiBold" />
                             </DockPanel>
                             <ItemsControl ItemsSource="{Binding AssetLines}" ItemTemplate="{StaticResource StatementLine}" />
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Margin="{StaticResource RocaMaya.Spacing.SM.StartThickness}">
+                        <StackPanel x:Name="PositionLiabilitiesPanel" Grid.Column="1" Margin="{StaticResource RocaMaya.Spacing.SM.StartThickness}">
                             <DockPanel Margin="{StaticResource RocaMaya.Spacing.SM.BottomThickness}">
                                 <TextBlock DockPanel.Dock="Right" Text="Saldo" FontWeight="SemiBold" />
                                 <TextBlock Text="Cuenta" FontWeight="SemiBold" />
@@ -291,7 +291,7 @@
                             <ItemsControl ItemsSource="{Binding LiabilityLines}" ItemTemplate="{StaticResource StatementLine}" />
                         </StackPanel>
                     </Grid>
-                    <Border Style="{StaticResource AnalyticsSurface}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
+                    <Border x:Name="PositionTotals" Style="{StaticResource AnalyticsSurface}" Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}">
                         <StackPanel>
                             <TextBlock Text="Activos = Pasivos + Patrimonio" Style="{StaticResource AnalyticsKpiLabel}" />
                             <TextBlock Text="{Binding PositionEquation}" Style="{StaticResource AnalyticsKpiValue}" TextWrapping="Wrap" />
@@ -299,7 +299,7 @@
                     </Border>
                     <TextBlock Text="{Binding PositionChart.Title}" Style="{StaticResource AnalyticsChartTitle}"
                                Margin="{StaticResource RocaMaya.Spacing.SM.TopThickness}" />
-                    <scottPlot:WpfPlot DataContext="{Binding PositionChart}" Height="{StaticResource RocaMaya.Chart.Sizes.MD.Height}"
+                    <scottPlot:WpfPlot x:Name="PositionPlot" DataContext="{Binding PositionChart}" Height="{StaticResource RocaMaya.Chart.Sizes.MD.Height}"
                                        Loaded="Plot_Loaded" DataContextChanged="Plot_DataContextChanged" />
                 </StackPanel>
             </ScrollViewer>

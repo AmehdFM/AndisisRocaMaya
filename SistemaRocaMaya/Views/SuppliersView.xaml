@@ -41,38 +41,42 @@
                 </ListBox>
             </Border>
         </Grid>
-        <TextBlock Grid.Column="1" Text="Selecciona un proveedor para editar sus datos."
-                   VerticalAlignment="Top" Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock" BasedOn="{StaticResource ReportMetadataText}">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding SelectedSupplier}" Value="{x:Null}">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
-        </TextBlock>
-        <DockPanel x:Name="SupplierEditor" Grid.Column="1">
-            <DockPanel.Style>
-                <Style TargetType="DockPanel">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding SelectedSupplier}" Value="{x:Null}">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </DockPanel.Style>
-            <Border DockPanel.Dock="Top" Style="{StaticResource ModalHeader}">
-                <TextBlock Text="Datos del proveedor" Style="{StaticResource ModalTitle}" />
-            </Border>
-            <Border DockPanel.Dock="Bottom" Style="{StaticResource ModalFooter}">
-                <Button Content="Guardar" Style="{StaticResource ModalPrimaryButton}" HorizontalAlignment="Right" Click="SaveSupplier_Click" />
-            </Border>
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SupplierFields}" />
-            </ScrollViewer>
-        </DockPanel>
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+            <TextBlock Text="Selecciona un proveedor para editar sus datos."
+                       VerticalAlignment="Top" Margin="{StaticResource RocaMaya.Layout.PageMargin.Thickness}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource ReportMetadataText}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SelectedSupplier}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <DockPanel x:Name="SupplierEditor">
+                <DockPanel.Style>
+                    <Style TargetType="DockPanel">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SelectedSupplier}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DockPanel.Style>
+                <Border DockPanel.Dock="Top" Style="{StaticResource ModalHeader}">
+                    <TextBlock Text="Datos del proveedor" Style="{StaticResource ModalTitle}" />
+                </Border>
+                <Border DockPanel.Dock="Bottom" Style="{StaticResource ModalFooter}">
+                    <Button Content="Guardar" Style="{StaticResource ModalPrimaryButton}" HorizontalAlignment="Right" Click="SaveSupplier_Click" />
+                </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SupplierFields}" />
+                </ScrollViewer>
+            </DockPanel>
+            <views:SaveConfirmationCard x:Name="SupplierSavedCard" Grid.Row="1" />
+        </Grid>
     </Grid>
 </UserControl>

@@ -44,12 +44,26 @@ public partial class CustomersViewModel : ViewModelBase
 
     public ObservableCollection<Cliente> Customers { get; } = [];
     public IReadOnlyList<TipoCliente> CustomerTypes { get; } = Enum.GetValues<TipoCliente>();
+    internal string? SaveConfirmation { get; private set; }
 
     /* Recibe servicios para gestionar clientes. */
     public CustomersViewModel(IClienteService customerService, IAutenticacionService authentication)
         : base(authentication)
     {
         _clienteService = customerService;
+    }
+
+    internal CustomersViewModel CreateTourPreview(bool isNew)
+    {
+        var preview = new CustomersViewModel(_clienteService, Authentication);
+        if (isNew)
+            preview.New();
+        else
+            preview.Edit(SelectedCustomer ?? Customers.FirstOrDefault() ?? new Cliente
+            {
+                ClienteID = -1, Nombre = "Cliente de ejemplo", TipoCliente = TipoCliente.Persona
+            });
+        return preview;
     }
 
     /* Carga clientes usando filtro actual. */
@@ -93,17 +107,17 @@ public partial class CustomersViewModel : ViewModelBase
     [RelayCommand]
     public Task SaveAsync() => RunAsync(async () =>
     {
+        SaveConfirmation = null;
         if (EditedCustomer.ClienteID != 0 || !Authentication.EsModoEmpleado) RequireManager();
         if (IsManager && EditedCustomer.TipoCliente == TipoCliente.Persona &&
             CustomerFields.IdentificationError(EditedCustomer.Identificacion, isCompany: false, required: true) is { } error)
             throw new ArgumentException(error);
-        if (EditedCustomer.ClienteID == 0)
-            await _clienteService.CrearAsync(EditedCustomer);
-        else
-            await _clienteService.ActualizarAsync(EditedCustomer);
+        var isNew = EditedCustomer.ClienteID == 0;
+        var saved = isNew ? await _clienteService.CrearAsync(EditedCustomer)
+            : await _clienteService.ActualizarAsync(EditedCustomer);
         EditedCustomer = ModelFactory.CrearCliente();
         await RefreshAsync();
-        StatusMessage = "Cliente guardado.";
+        SaveConfirmation = $"El cliente {saved.Nombre} de código {saved.ClienteCodigo} ha sido {(isNew ? "creado" : "actualizado")} con éxito.";
     });
 
     /* Actualiza clientes usando filtro actual. */

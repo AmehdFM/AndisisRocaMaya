@@ -28,7 +28,12 @@ public partial class CreditsView : UserControl
     {
         if (DataContext is not CreditsViewModel { IsManager: true, IsBusy: false } viewModel ||
             sender is not Button { DataContext: AgingBar row }) return;
-        CreditTabs.SelectedItem = MovementsTab;
+        await OpenAgingCustomerAsync(viewModel, row);
+    }
+
+    internal async Task OpenAgingCustomerAsync(CreditsViewModel viewModel, AgingBar row)
+    {
+        CreditTabs.SetCurrentValue(TabControl.SelectedItemProperty, MovementsTab);
         await viewModel.OpenAgingCustomerAsync(row.CustomerId);
     }
 

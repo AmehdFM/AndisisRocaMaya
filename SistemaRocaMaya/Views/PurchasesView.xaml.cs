@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Threading;
 using SistemaRocaMaya.Models;
@@ -21,6 +22,20 @@ public partial class PurchasesView : UserControl
         Unloaded += (_, _) => _purchaseDateTimer.Stop();
         Unloaded += (_, _) => (DataContext as PurchasesViewModel)?.CancelPendingFilterRefresh();
         _purchaseDateTimer.Tick += (_, _) => UpdatePurchaseDate();
+    }
+
+    internal Action ShowTourCart()
+    {
+        var line = new PurchaseEntryViewModel(new Producto { Nombre = "Producto de ejemplo" }, 3, 25m, 35m);
+        var rowsBinding = BindingOperations.GetBindingBase(PurchaseCartGrid, ItemsControl.ItemsSourceProperty);
+        var totalBinding = BindingOperations.GetBindingBase(PurchaseTotalLabel, TextBlock.TextProperty);
+        PurchaseCartGrid.ItemsSource = new[] { line };
+        PurchaseTotalLabel.Text = $"L {line.LineTotal:N2}";
+        return () =>
+        {
+            BindingOperations.SetBinding(PurchaseCartGrid, ItemsControl.ItemsSourceProperty, rowsBinding);
+            BindingOperations.SetBinding(PurchaseTotalLabel, TextBlock.TextProperty, totalBinding);
+        };
     }
 
     private void UpdatePurchaseDate()
@@ -75,7 +90,10 @@ public partial class PurchasesView : UserControl
         inventory.EditedProduct.ProveedorID = supplier.ProveedorID;
         var editor = new ProductEditWindow(inventory, lockSupplier: true) { Owner = owner };
         if (editor.ShowDialog() == true && inventory.LastSavedProduct is { } product)
+        {
+            PurchaseProductSavedCard.Show(inventory.SaveConfirmation);
             await purchases.SelectNewProductAsync(product.ProductoID);
+        }
     }
 
     private void AddToCart_Click(object sender, RoutedEventArgs e)
